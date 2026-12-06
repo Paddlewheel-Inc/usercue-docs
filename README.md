@@ -10,7 +10,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-black.svg?logo=next.js)](https://nextjs.org)
 [![Bun](https://img.shields.io/badge/Bun-black.svg?logo=bun)](https://bun.sh)
 
-**usercue-docs** is the official documentation site for **Usercue**, an open-source feedback board tool for teams. It is built with Next.js and Fumadocs, served via Bun, and deployed to the web — covering getting started, settings, OAuth setup, boards, and workspace guides.
+**usercue-docs** is the official documentation site for **UserCue**, an open-source feedback board tool for teams. It is built with Next.js and Fumadocs, served via Bun, and deployed to the web — covering getting started, settings, OAuth setup, boards, and workspace guides.
 
 ---
 

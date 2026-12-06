@@ -4,7 +4,7 @@ import { FaDiscord } from 'react-icons/fa';
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      title: 'Usercue Documentation',
+      title: 'UserCue Documentation',
     },
     githubUrl: "https://github.com/Paddlewheel-Inc/usercue",
     links: [
