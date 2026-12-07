@@ -125,6 +125,20 @@ Post new suggestions, status changes, and comments to a team channel. Nothing is
 
 Paste the URL, turn the service on, and save. You can run all three at once. Posts go out in the background, so a chat outage never slows down feedback.
 
+### Changelog updates
+
+Chat channels send suggestion activity only until you choose where [changelog](/changelog) updates go. Each service has its own choice:
+
+| You select | Suggestions | Changelog updates |
+| --- | --- | --- |
+| Neither option | Webhook URL | Not sent |
+| Also post changelog updates to this webhook | Webhook URL | Webhook URL |
+| Use a separate webhook for the changelog | Webhook URL | Changelog webhook URL |
+
+The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time.
+
+In Discord, the message uses your workspace palette color, and editing the update edits the message. Slack and Teams messages stay as they were sent. Deleting or unpublishing an update leaves the message in the channel. A scheduled update has no link unless `PUBLIC_URL` is set.
+
 For your own tools, use [webhooks](/integrations/webhooks) instead. They send JSON you can process.
 
 ## Per-person email preferences

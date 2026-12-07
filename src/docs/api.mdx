@@ -142,6 +142,10 @@ Permission IDs:
 | `manage_roles` | Create, change, reorder, and delete roles; also read roles |
 | `manage_staff` | Invite people and remove staff access |
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
+| `view_development` | See staff-only GitHub links on posts; also needs `dashboard` |
+| `view_previews` | See every preview on posts; also needs `dashboard` |
+| `view_tasks` | Read the tasks linked to a post; also needs `dashboard` |
+| `view_team_notes` | Read, add, and delete internal notes, and use AI summaries and tag suggestions; also needs `dashboard` |
 
 An endpoint marked **API key** requires authentication but no additional permission. Endpoints marked with permissions require the key to have at least one of the listed permissions. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
 
@@ -710,13 +714,13 @@ See [GitHub](/integrations/github) for how these work in the app.
 
 | Endpoint | Permission | What it does |
 | --- | --- | --- |
-| `GET /posts/:id/github` | API key | Linked issues, pull requests, and releases with their title and state, `shippable`, and the validation question. Keys without `dashboard` only see public links. `manage_posts` keys also get the answer tally and comments |
+| `GET /posts/:id/github` | API key | Linked issues, pull requests, and releases with their title and state, `shippable`, and the validation question. Keys without `dashboard` and `view_development` only see public links. `manage_posts` keys also get the answer tally and comments |
 | `POST /posts/:id/github` | `manage_posts` | Link `{ "url": "https://github.com/org/repo/pull/12", "public": false }`. Up to 20 links per post |
 | `PATCH /posts/:id/github/:linkId` | `manage_posts` | Change `public` |
 | `DELETE /posts/:id/github/:linkId` | `manage_posts` | Remove the link |
 | `POST /posts/:id/github/refresh` | `manage_posts` | Check GitHub again now |
 | `PUT /posts/:id/validation` | API key | Answer Does this solve your problem? as the key's owner: `{ "answer": "yes", "comment": "" }`. `answer` is `yes`, `partly`, or `not_yet`. Only the author and voters can answer, once the post has shipped or testers were invited |
-| `GET /posts/:id/previews` | API key | Preview links. Links for followers and voters only show to the author, followers, voters, and `dashboard` keys. `manage_posts` keys also get `invite`, with the last test invite and how many people it would reach |
+| `GET /posts/:id/previews` | API key | Preview links. Links for followers and voters only show to the author, followers, voters, and keys with `dashboard` and `view_previews`. `manage_posts` keys also get `invite`, with the last test invite and how many people it would reach |
 | `POST /posts/:id/previews` | `manage_posts` | Add `{ "label": "Beta build", "url": "https://beta.example.com", "public": false }`. Only `http` and `https`, up to ten per post |
 | `PATCH /posts/:id/previews/:previewId` | `manage_posts` | Change `label`, `url`, or `public` |
 | `DELETE /posts/:id/previews/:previewId` | `manage_posts` | Remove the preview |
@@ -725,7 +729,7 @@ See [GitHub](/integrations/github) for how these work in the app.
 
 ## Triage
 
-These endpoints need `dashboard`. They return `404` for a post where [triage](/workspace/triage) is turned off. To set the scores, `PATCH /posts/:id` with `impact` and `effort`.
+These endpoints need `dashboard`, and notes also need `view_team_notes`. They return `404` for a post where [triage](/workspace/triage) is turned off. To set the scores, `PATCH /posts/:id` with `impact` and `effort`.
 
 ### Read triage data
 
@@ -742,11 +746,13 @@ These endpoints need `dashboard`. They return `404` for a post where [triage](/w
 }
 ```
 
+Without `view_team_notes`, `notes` is empty.
+
 `score` is `(votes + 1) × impact ÷ effort`, rounded to one decimal, or `null` when either value is missing.
 
 ### Add a note
 
-`POST /posts/:id/notes`: **`dashboard`**
+`POST /posts/:id/notes`: **`dashboard`** and **`view_team_notes`**
 
 ```json
 { "body": "Asked for by Acme." }
@@ -756,7 +762,7 @@ These endpoints need `dashboard`. They return `404` for a post where [triage](/w
 
 ### Delete a note
 
-`DELETE /posts/:id/notes/:noteId`: **`dashboard`**
+`DELETE /posts/:id/notes/:noteId`: **`dashboard`** and **`view_team_notes`**
 
 A key can delete notes its owner wrote. `manage_posts` can delete anyone's. Returns `{ "ok": true }`, `403` if the note belongs to someone else, or `404`.
 
