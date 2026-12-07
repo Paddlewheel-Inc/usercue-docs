@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: Outgoing email with Resend or SMTP, voter alerts, the weekly digest, and Slack, Discord, and Teams channels.
+description: Outgoing email with Postbound or SMTP, voter alerts, the weekly digest, and Slack, Discord, and Teams channels.
 sidebarTitle: Notifications
 author: brennanp
 ---
@@ -13,18 +13,22 @@ UserCue sends staff invites, the weekly digest, and shipped alerts by email. Cho
 
 | Provider | Choose it when |
 | --- | --- |
-| Resend | You already use Resend, or want [email-in](/integrations/email-in), which needs it |
+| Postbound | You already use Postbound, or want [email in](/integrations/email-in) through Postbound, which needs it |
 | SMTP | You have a mail server or a provider such as Postmark, Mailgun, SES, or your own host |
 
-If both are on, Resend is used.
+If both are on, Postbound is used.
 
-### Resend
+### Postbound
 
-Save a from address and an API key, then turn Resend on. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Resend or sends fail.
+Save a from address and a Postbound API key, then select **Send email with Postbound**. Keys start with `pb_`. Use a key with full access, because [email in](/integrations/email-in) uses the same key to read incoming messages. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Postbound or sends fail.
 
 ### SMTP
 
-Enter the host, port, user, password, and from address, then turn SMTP on. Host and from address go together: you cannot save one without the other. Turn on the secure option for implicit TLS, which is usually port 465.
+Enter the host, port, user, password, and from address, then turn SMTP on. Host and from address go together: you cannot save one without the other. Turn on the secure option for implicit TLS, which is usually port 465. A send stops after 60 seconds if the mail server has not accepted the message.
+
+### Test email
+
+**Send test email** sends a message to your own account's address through the provider that is on. The result and its time show above the button, so you can tell whether the last test worked.
 
 ### Where the secrets live
 
@@ -32,9 +36,9 @@ Keys and passwords are encrypted before they are stored, and the page never show
 
 You can also set these in the server environment. Settings saved here take over from the environment.
 
-| Resend | SMTP |
+| Postbound | SMTP |
 | --- | --- |
-| `RESEND_API_KEY`, `RESEND_FROM` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
+| `POSTBOUND_API_KEY`, `POSTBOUND_FROM` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
 
 See [environment variables](/getting-started/environment).
 

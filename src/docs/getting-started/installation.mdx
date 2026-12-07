@@ -242,10 +242,10 @@ A few things are worth deciding before anyone else uses the board:
 - Set `PUBLIC_URL` to the real origin customers use, including `https://` and no trailing path. OAuth redirect URLs are built from it, and they have to match what you registered with GitHub, Discord, or Google. If they do not match, sign-in fails.
 - If you serve the site over HTTPS, set `COOKIE_SECURE=true`. Session cookies are then marked Secure and browsers will not send them over plain HTTP. Leave it `false` for local HTTP.
 - Encrypted data, such as OAuth secrets, is locked by `SECRET_KEY`. Leave it empty in development and a key file is written to `DATA_DIR`. In production, set a long random value so the key survives a new disk. If you lose the key, encrypted secrets cannot be read again.
-- Email staff invites is optional. To send invites by email you need a Resend API key and a verified from address. Without it, you can still copy the invite link by hand.
+- Email staff invites is optional. To send invites by email you need a Postbound API key and a verified from address, or an SMTP server. Without either, you can still copy the invite link by hand.
 
 <Callout type="info" title="Used the install script?">
-  The script already sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you. You only need to add a Resend API key if you want invite emails.
+  The script already sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you. Add a Postbound key or SMTP details if you want invite emails.
 </Callout>
 
 <Callout type="warning" title="Keep secrets out of version control">

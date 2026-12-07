@@ -47,7 +47,7 @@ If it is missing, UserCue still runs. The features above turn themselves off, an
 | Variable | What it does | Example |
 | --- | --- | --- |
 | `COOKIE_SECURE` | Set to `true` only when the site is served over HTTPS. Then session cookies are marked Secure, so browsers will not send them over plain HTTP. | `false` |
-| `SECRET_KEY` | Locks encrypted data: OAuth client secrets, SMTP and Resend credentials, webhook URLs and secrets, and the AI key. Leave it empty in development and a key file is written to `DATA_DIR`. In production, set a long random value so the key survives a new disk. | _(leave empty for dev)_ |
+| `SECRET_KEY` | Locks encrypted data: OAuth client secrets, SMTP and Postbound credentials, webhook URLs and secrets, and the AI key. Leave it empty in development and a key file is written to `DATA_DIR`. In production, set a long random value so the key survives a new disk. | _(leave empty for dev)_ |
 
 Generate a key with:
 
@@ -57,18 +57,20 @@ openssl rand -hex 32
 
 ## Outgoing email
 
-Email sends staff invites, the weekly digest, and shipped alerts. You can configure it here or in [Settings](/settings/notifications#email-delivery). Settings saved in the app win over these variables. If both Resend and SMTP are on, Resend is used.
+Email sends staff invites, the weekly digest, and shipped alerts. You can configure it here or in [Settings](/settings/notifications#email-delivery). Settings saved in the app win over these variables. If both Postbound and SMTP are on, Postbound is used.
 
-### Resend
+### Postbound
 
 | Variable | What it does | Example |
 | --- | --- | --- |
-| `RESEND_API_KEY` | Your Resend API key. Also needed for [email in](/integrations/email-in). | _(your Resend key)_ |
-| `RESEND_FROM` | The "from" address, such as `UserCue <noreply@yourdomain.com>`. The domain must be verified in Resend or sending fails. | `UserCue <noreply@example.com>` |
+| `POSTBOUND_API_KEY` | Your Postbound API key, starting with `pb_`. Also used by [email in](/integrations/email-in), so give it full access. | _(your Postbound key)_ |
+| `POSTBOUND_FROM` | The "from" address, such as `UserCue <noreply@yourdomain.com>`. The domain must be verified in Postbound or sending fails. | `UserCue <noreply@example.com>` |
+
+These are used only when Settings has no key and from address of its own.
 
 ### SMTP
 
-Use SMTP if you have your own mail server or a provider other than Resend.
+Use SMTP if you have your own mail server or a provider other than Postbound.
 
 | Variable | What it does | Example |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ Use SMTP if you have your own mail server or a provider other than Resend.
 | `SMTP_PORT` | Port. Use `587` for STARTTLS or `465` for implicit TLS. Defaults to `587`. | `587` |
 | `SMTP_USER` | Username, if your server needs one | `apikey` |
 | `SMTP_PASS` | Password, if your server needs one | _(your password)_ |
-| `SMTP_FROM` | The "from" address. Falls back to `RESEND_FROM` if empty. | `UserCue <noreply@example.com>` |
+| `SMTP_FROM` | The "from" address. Falls back to `POSTBOUND_FROM` if empty. | `UserCue <noreply@example.com>` |
 | `SMTP_SECURE` | Set to `true` for implicit TLS, usually with port `465`. | `false` |
 
 ## Live updates
@@ -109,7 +111,7 @@ Never commit `.env` with real keys or passwords. `.env` is ignored by git. `.env
 
 ## Where each variable is used
 
-- `PORT`, `DATABASE_URL`, `DATA_DIR`, `COOKIE_SECURE`, `LIVE_UPDATES`, `SECRET_KEY`, `PUBLIC_URL`, `RESEND_*`, and `SMTP_*` are read by the API server.
+- `PORT`, `DATABASE_URL`, `DATA_DIR`, `COOKIE_SECURE`, `LIVE_UPDATES`, `SECRET_KEY`, `PUBLIC_URL`, `POSTBOUND_*`, and `SMTP_*` are read by the API server.
 - `PORT` and `PUBLIC_URL` are also used by the web app in dev to know where to send API requests.
 
 ## Docker Compose

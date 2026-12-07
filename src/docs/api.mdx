@@ -760,12 +760,12 @@ Returns a settings snapshot with the following fields:
 
 - Workspace behavior: `allowGuestFeedback`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
 - Branding: `accent`, `logoUrl`, `logoDarkUrl`, `siteName`, `siteDescription`, `faviconUrl`, and `shareImageUrl`.
-- Email: `resend` (`configured`, `enabled`, `from`, `keyHash`, `fromEnv`) and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
+- Email: `postbound` (`configured`, `enabled`, `from`, `keyReady`, `fromReady`, `keyHash`, `fromEnv`), `emailTest` (the last test send), and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
 - Chat notifications: `slack`, `discord`, and `teams`, each with `configured`, `enabled`, and `keyHash`.
 - Uploads: `uploadLimitEnabled`, `uploadLimitImageMb`, and `uploadLimitVideoMb`.
 - Engagement: `notifyVoters`, `voteLimit`, and `digest` (`enabled`, `day`, `hour`, `ready`).
 - Triage: `triage` with `enabled` and a `boards` array of `{ "slug", "name", "enabled" }`.
-- Integrations: `inbound` (`enabled`, `configured`, `keyHash`, `url`, `resendReady`) and `ai` (`enabled`, `configured`, `baseUrl`, `model`, `keyHash`).
+- Integrations: `inbound` (`enabled`, `configured`, `keyHash`, `url`, `postboundReady`, `postboundKeyReady`, `postboundFromReady`, `last`) and `ai` (`enabled`, `configured`, `baseUrl`, `model`, `keyHash`).
 - Staff: `staff` and `invites` arrays. These include staff email addresses and invite URLs, so the arrays are returned only to keys that also have `manage_staff`; otherwise they are empty.
 
 Secret values are never returned. `keyHash` is only a short fingerprint, not a credential.
@@ -783,9 +783,9 @@ All fields are optional; send only the values you want to change.
 | `changelogComments` | boolean | Enable or disable changelog comments |
 | `changelogReactions` | boolean | Enable or disable changelog reactions |
 | `assignmentMode` | string | `off`, `manual`, `auto` |
-| `resendEnabled` | boolean | Requires a configured Resend key and from address |
-| `resendFrom` | string | Maximum 200 characters |
-| `resendApiKey` | string | Maximum 200 characters; not returned by the API |
+| `postboundEnabled` | boolean | Requires a configured Postbound key and from address |
+| `postboundFrom` | string | Maximum 200 characters |
+| `postboundApiKey` | string | Maximum 200 characters; not returned by the API |
 | `smtpHost` | string | Maximum 200 characters; must be configured together with `smtpFrom` |
 | `smtpEnabled` | boolean | Requires an SMTP host and from address |
 | `smtpPort` | integer | 1–65535 |
@@ -809,8 +809,8 @@ All fields are optional; send only the values you want to change.
 | `digestEnabled` | boolean | Requires outgoing email and `PUBLIC_URL` |
 | `digestDay` | integer | 1 (Monday) to 7 (Sunday) |
 | `digestHour` | integer | 0–23, in UTC |
-| `inboundEnabled` | boolean | Requires a Resend API key and a saved signing secret |
-| `inboundSecret` | string | Maximum 200 characters; the Resend webhook signing secret, not returned by the API |
+| `inboundEnabled` | boolean | Requires a Postbound API key and from address, and a saved signing secret |
+| `inboundSecret` | string | Maximum 200 characters; the Postbound webhook signing secret, not returned by the API |
 | `aiEnabled` | boolean | Requires `aiBaseUrl` and `aiModel` |
 | `aiBaseUrl` | string | Maximum 300 characters; an `http` or `https` URL |
 | `aiModel` | string | Maximum 100 characters |
