@@ -80,11 +80,14 @@ Headers on every request:
       "voteCount": 1,
       "commentCount": 0,
       "createdAt": 1793556000,
+      "visibility": "public",
+      "boardVisibility": "public",
+      "fields": [{ "id": 3, "label": "Version", "value": "2.1" }],
       "url": "https://feedback.example.com/post/42"
     }
     ```
 
-    `body` is plain text with the HTML removed. `createdAt` is a Unix timestamp in seconds.
+    `body` is plain text with the HTML removed. `createdAt` is a Unix timestamp in seconds. `fields` lists the answers to the board's [post form](/settings/post-forms) fields, including staff-only answers. `visibility` is `public`, `staff`, or `roles`, and `boardVisibility` is `public`, `members`, or `roles`.
   </Accordion>
   <Accordion title="post.status_changed">
     The same fields as `post.created`, plus:
@@ -298,7 +301,12 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 - Respond with any `2xx` status within 8 seconds. Do slow work after you respond.
 - If your server times out, cannot be reached, or returns a `5xx`, UserCue retries once after about 1.5 seconds. Other failures, such as a `4xx`, are not retried.
 - Redirects are not followed. Give UserCue the final URL.
-- Deliveries are sent as events happen, with no queue behind them. If your endpoint is down for longer than a retry, that event is not replayed. Use the `id` field to ignore the occasional repeat, and reconcile with the [API](/api) if you need to catch up after downtime.
+- `changelog.published` deliveries are kept in a queue that survives restarts. A network failure, `408`, `425`, `429`, or `5xx` is retried after a minute, then with the delay doubling up to an hour, for up to 30 attempts. Every retry carries the original event `id`. Turning the webhook off or removing its `changelog.published` subscription cancels the deliveries still queued for it.
+- Other events are sent as they happen, with no queue behind them. If your endpoint is down for longer than a retry, that event is not replayed. Use the `id` field to ignore the occasional repeat, and reconcile with the [API](/api) if you need to catch up after downtime.
+
+## Hidden posts
+
+Webhooks fire for [hidden posts](/settings/board-access) too, because they go to endpoints your team set up, and they include answers to staff-only fields. Check `visibility` and `boardVisibility` before you show a post to other people, and point webhooks only at systems your team controls. Slack, Discord, and Teams messages are not sent for hidden posts.
 - Events from different webhooks are delivered independently. A slow endpoint does not hold up the others.
 
 ## Use with Zapier, Make, and n8n
