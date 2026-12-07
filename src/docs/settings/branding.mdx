@@ -1,0 +1,56 @@
+---
+title: Branding
+description: Your workspace name, logo, icons, link preview image, color palette, and whether UserCue branding shows.
+sidebarTitle: Branding
+---
+
+Branding is at `/admin/settings/branding`, and you need the Branding permission. Owners have it.
+
+## Name and description
+
+The name and description show in the browser tab, in search results, and in link previews. The name can be up to 60 characters and the description up to 200. Leave them empty to use the UserCue defaults.
+
+## Logo
+
+Add one logo for light mode and one for dark. If dark is empty, the light logo is used in both. Use a PNG, JPEG, or SVG. **Use default** goes back to the UserCue logo.
+
+## Browser icon
+
+The small icon in the browser tab and in bookmarks. Use a square image. SVG or PNG works best.
+
+## App icon
+
+The icon people see when they install the site on a phone or computer, or add it to a home screen.
+
+- Upload a square PNG, at least 192 by 192 pixels and at most 4096 by 4096. 512 by 512 works best.
+- UserCue scales it to each size devices need, 180, 192, and 512 pixels.
+- The name of the installed app follows the workspace name.
+
+**Use default** goes back to the UserCue icon.
+
+## Link preview
+
+The image shown when someone shares a link to the board. 1200 by 630 pixels works best.
+
+To start from a layout, select **Download template**. It is an SVG with a background, a logo space, a title, a description, and an accent bar. Edit it in a design tool such as Figma or Inkscape, export it as PNG or JPEG, then add it with the button beside the preview. With UserCue branding hidden, set your own image here, because the default one carries the UserCue logo.
+
+## Workspace palette
+
+Pick a palette: Pink, Rose, Coral, Amber, Green, Teal, Blue, or Violet. Pink is the default. For your own color, use the color picker or type a hex value such as `#ff2b87`, then select **Custom**. Each palette adapts to light and dark mode.
+
+## UserCue branding
+
+Select **Hide UserCue branding** to remove UserCue from the public site:
+
+- The footer drops the UserCue and Paddlewheel links. It keeps links to Feedback, Roadmap, and, when they are on, Changelog and Staff, with the year and your workspace name.
+- Without a custom logo, the header shows your workspace name, and your browser icon if you set one.
+- Staff invite emails name your workspace in the subject.
+
+This option is available on the Pro plan and on self-hosted workspaces. If the plan no longer includes it, the branding comes back on its own. Your choice is kept, so it applies again if the plan includes it later.
+
+Changes are written to the [audit log](/settings/audit-log) as `branding.updated`.
+
+## What to read next
+
+- [Icons](/settings/icons) holds icons for statuses, boards, roles, and links.
+- [General](/settings/general) covers guest posting, voting, and upload limits.

@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: Outgoing email with Resend or SMTP, voter alerts, the weekly digest, and Slack, Discord, and Teams channels.
+description: Outgoing email with Postbound or SMTP, email types and limits, follower alerts, the weekly digest, and Slack, Discord, and Teams channels.
 sidebarTitle: Notifications
 author: brennanp
 ---
@@ -9,22 +9,26 @@ Notifications is everything UserCue sends to people: email, chat messages, and t
 
 ## Email delivery
 
-UserCue sends staff invites, the weekly digest, and shipped alerts by email. Choose one provider.
+UserCue sends staff invites, password resets, the weekly digest, and updates to followers by email. Choose one provider.
 
 | Provider | Choose it when |
 | --- | --- |
-| Resend | You already use Resend, or want [email-in](/integrations/email-in), which needs it |
+| Postbound | You already use Postbound, or want [email in](/integrations/email-in) through Postbound, which needs it |
 | SMTP | You have a mail server or a provider such as Postmark, Mailgun, SES, or your own host |
 
-If both are on, Resend is used.
+If both are on, Postbound is used.
 
-### Resend
+### Postbound
 
-Save a from address and an API key, then turn Resend on. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Resend or sends fail.
+Save a from address and a Postbound API key, then select **Send email with Postbound**. Keys start with `pb_`. Use a key with full access, because [email in](/integrations/email-in) uses the same key to read incoming messages. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Postbound or sends fail.
 
 ### SMTP
 
-Enter the host, port, user, password, and from address, then turn SMTP on. Host and from address go together: you cannot save one without the other. Turn on the secure option for implicit TLS, which is usually port 465.
+Enter the host, port, user, password, and from address, then turn SMTP on. Host and from address go together: you cannot save one without the other. Turn on the secure option for implicit TLS, which is usually port 465. A send stops after 60 seconds if the mail server has not accepted the message.
+
+### Test email
+
+**Send test email** sends a message to your own account's address through the provider that is on. The result and its time show above the button, so you can tell whether the last test worked.
 
 ### Where the secrets live
 
@@ -32,9 +36,9 @@ Keys and passwords are encrypted before they are stored, and the page never show
 
 You can also set these in the server environment. Settings saved here take over from the environment.
 
-| Resend | SMTP |
+| Postbound | SMTP |
 | --- | --- |
-| `RESEND_API_KEY`, `RESEND_FROM` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
+| `POSTBOUND_API_KEY`, `POSTBOUND_FROM` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
 
 See [environment variables](/getting-started/environment).
 
@@ -42,13 +46,54 @@ See [environment variables](/getting-started/environment).
   Links in email, such as the invite link, the digest, and shipped notices, are built from `PUBLIC_URL`. Without it, UserCue cannot send them.
 </Callout>
 
-## Voter alerts
+## Email types
 
-When on, people who voted on a suggestion are told when it ships. Shipping means the suggestion reaches a Complete status, or a changelog entry linked to it goes public.
+Turn each kind of outgoing email on or off for the whole workspace. Everything is on by default. People can still turn off updates for themselves on their account page.
 
-- Signed-in voters get an in-app notification. They also get an email if outgoing email is on and they have not turned off email updates on their account page.
+| Switch | What it sends |
+| --- | --- |
+| Status changes | A suggestion someone follows moves to a new status |
+| Shipped | A suggestion someone follows or voted for ships |
+| Team replies | The team comments on a followed suggestion |
+| Mentions | Someone is mentioned in a comment |
+| Test invites | The team asks followers and voters to try a [preview](/integrations/github#previews) |
+| Weekly digest | The weekly summary for staff |
+| Staff invites | Invitations to join the workspace, and [password links after a restore](/settings/backups#passwords-after-a-restore) |
+| Approval requests | Owners hear about staff changes waiting for [owner approval](/settings/security#owner-approval) |
+
+Turning a type off only stops the email. In-app notifications still arrive.
+
+## Email limits
+
+Some mail providers cap how much you can send. Set **Per hour** and **Per day** to stay under them. Both are 0 by default, which means no limit.
+
+Above a limit, updates are held instead of lost. Once a person's oldest held update is an hour old and there is room under the limit, they get one summary email with everything held for them, grouped by type. The page shows how many emails went out in the last hour and day, and how many updates are waiting.
+
+- Status changes, shipped notices, team replies, mentions, test invites, and approval requests can be held.
+- The weekly digest counts toward the limits but is never held.
+- Staff invites are not counted or held.
+- If you set both limits back to 0, everything held goes out at once.
+
+## Follower alerts
+
+When on, people who [follow](/boards/following) a suggestion hear about status changes, team replies, and shipped work. Authors, voters, and commenters follow automatically and can unfollow. Shipping means the suggestion reaches a Complete status, or a changelog entry linked to it goes public. Shipped notices go to every registered voter, even those who do not follow.
+
+- Signed-in people get an in-app notification. They also get an email if outgoing email is on, that [email type](#email-types) is on, and they have not turned off email updates on their account page.
 - Guests have no account, so they cannot be notified.
-- Each suggestion notifies its voters once.
+- Each suggestion sends its shipped notice once. Notices that fail to send are retried, even after a restart.
+
+Clearing **Tell followers about status changes, team replies, and shipped work** also stops [test invites](/integrations/github#invite-to-test).
+
+## In-app notifications
+
+The bell in the header lists the latest 30 notifications. Besides the follower alerts above, people are notified when:
+
+- Someone mentions them, or pings one of their roles, in a comment.
+- Something happens on a [task](/workspace/tasks) they are part of.
+- Something is reported, for moderators who [opted in](/settings/community#notify-moderators).
+- A staff change waits for their approval, for owners.
+
+Notifications about suggestions a person can no longer see are hidden.
 
 ## Weekly digest
 
@@ -56,7 +101,7 @@ An email to your team with three sections: new suggestions, suggestions gaining 
 
 | Setting | Notes |
 | --- | --- |
-| Send the weekly digest | Needs outgoing email and `PUBLIC_URL`. The page tells you what is missing. |
+| Send the weekly digest | Needs outgoing email and a workspace address, from `PUBLIC_URL` or `USERCUE_DOMAIN`. The page tells you what is missing. |
 | Day | Monday to Sunday |
 | Time | Hour of the day, in UTC |
 
@@ -64,7 +109,7 @@ The digest goes to staff who can open the workspace. Each person can opt out fro
 
 ## Chat channels
 
-Post new suggestions, status changes, and comments to a team channel. Each service uses an incoming webhook URL that you create on their side and paste here. The URL is encrypted and never shown again.
+Post new suggestions, status changes, and comments to a team channel. Nothing is posted about [hidden posts](/settings/board-access), since these channels are often open to the community. Each service uses an incoming webhook URL that you create on their side and paste here. The URL is encrypted and never shown again.
 
 <Tabs items={["Slack", "Discord", "Teams"]}>
   <Tab value="Slack">
@@ -80,13 +125,27 @@ Post new suggestions, status changes, and comments to a team channel. Each servi
 
 Paste the URL, turn the service on, and save. You can run all three at once. Posts go out in the background, so a chat outage never slows down feedback.
 
+### Changelog updates
+
+Chat channels send suggestion activity only until you choose where [changelog](/changelog) updates go. Each service has its own choice:
+
+| You select | Suggestions | Changelog updates |
+| --- | --- | --- |
+| Neither option | Webhook URL | Not sent |
+| Also post changelog updates to this webhook | Webhook URL | Webhook URL |
+| Use a separate webhook for the changelog | Webhook URL | Changelog webhook URL |
+
+The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time.
+
+In Discord, the message uses your workspace palette color, and editing the update edits the message. Slack and Teams messages stay as they were sent. Deleting or unpublishing an update leaves the message in the channel. A scheduled update has no link unless `PUBLIC_URL` is set.
+
 For your own tools, use [webhooks](/integrations/webhooks) instead. They send JSON you can process.
 
 ## Per-person email preferences
 
 Each signed-in person sets these on their account page:
 
-- Mentions, and updates when a suggestion I voted on ships.
+- **Mentions, and updates when a request I voted on ships**. This covers every update email about suggestions they follow or voted for.
 - Weekly digest, for staff only.
 
 ## What to read next

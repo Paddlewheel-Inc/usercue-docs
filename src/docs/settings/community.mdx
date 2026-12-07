@@ -1,0 +1,81 @@
+---
+title: Community
+description: Reports from your community, pinned suggestions, posting guidelines, and archiving finished suggestions.
+sidebarTitle: Community
+---
+
+Community is at `/admin/settings/community`. You need Workspace settings or Manage boards to open it. Posting guidelines need Manage boards. Reports and Auto-archive need Workspace settings.
+
+## Reports
+
+Anyone who can comment can report a suggestion or a comment. Guests can report only while guest posting is on. People cannot report their own posts or comments, and each person can report the same thing once.
+
+### Report something
+
+Select **Report** on a suggestion or a comment, pick a reason, and add details if you want, up to 500 characters. Only the team sees reports.
+
+| Reason | API value |
+| --- | --- |
+| Spam or advertising | `spam` |
+| Harassment or abuse | `abuse` |
+| Off topic | `off_topic` |
+| Inappropriate content | `inappropriate` |
+| Something else | `other` |
+
+If captchas are on for comments, reporting asks for one too.
+
+### Review reports
+
+Staff with Edit posts review open reports at `/admin/reports`. The **Reports** link in the workspace sidebar shows how many items are waiting, and the dashboard shows a notice while anything is open. The count is the number of reported posts and comments, not the number of reports.
+
+Each item shows what was reported, who wrote it, how many reports it has, the reasons, and who reported it. The most reported items come first.
+
+| Action | Needs | What it does |
+| --- | --- | --- |
+| Dismiss | Edit posts | Closes the reports and leaves the content |
+| Delete suggestion, Delete comment | Edit posts and Delete posts | Deletes the content. Deleting a comment also deletes its replies |
+| Suspend author | Edit posts and Manage users | Suspends the author, signs them out, and closes the reports in one step |
+
+Suspending follows the same owner rules as [Users](/settings/users). You cannot suspend an owner unless you are one, and nobody can suspend the [primary owner](/settings/security#primary-owner).
+
+The page and its count update as soon as someone reports or resolves something. When [live updates](/getting-started/environment#live-updates) are off, they check every minute.
+
+### Notify moderators
+
+Select **Notify people who manage posts when something is reported** to send an in-app notification for new reports. It goes to people whose role has Edit posts, up to 50 of them, and only for the first open report on an item. It is off by default.
+
+## Pins
+
+Staff with Edit posts can pin a suggestion from its **More actions** menu with **Pin to board**. Pinned suggestions sit at the top of their board, in the order they were pinned, with a Pinned label. A board holds up to five. **Unpin** removes it.
+
+Pins only apply to a single board's list. Archiving a suggestion also unpins it.
+
+## Posting guidelines
+
+Guidelines are shown above the new suggestion form on a board, in a block people can collapse. Use them for things like "search before you post".
+
+Pick the board, write the guidelines in Markdown, up to 4000 characters, and select **Save guidelines**. Leave the box empty to hide them.
+
+## Auto-archive
+
+Select **Archive finished suggestions automatically** and set how many days to wait, from 1 to 3650. It is off by default.
+
+Once a suggestion has been in a Complete or Closed status for that many days, it is archived:
+
+- It leaves the boards, the roadmap, and profile lists.
+- Its link keeps working.
+- Staff find it under **Archived** in the workspace sidebar.
+
+Pinned suggestions are skipped. The check runs every 15 minutes.
+
+Staff with Edit posts can also archive or restore a suggestion by hand from **More actions**, with **Archive** and **Unarchive**. Changing the status of an archived suggestion restores it. A suggestion restored by hand is not archived again until it reaches a finished status again.
+
+## Audit log
+
+Pins, archiving, dismissed reports, and guideline changes are written to the [audit log](/settings/audit-log).
+
+## What to read next
+
+- [Profiles](/boards/profiles) show what each person has posted.
+- [Roles](/settings/roles) decides who can review reports.
+- [Reports in the API](/api#reports) lists the endpoints.

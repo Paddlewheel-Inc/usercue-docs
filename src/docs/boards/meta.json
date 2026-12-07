@@ -1,3 +1,11 @@
 {
-  "pages": ["index", "suggestions", "comments", "duplicates", "tags"]
+  "pages": [
+    "index",
+    "suggestions",
+    "comments",
+    "duplicates",
+    "tags",
+    "following",
+    "profiles"
+  ]
 }

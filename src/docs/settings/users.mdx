@@ -1,6 +1,6 @@
 ---
 title: Users
-description: How registered accounts differ from guests, and how to suspend or delete one.
+description: How registered accounts differ from guests, and how to change roles, reset a password, suspend, or delete one.
 sidebarTitle: Users
 author: brennanp
 ---
@@ -11,18 +11,24 @@ Each row is a person: name, email, avatar, role, and when they joined. New faces
 
 ## Roles on an account
 
-The role on the row is what they can do.
+The roles on the row are what they can do. A person can have several roles, and their permissions add up. Changing roles needs Manage users and Manage roles, and asks you to [confirm it's you](/settings/security#confirm-its-you).
 
-- Owner has every permission. The role is locked. The last owner cannot be suspended, moved to another role, or deleted.
+- Owner has every permission. The role is locked. The last active owner cannot be suspended, moved to another role, or deleted. Only an owner can change another owner, and nobody else can change the [primary owner](/settings/security#primary-owner).
 - Staff can open the workspace, manage suggestions, and manage boards.
 - Member is the default for someone who signed in on the public board. Members have no workspace permissions.
 - Any other role you created on [Roles](/settings/roles) shows up in the same menu.
 
 Changing the role takes effect the next time their session is checked. They do not need a new password.
 
+While [owner approval](/settings/security#owner-approval) is on, a role change by someone who is not an owner that adds Dashboard waits for an owner. The page says it was sent for approval.
+
+## Reset a password
+
+Choose **Reset password** from the person's actions menu to create a one-time link that works for one hour. If email is on, UserCue sends it to them. Otherwise the page shows the link for you to send privately. See [Security](/settings/security#reset-links-from-settings).
+
 ## Suspend
 
-Suspend stops that account from posting, commenting, and using staff actions. They can still sign in and see the error. A suspended person is also skipped by automatic assignment, and they disappear from the manual assignee list.
+Suspend stops that account from posting, commenting, voting, and using staff actions. It also signs them out on every device, and they cannot start a new session until you unsuspend them. A suspended person is also skipped by automatic assignment, and they disappear from the manual assignee list.
 
 Unsuspend restores the account. It does not replay anything they tried to do while suspended.
 
@@ -35,4 +41,5 @@ Deleting is not the same as removing staff. Remove staff only takes the workspac
 ## What to read next
 
 - [Roles](/settings/roles) explains what each role can do.
+- [Security](/settings/security) covers password resets, two-factor, and the primary owner.
 - [Staff invites](/settings/staff) explains how to invite people to the workspace.

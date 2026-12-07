@@ -10,20 +10,43 @@ Settings is `/admin/settings`. The link shows in the sidebar only if you can ope
 
 ## Tabs
 
+Tabs are grouped into categories. Choose a category in the first row, then a tab in the second. You only see the categories and tabs you can open.
+
+| Category | Tabs |
+| --- | --- |
+| Workspace | General, Workflow, Branding, Icons, Links |
+| Boards | Tags, Auto-replies, Rules, Board access, Post forms, Community |
+| Connections | Notifications, Integrations, Analytics, API keys |
+| People | Team, Users, Roles, Staff page |
+| Security | Authentication, Captchas, Security |
+| Data | Audit log, Backups, Danger zone |
+
 | Tab | Permission | What it changes |
 | --- | --- | --- |
-| [General](/settings/general) | Workspace settings | Guest posting, the changelog switches, assignment, triage tools, and the vote limit |
-| Workflow | Workspace settings | Name, color, and icon for each status. See [Statuses](/workspace/statuses) |
-| Branding | Manage branding | Site name and description, logo, browser icon, link preview image, and the workspace color palette |
-| [Tags](/boards/tags) | Manage posts, or Workspace settings | The tag list, and whether customers can tag |
-| [Notifications](/settings/notifications) | Workspace settings | Outgoing email (Resend or SMTP), voter alerts, the weekly digest, and Slack, Discord, and Teams |
-| Integrations | Workspace settings | [Webhooks](/integrations/webhooks), [email in](/integrations/email-in), [AI assist](/integrations/ai), the [embed](/integrations/embeds) snippets, and [import](/integrations/import) |
-| API keys | Dashboard | Your keys for the [REST API](/api). Owners can also revoke other people's keys |
-| [Authentication](/oauth) | Workspace settings | GitHub, Discord, and Google sign-in |
+| [General](/settings/general) | Workspace settings | Guest posting, the changelog switches, assignment, triage tools, the vote limit, and the upload limits |
+| Workflow | Workspace settings | Name, color, icon, and privacy for each status. See [Statuses](/workspace/statuses) |
+| [Branding](/settings/branding) | Branding | Site name and description, logo, browser icon, app icon, link preview image, color palette, and UserCue branding |
+| [Icons](/settings/icons) | Workspace settings, Manage boards, or Manage roles | Your own icons for statuses, boards, roles, and links, and each board's icon |
+| [Links](/settings/links) | Workspace settings | Shortcut links in the site navigation or the workspace sidebar |
+| [Tags](/boards/tags) | Edit posts, or Workspace settings | The tag list, and whether customers can tag |
+| [Auto-replies](/settings/auto-replies) | Workspace settings | Replies posted when a suggestion gets a tag |
+| Rules | Workspace settings | Rules people agree to before posting, for every suggestion, one board, or one tag |
+| [Board access](/settings/board-access) | Manage boards | Who can see each board |
+| [Post forms](/settings/post-forms) | Manage boards | Board fields, templates, forms, and length limits |
+| [Community](/settings/community) | Workspace settings, or Manage boards | Report alerts, posting guidelines, and auto-archive |
+| [Staff page](/settings/staff-page) | Staff page, and Dashboard | The public page that introduces your team |
+| [Notifications](/settings/notifications) | Workspace settings | Outgoing email (Postbound or SMTP), email types and limits, follower alerts, the weekly digest, and Slack, Discord, and Teams |
+| Integrations | Workspace settings | [Webhooks](/integrations/webhooks), [GitHub](/integrations/github), [email in](/integrations/email-in), [AI assist](/integrations/ai), the [embed](/integrations/embeds) snippets, and [import](/integrations/import) |
+| Analytics | Workspace settings | Google Analytics, loaded only after a visitor accepts cookies |
+| [API keys](/settings/api-keys) | Dashboard | Your keys for the [REST API](/api), their expiry, and allowed IP addresses. Owners can also revoke other people's keys |
+| [Authentication](/oauth) | Workspace settings | Connected sign-in providers |
+| Captchas | Workspace settings | reCAPTCHA, hCaptcha, or the built-in ALTCHA, and which actions need one |
 | [Team](/settings/staff) | Manage staff | Staff invites and removing staff |
-| [Users](/settings/users) | Manage users | Registered accounts: role, suspend, delete |
+| [Users](/settings/users) | Manage users | Registered accounts: roles, password resets, suspend, delete |
 | [Roles](/settings/roles) | Manage roles | Role names, icons, and permissions |
+| [Security](/settings/security) | Dashboard to view, Owner to change | Owner approval, two-factor for staff, password resets, and the primary owner |
 | [Audit log](/settings/audit-log) | Workspace settings | Who changed what, for the last 400 days |
+| [Backups](/settings/backups) | Workspace settings to view, Owner to download or restore | Download and restore the whole workspace |
 | Danger zone | Manage boards | Wipe every request from a board while keeping the board. You type the board slug to confirm |
 
 Owner can open all of them. The default Staff role cannot open most. Give Staff extra permissions on the Roles tab if they should.
@@ -35,19 +58,36 @@ Settings are grouped by what they do, not by when they were added. If you are lo
 | You want to | Go to |
 | --- | --- |
 | Set up invite or digest email | Notifications, Email delivery |
-| Post new suggestions to Slack, Discord, or Teams | Notifications, Chat channels |
+| Post new suggestions or changelog updates to Slack, Discord, or Teams | Notifications, Chat channels |
 | Send events to your own server | Integrations, Webhooks |
 | Turn triage scoring and notes off | General, Triage tools |
 | Limit how many votes one person has | General, Voting |
+| Change how large an image or video can be | General, Uploads |
+| Introduce your team on a public page | Staff page |
+| Hide a board from guests | Board access |
+| Ask for extra details on new posts | Post forms |
+| Cap how many emails go out | Notifications, Email limits |
+| Turn off one kind of email | Notifications, Email types |
+| Require two-factor for staff | Security |
+| Move to another server | Backups |
+| Remove the UserCue links from the footer | Branding, UserCue branding |
 | Change the accent color | Branding, Workspace palette |
+| Change the image shown when someone shares your board | Branding, Link preview |
 | See who changed a setting | Audit log |
 | Invite a teammate | Team |
 
+## Link preview image
+
+Branding, Link preview sets the image shown when someone shares a link to your board in chat or on social media. 1200 by 630 works best.
+
+To start from a layout, select **Download template**. It is an SVG with a background, a logo space, a title, a description, and an accent bar. Edit it in a design tool such as Figma or Inkscape, export it as PNG or JPEG, then add it with the button beside the preview.
+
 ## Permissions rules worth knowing
 
-- Someone with only Manage posts can open Settings, but sees only Tags. Someone with only Manage staff sees only Team.
+- Someone with only Edit posts can open Settings, but sees only Tags. Someone with only Manage staff sees only Team.
 - Changing a user's role needs both Manage users and Manage roles. A role can only grant permissions held by the person creating or editing it. Only an Owner with the full permission set can assign the Owner role. These rules also apply through the REST API.
 - Any staff member with Dashboard can create API keys. Each key can only use permissions its owner holds. Only the key's owner can edit its permissions.
+- Only owners can change Security settings or download and restore backups, whatever their other permissions.
 - Almost everything in Settings applies to the whole workspace, including the public board. The exceptions are saved views and email preferences, which belong to each person.
 
 ## What to read next

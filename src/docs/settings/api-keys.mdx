@@ -1,0 +1,55 @@
+---
+title: API keys
+description: Create keys for the REST API, choose what they can do, set an expiry, and limit them to IP addresses.
+sidebarTitle: API keys
+---
+
+API keys let your own code use the [REST API](/api). They are at `/admin/settings/api-keys`. Anyone with Dashboard can create keys. A key acts as the person who created it.
+
+## Create a key
+
+1. Name the key, such as `Website integration`, and select **Continue**.
+2. Choose an **Expiration**: Never expires, 7 days, 30 days, 90 days, or 1 year.
+3. Pick the permissions it needs. Public actions, such as reading and posting feedback, are always included. You can only give a key permissions you hold.
+4. Optionally list **Allowed IP addresses**.
+
+The full key is shown once, right after you create it. Copy it somewhere safe, because it cannot be shown again.
+
+## Allowed IP addresses
+
+A key can be limited to the addresses it is used from. List IPv4 or IPv6 addresses or CIDR ranges, one per line:
+
+```text
+203.0.113.7
+10.0.0.0/8
+2001:db8::/32
+```
+
+- Requests from any other address get `403`.
+- Up to 50 entries.
+- Leave the list empty to allow any address.
+
+Behind a reverse proxy, UserCue only reads the client address from `X-Forwarded-For` when the proxy is listed in `TRUSTED_PROXY_IPS`. Otherwise every request seems to come from the proxy. See [Reverse proxies](/getting-started/environment#reverse-proxies).
+
+Keys with an allow-list show it in the list as "Only from" followed by the addresses.
+
+## Edit, expire, and revoke
+
+Select **Edit key** to change a key's permissions, expiry, or allowed addresses. The expiry can stay as it is, never expire, or expire 7, 30, or 90 days or a year from now. Only the key's owner can edit it.
+
+- A key that has expired stops working and is marked Expired. Keys with less than 3 days left are marked Expires soon.
+- Revoking a key stops it straight away. You can revoke your own keys. Owners can revoke anyone's.
+- Owners and people with Workspace settings see every key in the workspace. Everyone else sees their own.
+
+## What a key cannot do
+
+- A key can never do more than its owner. If the owner loses a permission, the key loses it too, and suspending or deleting the owner stops the key.
+- A key that expires, or holds fewer permissions than its owner, cannot create, edit, or revoke API keys. Manage keys here in Settings, or with a key that never expires and has all of its owner's permissions.
+- Keys skip the [Confirm it's you](/settings/security#confirm-its-you) step and two-factor, so keep them secret and limit them to the addresses you use.
+
+Creating, editing, and revoking keys is written to the [audit log](/settings/audit-log).
+
+## What to read next
+
+- [REST API](/api) explains how to use a key.
+- [Security](/settings/security) covers two-factor and other protections for staff.

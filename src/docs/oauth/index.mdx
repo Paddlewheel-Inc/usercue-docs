@@ -1,12 +1,12 @@
 ---
 title: OAuth
-description: How GitHub, Discord, and Google sign-in work, and what the two checkboxes actually do.
+description: How connected sign-in works, which accounts it matches, and what the two checkboxes actually do.
 sidebarTitle: OAuth
 ---
 
 Authentication is a settings tab. You need Workspace settings.
 
-UserCue can use GitHub, Discord, and Google. Each one is optional. Email and password still works for the owner and for anyone you invited. OAuth does not replace that.
+UserCue can use GitHub, Discord, Google, Roblox, and Azure (Microsoft accounts). Each one is optional. Email and password still works for the owner and for anyone you invited. OAuth does not replace that.
 
 There are two sign-in pages:
 
@@ -31,7 +31,7 @@ https://your-domain.example/api/auth/oauth/github/callback
 
 The host comes from `PUBLIC_URL` when that is set, otherwise from the request UserCue received. Set `PUBLIC_URL` to the exact origin customers use, with `https://` and no trailing path, before you copy the URL. If the console and UserCue disagree by even a slash or a www, the provider rejects the login.
 
-The path is different per provider: `github`, `discord`, or `google`.
+The path is different per provider: `github`, `discord`, `google`, `roblox`, or `azure`. In production, UserCue builds this URL from the workspace address only, never from the address a request claims.
 
 ## The two checkboxes
 
@@ -44,11 +44,18 @@ Allow new team accounts is only about the workspace login.
 
 Public sign-in is separate. On `/signin`, a new person is created as a Member even when "Allow new team accounts" is off. Members can post and comment as themselves. They do not get Dashboard access.
 
-If the provider does not return an email, UserCue cannot create the account. GitHub, Discord, and Google are asked for email. The person still has to grant it.
+GitHub, Discord, and Google are asked for an email. Roblox does not share one, so a new account is created from the Roblox user ID. Other providers can also create a Member account without an email.
 
 ## What a successful login does
 
-UserCue exchanges the code, finds an existing user by the provider account or by email, or creates one as described above. It stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. Then it sends workspace logins to `/admin` and board logins back to the board.
+UserCue exchanges the code, finds an existing user, or creates one as described above. An existing account matches only when:
+
+- The provider account is already linked to it, or
+- The provider vouches for the email address: GitHub or Discord confirms it, or Google verifies a Gmail or Google Workspace address it controls.
+
+To link Microsoft, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first and connect the provider from your account page. Connect the owner's sign-in method before you turn on sign-in with connected accounts only.
+
+After that, UserCue stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. Then it sends workspace logins to `/admin` and board logins back to the board.
 
 A denied or expired attempt returns to the sign-in page with the error. The state cookie lasts 10 minutes.
 

@@ -19,7 +19,9 @@ A task has these fields.
 | Due date | Optional, picked from a calendar. Open tasks past their date show in red |
 | Requests | Link any number of requests the task is about |
 
-**My tasks** in the sidebar lists the tasks you manage or are a member of, soonest due first, with a count of open tasks. Use the filters to switch to everyone's tasks or tasks with no manager and no members, and turn on Finished to see completed work. Your open tasks also show on the Overview.
+**My tasks** in the sidebar lists the tasks you manage or are a member of, soonest due first, with a count of open tasks. Use the filters to switch to everyone's tasks or tasks with no manager and no members, and turn on Finished to see completed work. Search finds tasks by title, parent title, or priority. Long lists end in **Load more**, in both the list and the board view, and counts include every matching task. Your open tasks also show on the Overview.
+
+Two people can edit different fields of the same task at once without overwriting each other's changes.
 
 ## Manager and members
 
@@ -33,6 +35,7 @@ Set a task to Blocked and a **Blocked by** section appears in the task's propert
 - Blockers that are done or cancelled are crossed out, and the list shows how many are still open as "Waiting on 2".
 - The blocking task shows the tasks it holds up under Blocking.
 - Two tasks can't wait on each other, directly or through a chain of other tasks.
+- Adding a blocker searches every open task by title, with an exact match first.
 - When someone finishes a task, the manager and members of blocked tasks that were waiting on it are notified.
 - Choose Unblock, or move the task to any other status, and the reason and blockers are cleared.
 

@@ -2,10 +2,21 @@
   "pages": [
     "index",
     "general",
+    "branding",
+    "icons",
+    "links",
+    "board-access",
+    "post-forms",
+    "community",
+    "auto-replies",
     "notifications",
+    "api-keys",
     "staff",
+    "staff-page",
     "users",
     "roles",
-    "audit-log"
+    "security",
+    "audit-log",
+    "backups"
   ]
 }

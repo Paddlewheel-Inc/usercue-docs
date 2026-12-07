@@ -67,7 +67,7 @@ The first install builds the app on your server, so it can take a few minutes.
 When the script finishes, it prints the URL. Open it. The first visit sends you to `/setup`, where you create the owner account.
 
 <Callout type="warning" title="Do not skip the owner setup">
-  The first account you create becomes the Owner. That role is locked and includes every permission. Keep its email and password somewhere safe — there is no way to reset the owner's role from outside the workspace.
+  The first account you create becomes the Owner. That role is locked and includes every permission. Keep its email and password somewhere safe. There is no way to reset the owner's role from outside the workspace. If email is set up, a forgotten password can be reset from the sign-in page. See [Security](/settings/security#password-resets).
 </Callout>
 
 ### What the script does
@@ -76,9 +76,9 @@ When the script finishes, it prints the URL. Open it. The first visit sends you 
 - Adds a swap file on low-memory servers.
 - Downloads UserCue to `/opt/usercue`.
 - Creates a `.env` file with random values for `POSTGRES_PASSWORD` and `SECRET_KEY`, and sets `PUBLIC_URL` and `COOKIE_SECURE` for your domain.
-- With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of UserCue to get and renew your HTTPS certificate automatically.
-- Opens the needed ports if `ufw` is active.
-- Starts everything and waits until UserCue responds. If it does not, the script prints the app logs.
+- With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of UserCue to get and renew your HTTPS certificate automatically. Caddy gets a fixed address on a private network, and only that address is trusted as a reverse proxy through `TRUSTED_PROXY_IPS`.
+- Publishes Caddy on ports 80 and 443, and opens them if `ufw` is active. UDP on port 443 enables HTTP/3.
+- Starts everything and waits until UserCue responds. With a domain, it also checks the certificate and the reverse proxy before it reports that the site is ready. If something fails, the script prints the logs.
 
 Because the script sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you, you can skip the checklist in [Before you show it to customers](#before-you-show-it-to-customers) for those three settings.
 
@@ -93,14 +93,15 @@ Pass these after `bash -s --`:
 | Option | Description |
 | --- | --- |
 | `--domain <host>` | Your public domain. Turns on automatic HTTPS. |
+| `--tls-key-exchange <mode>` | `auto` (default) or `hybrid-only`. `hybrid-only` makes Caddy require TLS 1.3 with X25519MLKEM768, so older browsers lose access. Needs `--domain`. |
 | `--port <number>` | Port for plain-HTTP mode. Default `3000`. |
 | `--dir <path>` | Install directory. Default `/opt/usercue`. |
-| `--branch <name>` | Git branch or tag to deploy. Default `main`. |
+| `--branch <name>` | A release tag, such as `v1.3.9`, to run that release image, or a branch to build. Default `main`. |
 | `--yes`, `-y` | Never ask questions. Use defaults. |
 | `--force`, `-f` | Continue even if the domain does not point at this server yet. |
 | `--help`, `-h` | Show the options. |
 
-Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`.
+Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_TLS_KEY_EXCHANGE`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`.
 
 Because of how pipes work, set environment variables on the `bash` side of the command, not in front of `curl`:
 
@@ -114,16 +115,20 @@ curl -fsSL https://raw.githubusercontent.com/Paddlewheel-Inc/usercue/main/deploy
 
 Run the same install command again. The script updates the code, rebuilds, and restarts UserCue. It keeps your existing `.env`, so your secrets and data are not touched.
 
+- A plain rerun remembers the tag or branch you chose last time, and your `--tls-key-exchange` choice.
+- If you set `USERCUE_IMAGE` to your own image, the upgrade keeps it.
+- If `PUBLIC_URL` is missing from an older install, the script restores it from the Caddy hostname.
+
 ### Manage your install
 
 Run these from `/opt/usercue`:
 
-```bash
-docker compose logs -f app      # view UserCue logs
-docker compose logs -f caddy    # view HTTPS certificate logs
-docker compose restart          # restart
-docker compose down             # stop
-```
+| Command | What it does |
+| --- | --- |
+| `docker compose logs -f app` | Show UserCue logs |
+| `docker compose logs -f caddy` | Show HTTPS certificate logs |
+| `docker compose restart` | Restart |
+| `docker compose down` | Stop |
 
 ### Troubleshooting
 
@@ -160,8 +165,8 @@ An earlier install left a database behind, and its password does not match the n
 
 You need:
 
-- [Bun](https://bun.com) — to install dependencies and run the app
-- [PostgreSQL](https://www.postgresql.org) — version 17 or newer (Docker uses version 17)
+- [Bun](https://bun.com), to install dependencies and run the app
+- [PostgreSQL](https://www.postgresql.org), version 17 or newer (Docker uses version 17)
 
 The app creates the `usercue` database and role on first boot if they are missing, so you do not have to set them up by hand.
 
@@ -242,10 +247,10 @@ A few things are worth deciding before anyone else uses the board:
 - Set `PUBLIC_URL` to the real origin customers use, including `https://` and no trailing path. OAuth redirect URLs are built from it, and they have to match what you registered with GitHub, Discord, or Google. If they do not match, sign-in fails.
 - If you serve the site over HTTPS, set `COOKIE_SECURE=true`. Session cookies are then marked Secure and browsers will not send them over plain HTTP. Leave it `false` for local HTTP.
 - Encrypted data, such as OAuth secrets, is locked by `SECRET_KEY`. Leave it empty in development and a key file is written to `DATA_DIR`. In production, set a long random value so the key survives a new disk. If you lose the key, encrypted secrets cannot be read again.
-- Email staff invites is optional. To send invites by email you need a Resend API key and a verified from address. Without it, you can still copy the invite link by hand.
+- Email staff invites is optional. To send invites by email you need a Postbound API key and a verified from address, or an SMTP server. Without either, you can still copy the invite link by hand.
 
 <Callout type="info" title="Used the install script?">
-  The script already sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you. You only need to add a Resend API key if you want invite emails.
+  The script already sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you. Add a Postbound key or SMTP details if you want invite emails.
 </Callout>
 
 <Callout type="warning" title="Keep secrets out of version control">

@@ -65,7 +65,7 @@ The script is loaded once per page and handles every block on it.
 - **Same board, same data.** The embed is your real board. Votes and posts show up in the workspace like any others.
 - **Guests are identified by browser storage.** Browsers block third-party cookies, so the embed keeps a random visitor ID in local storage and sends it with each request. One visitor gets one vote per suggestion, as everywhere else. [Vote limits](/boards/comments#vote-limits) apply to that ID.
 - **Your guest setting applies.** If guest posting is off, visitors need to sign in to post.
-- **Links open in a new tab.** Clicking a suggestion title or link opens the full page, so the embed never navigates away from your page.
+- **Links open in a new tab.** Clicking a suggestion title or link opens the full page, so the embed never navigates away from your page. A link to another site [asks for confirmation](/boards/suggestions#links-to-other-sites) first.
 - **The embed can be framed.** The `/embed/` pages allow framing from any site. Everything else in UserCue still refuses to be framed.
 
 ## React and other frameworks

@@ -1,0 +1,100 @@
+---
+title: GitHub
+description: Link suggestions to GitHub issues, pull requests, and releases, share previews, invite people to test, and ask whether it solved their problem.
+sidebarTitle: GitHub
+---
+
+GitHub links show the work behind a suggestion. Staff paste a link, UserCue shows its live title and state, and when the work is merged or released you can mark the suggestion shipped in one step. Afterwards, the people who asked can say whether it solved their problem.
+
+Changing links and previews needs Edit posts.
+
+## Link GitHub work
+
+On a suggestion, find **Development** and paste a link to an issue, pull request, or release on `github.com`, then select **Add link**.
+
+| Link | Example |
+| --- | --- |
+| Issue | `https://github.com/acme/app/issues/12` |
+| Pull request | `https://github.com/acme/app/pull/34` |
+| Release | `https://github.com/acme/app/releases/tag/v2.1.0` |
+
+- New links are staff only. Select **Show this link to everyone** before adding, or **Make public** later, to show a link to visitors.
+- Each link shows its title and a state: Open, Closed, Draft, Merged, Released, or Pre-release.
+- A suggestion can have up to 20 links.
+- **Check GitHub** fetches the latest state straight away.
+
+UserCue keeps each title and state for ten minutes. If GitHub is slow or down, the suggestion still loads with the last known state. Only staff see errors, such as a rate limit or a repository that needs a token.
+
+## Mark as shipped
+
+When a linked pull request is merged, or a linked release is published, staff see a button to mark the suggestion with your Complete status, such as **Mark as complete**. Nothing ships on its own. Voters and followers get the usual [shipped notice](/settings/notifications#follower-alerts).
+
+Pre-releases do not count. The button does not show if the workflow has no Complete status, or if the suggestion is already complete.
+
+## Does this solve your problem?
+
+Once a suggestion ships, its author and the people who voted for it see **Does this solve your problem?** with **Yes**, **Partly**, and **Not yet**, and an optional comment of up to 1000 characters. They can change their answer later. The question also opens after a [test invite](#invite-to-test).
+
+Staff with Edit posts see the answers under **Did it solve the problem?** on the suggestion: a count for each answer, and the answers that came with a comment. The answers are kept apart from the status.
+
+## Previews
+
+Staff can share preview links, such as a staging site or a beta build, under **Try it** on a suggestion. Give each a label and an `http` or `https` address, then select **Add preview**. A suggestion can have up to ten.
+
+By default a preview is shown to the suggestion's author, followers, and voters. Select **Show this preview to everyone, not just followers and voters** to make it public. **Followers only** and **Show to everyone** switch it later.
+
+### Invite to test
+
+**Invite to test** asks followers and voters to try the preview and answer whether it solves their problem. It needs at least one preview, and the page shows how many people it will reach.
+
+- Each person gets an in-app notification.
+- They also get an email with a **Try the preview** button if outgoing email is on, the **Test invites** [email type](/settings/notifications#email-types) is on, and they have email updates on. Emails follow the [email limits](/settings/notifications#email-limits).
+- You can invite once per suggestion per hour.
+- Invites need [follower alerts](/settings/notifications#follower-alerts) turned on.
+
+## Progress
+
+Each suggestion with some history has a **Progress** timeline, oldest first:
+
+- When it was suggested, and by whom.
+- Status changes.
+- GitHub work being linked, merged, or released.
+- Previews added and testers invited.
+- When it shipped.
+
+Staff also see staff-only links and a summary of the answers to Does this solve your problem?, marked Staff only.
+
+## Connect GitHub
+
+Public repositories work without any setup. The **GitHub** card under Settings, Integrations adds two optional pieces. You need Workspace settings.
+
+### Access token
+
+For private repositories, or more requests than GitHub allows without one, save a read-only GitHub token under **Access token**. It is stored encrypted. **Remove token** deletes it.
+
+### Automatic updates
+
+A webhook updates links as soon as they change on GitHub, instead of after the ten-minute cache.
+
+<Steps>
+  <Step title="Create a secret">
+    In the GitHub card, select **Create secret**. Copy it now, because it is shown once.
+  </Step>
+  <Step title="Add the webhook on GitHub">
+    In your repository or organization settings, add a webhook. Use the **Payload URL** from the card, which ends in `/api/github/webhook`, set the content type to `application/json`, and paste the secret.
+  </Step>
+  <Step title="Pick the events">
+    Choose Issues, Pull requests, and Releases.
+  </Step>
+</Steps>
+
+Requests without a valid `X-Hub-Signature-256` signature are refused. **New secret** replaces the secret, and the old webhook stops working until you update it on GitHub. **Turn off** removes it.
+
+## Use the API
+
+The links, previews, test invites, and progress timeline are all in the [REST API](/api#github-and-previews).
+
+## What to read next
+
+- [Following](/boards/following) explains who hears about a suggestion.
+- [Changelog](/changelog) is the other way to announce shipped work.
