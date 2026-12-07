@@ -11,7 +11,7 @@ With Docker, pass them in the `environment` block of your service, or with an `e
 
 ## Minimum for production
 
-If you set only these, UserCue runs and is safe to put on the internet.
+If you set only these, Usercue runs and is safe to put on the internet.
 
 | Variable | Why |
 | --- | --- |
@@ -29,17 +29,18 @@ If you set only these, UserCue runs and is safe to put on the internet.
 | `DATABASE_URL` | The address of your Postgres database. The app creates the `usercue` role and database if they are missing. | `postgres://usercue:usercue@localhost:5432/usercue` |
 | `DATA_DIR` | Where uploaded images and the encryption key file are stored. The folder is created on startup. | `data` |
 | `PUBLIC_URL` | The address people actually open, such as `https://feedback.example.com`, with no trailing path. | `https://feedback.example.com` |
+| `LIVE_UPDATES` | Set to `false` to turn off [live updates](#live-updates). Anything else leaves them on. | `true` |
 
 ### What `PUBLIC_URL` is used for
 
-A request from a browser tells UserCue its own address. A background job, such as the weekly digest, has no request, so it needs `PUBLIC_URL`. Set it and all of these work:
+A request from a browser tells Usercue its own address. A background job, such as the weekly digest, has no request, so it needs `PUBLIC_URL`. Set it and all of these work:
 
 - OAuth redirect URLs for sign-in
 - Links in the [weekly digest](/settings/notifications#weekly-digest) and shipped emails
 - The `url` field in [webhook](/integrations/webhooks) payloads for scheduled changelog entries
 - The [email in](/integrations/email-in) webhook address shown in Settings
 
-If it is missing, UserCue still runs. The features above turn themselves off, and Settings tells you why.
+If it is missing, Usercue still runs. The features above turn themselves off, and Settings tells you why.
 
 ## Security
 
@@ -63,7 +64,7 @@ Email sends staff invites, the weekly digest, and shipped alerts. You can config
 | Variable | What it does | Example |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Your Resend API key. Also needed for [email in](/integrations/email-in). | _(your Resend key)_ |
-| `RESEND_FROM` | The "from" address, such as `UserCue <noreply@yourdomain.com>`. The domain must be verified in Resend or sending fails. | `UserCue <noreply@example.com>` |
+| `RESEND_FROM` | The "from" address, such as `Usercue <noreply@yourdomain.com>`. The domain must be verified in Resend or sending fails. | `Usercue <noreply@example.com>` |
 
 ### SMTP
 
@@ -75,8 +76,12 @@ Use SMTP if you have your own mail server or a provider other than Resend.
 | `SMTP_PORT` | Port. Use `587` for STARTTLS or `465` for implicit TLS. Defaults to `587`. | `587` |
 | `SMTP_USER` | Username, if your server needs one | `apikey` |
 | `SMTP_PASS` | Password, if your server needs one | _(your password)_ |
-| `SMTP_FROM` | The "from" address. Falls back to `RESEND_FROM` if empty. | `UserCue <noreply@example.com>` |
+| `SMTP_FROM` | The "from" address. Falls back to `RESEND_FROM` if empty. | `Usercue <noreply@example.com>` |
 | `SMTP_SECURE` | Set to `true` for implicit TLS, usually with port `465`. | `false` |
+
+## Live updates
+
+New suggestions, comments, votes, and reactions appear without reloading. The browser keeps a WebSocket open to `/api/live`. If you run your own reverse proxy, allow WebSocket upgrades on that path. If your server or proxy cannot handle WebSockets, set `LIVE_UPDATES=false`. The app then stops trying to connect, and people have to reload to see changes. Changes are announced by the server process that handled them, so if you run several, a browser only hears about changes from the one it is connected to.
 
 ## Optional tunnel
 
@@ -84,21 +89,27 @@ Use SMTP if you have your own mail server or a provider other than Resend.
 | --- | --- | --- |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Exposes the dev server through Cloudflare Tunnel so you can test OAuth or share a link without deploying. Run with `bun docker:dev:tunnel`. | _(token from Cloudflare)_ |
 
-<Callout type="warning" title="PUBLIC_URL must match your OAuth console">
-  GitHub, Discord, and Google check the redirect URL against what you registered with them. Host, scheme (`https://`), and path all have to match exactly. If `PUBLIC_URL` is wrong, sign-in fails with a redirect mismatch.
+<Callout type="warn" title="PUBLIC_URL must match your OAuth console">
+
+GitHub, Discord, and Google check the redirect URL against what you registered with them. Host, scheme (`https://`), and path all have to match exactly. If `PUBLIC_URL` is wrong, sign-in fails with a redirect mismatch.
+
 </Callout>
 
-<Callout type="warning" title="Do not lose SECRET_KEY in production">
-  If you set `SECRET_KEY` and then lose it, every encrypted value can no longer be read. That includes OAuth secrets, email credentials, webhook URLs and signing secrets, and the AI key. You would need to enter them again. Keep the key backed up somewhere safe.
+<Callout type="warn" title="Do not lose SECRET_KEY in production">
+
+If you set `SECRET_KEY` and then lose it, every encrypted value can no longer be read. That includes OAuth secrets, email credentials, webhook URLs and signing secrets, and the AI key. You would need to enter them again. Keep the key backed up somewhere safe.
+
 </Callout>
 
-<Callout type="warning" title="Keep secrets out of version control">
-  Never commit `.env` with real keys or passwords. `.env` is ignored by git. `.env.example` is safe to commit because it contains only placeholder values.
+<Callout type="warn" title="Keep secrets out of version control">
+
+Never commit `.env` with real keys or passwords. `.env` is ignored by git. `.env.example` is safe to commit because it contains only placeholder values.
+
 </Callout>
 
 ## Where each variable is used
 
-- `PORT`, `DATABASE_URL`, `DATA_DIR`, `COOKIE_SECURE`, `SECRET_KEY`, `PUBLIC_URL`, `RESEND_*`, and `SMTP_*` are read by the API server.
+- `PORT`, `DATABASE_URL`, `DATA_DIR`, `COOKIE_SECURE`, `LIVE_UPDATES`, `SECRET_KEY`, `PUBLIC_URL`, `RESEND_*`, and `SMTP_*` are read by the API server.
 - `PORT` and `PUBLIC_URL` are also used by the web app in dev to know where to send API requests.
 
 ## Docker Compose
@@ -113,7 +124,7 @@ POSTGRES_PASSWORD=choose-a-password
 SMTP_HOST=smtp.postmarkapp.com
 SMTP_USER=apikey
 SMTP_PASS=your-smtp-password
-SMTP_FROM=UserCue <noreply@example.com>
+SMTP_FROM=Usercue <noreply@example.com>
 ```
 
 Then restart the stack:

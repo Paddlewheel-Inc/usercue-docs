@@ -5,7 +5,7 @@ sidebarTitle: Import
 author: brennanp
 ---
 
-Import brings your existing backlog into UserCue so you do not start with an empty board. It works with exports from Canny, Featurebase, Productboard, and any tool that can save CSV or JSON. You need Workspace settings.
+Import brings your existing backlog into Usercue so you do not start with an empty board. It works with exports from Canny, Featurebase, Productboard, and any tool that can save CSV or JSON. You need Workspace settings.
 
 ## Import a file
 
@@ -17,7 +17,7 @@ Import brings your existing backlog into UserCue so you do not start with an emp
     In Settings, open Integrations, then Import feedback, and choose the file. It is read in your browser, so the file is not uploaded as a whole. Rows are sent to your server in small batches.
   </Step>
   <Step title="Check the column mapping">
-    UserCue guesses which column is which. Review the mapping and fix anything it got wrong. Only the title is required.
+    Usercue guesses which column is which. Review the mapping and fix anything it got wrong. Only the title is required.
   </Step>
   <Step title="Import">
     Start the import. You see how many rows were created and how many were skipped.
@@ -26,7 +26,7 @@ Import brings your existing backlog into UserCue so you do not start with an emp
 
 ## Columns
 
-UserCue recognizes these headers, ignoring case. Any other header can be mapped by hand.
+Usercue recognizes these headers, ignoring case. Any other header can be mapped by hand.
 
 | Field | Recognized headers |
 | --- | --- |
@@ -40,22 +40,22 @@ UserCue recognizes these headers, ignoring case. Any other header can be mapped 
 | Created | `created`, `created at`, `created date`, `date created`, `creation date`, `date`, `submitted`, `posted at` |
 | Tags | `tags`, `tag`, `labels` |
 
-CSV files can be separated by commas, semicolons, or tabs. UserCue detects which from the first line.
+CSV files can be separated by commas, semicolons, or tabs. Usercue detects which from the first line.
 
 ## How rows are matched
 
 | Field | What happens |
 | --- | --- |
 | Status | Matched to your [workflow](/workspace/statuses) by ID or name. An unknown label such as `Under Review` or `Shipped` is guessed into the nearest category, so most files import cleanly. |
-| Board | Matched by name, using the same slug UserCue builds for board URLs. A board that does not exist is created. A blank board uses your first board. |
+| Board | Matched by name, using the same slug Usercue builds for board URLs. A board that does not exist is created. A blank board uses your first board. |
 | Tags | Matched by name, ignoring case. Missing tags are created. A suggestion keeps up to 8. |
-| Author email | If it matches a UserCue account, the suggestion is attributed to that person. Otherwise the suggestion shows the author name, or `Imported`. |
+| Author email | If it matches a Usercue account, the suggestion is attributed to that person. Otherwise the suggestion shows the author name, or `Imported`. |
 | Votes | Added as that many votes on the suggestion. The voters are anonymous. |
 | Created | Kept as the suggestion's date, so the board history looks right. Use a date or a Unix timestamp. |
 
 ## Safe to repeat
 
-If a row has a created date, UserCue skips it when a suggestion on the same board already has the same title and date. If a run is interrupted, import the same file again and only the missing rows are added.
+If a row has a created date, Usercue skips it when a suggestion on the same board already has the same title and date. If a run is interrupted, import the same file again and only the missing rows are added.
 
 Rows without a date cannot be checked this way. Importing the same dateless file twice creates duplicates, so clean those up with [merge](/boards/duplicates).
 

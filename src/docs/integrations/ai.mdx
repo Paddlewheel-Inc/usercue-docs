@@ -5,7 +5,7 @@ sidebarTitle: AI assist
 author: brennanp
 ---
 
-AI assist is off until you set it up, and UserCue works fully without it. When it is on, it helps staff with three jobs. It never publishes, tags, or changes anything on its own. It suggests, and a person confirms.
+AI assist is off until you set it up, and Usercue works fully without it. When it is on, it helps staff with three jobs. It never publishes, tags, or changes anything on its own. It suggests, and a person confirms.
 
 | Feature | Where | What it does |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ AI assist is off until you set it up, and UserCue works fully without it. When i
 | Suggest tags | Triage panel on a suggestion | Picks up to three of your existing tags that fit |
 | Draft changelog | [Changelog](/changelog) editor | Writes a starting entry from the suggestions linked to it |
 
-You bring the model. UserCue does not ship with one and has no AI service of its own.
+You bring the model. Usercue does not ship with one and has no AI service of its own.
 
 ## Set it up
 
@@ -25,11 +25,11 @@ In Settings, open Integrations, then AI assist.
 | Model | `gpt-4o-mini` | The model name the provider expects |
 | API key | `sk-...` | Optional for local models. Stored encrypted and never shown again. |
 
-Turn on the checkbox and save. UserCue will not let you turn it on without a URL and a model.
+Turn on the checkbox and save. Usercue will not let you turn it on without a URL and a model.
 
 ### Providers
 
-Anything that implements the Chat Completions API works. UserCue calls `{provider URL}/chat/completions` with a `Bearer` key when you set one.
+Anything that implements the Chat Completions API works. Usercue calls `{provider URL}/chat/completions` with a `Bearer` key when you set one.
 
 | Provider | Provider URL |
 | --- | --- |
@@ -39,7 +39,7 @@ Anything that implements the Chat Completions API works. UserCue calls `{provide
 | Ollama (local) | `http://localhost:11434/v1` |
 | LM Studio (local) | `http://localhost:1234/v1` |
 
-When UserCue runs in Docker, `localhost` means the container. Use `http://host.docker.internal:11434/v1`, or the host's address, to reach a model running on the host machine.
+When Usercue runs in Docker, `localhost` means the container. Use `http://host.docker.internal:11434/v1`, or the host's address, to reach a model running on the host machine.
 
 ## What is sent to the provider
 

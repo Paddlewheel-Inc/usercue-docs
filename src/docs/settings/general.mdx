@@ -1,11 +1,11 @@
 ---
 title: General
-description: Guest posting, the changelog switches, assignment, triage tools, and the vote limit.
+description: Guest posting, the changelog switches, assignment, triage tools, the vote limit, and the upload limits.
 sidebarTitle: General
 author: brennanp
 ---
 
-General holds the rules that decide how people use your board day to day. You need Workspace settings to open it. Every switch here saves as soon as you select it. The vote limit has a Save button, because it is a number you type.
+General holds the rules that decide how people use your board day to day. You need Workspace settings to open it. Every switch here saves as soon as you select it. The vote limit and the upload limits have a Save button, because they are numbers you type.
 
 Looking for color or the logo? That is Branding. Looking for email? That is [Notifications](/settings/notifications). Staff invites are on the [Team](/settings/staff) tab.
 
@@ -65,6 +65,18 @@ Limit how many open suggestions one person can back at once. The default is 0, w
 - Lowering the limit does not remove votes people already cast. It only blocks new ones.
 
 A limit makes votes a scarce signal, which helps when everything ends up with a vote. Developers can read a visitor's budget from the [API](/api#vote-budget).
+
+## Uploads
+
+Images can be up to 1.5 MB and videos up to 32 MB. Select **Use custom upload limits** to change that.
+
+- Enter the largest image and the largest video in MB, then save. The fields start at 1.5 and 32.
+- Each accepts up to 100 MB, including decimals. `0` means no limit.
+- Limits apply to new uploads. Files already uploaded stay.
+- A file over its limit is refused, and the message names the maximum.
+- Turning custom limits off returns to 1.5 MB and 32 MB.
+
+With a limit at `0`, anyone who can upload can send a file of any size, so keep an eye on the disk behind `DATA_DIR`. A reverse proxy in front of Usercue may have its own body size limit, which still applies.
 
 ## What to read next
 

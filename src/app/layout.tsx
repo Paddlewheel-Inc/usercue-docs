@@ -11,8 +11,8 @@ const SansFont = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const MonoFont = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "UserCue Docs",
-  description: "UserCue documentation",
+  title: "Usercue Docs",
+  description: "Usercue documentation",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

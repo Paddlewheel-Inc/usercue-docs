@@ -1,30 +1,30 @@
 ---
-title: Install UserCue
-description: What you need and how to run UserCue on a VPS with one command, on your own machine, or with Docker.
+title: Install Usercue
+description: What you need and how to run Usercue on a VPS with one command, on your own machine, or with Docker.
 sidebarTitle: Installation
 author: tiago
 ---
 
-UserCue is two pieces: an API server and a web app. They run together from the same codebase.
+Usercue is two pieces: an API server and a web app. They run together from the same codebase.
 
 There are four ways to run it. If you just want a working instance on a server, use Option 1.
 
 | Option | Best for |
 | --- | --- |
-| [1. One-command VPS install](#option-1-one-command-install-on-a-vps) | Running UserCue for real on a fresh server |
+| [1. One-command VPS install](#option-1-one-command-install-on-a-vps) | Running Usercue for real on a fresh server |
 | [2. Your own machine, without Docker](#option-2-run-on-your-own-machine-without-docker) | Trying it out or developing locally |
 | [3. Docker](#option-3-run-with-docker) | Running it yourself with Docker, your own way |
 | [4. Docker with a public tunnel](#option-4-run-with-docker-and-a-public-tunnel) | Testing OAuth or sharing a dev build |
 
 ## Option 1: One-command install on a VPS
 
-The install script sets up everything on a fresh Linux server: Docker, your secrets, automatic HTTPS, and UserCue itself.
+The install script sets up everything on a fresh Linux server: Docker, your secrets, automatic HTTPS, and Usercue itself.
 
 You need:
 
 - A Linux VPS you can run commands on as root. Debian and Ubuntu are the main targets, and other distributions work through Docker's own installer.
 - At least 1 GB of RAM. On servers with less than 2 GB and no swap, the script adds a 2 GB swap file so the build is not killed.
-- A domain name, if you want HTTPS. Without one, UserCue runs over plain HTTP on the server's IP address.
+- A domain name, if you want HTTPS. Without one, Usercue runs over plain HTTP on the server's IP address.
 
 ### 1. Point your domain at the server
 
@@ -74,11 +74,11 @@ When the script finishes, it prints the URL. Open it. The first visit sends you 
 
 - Installs Docker, git, and curl if they are missing.
 - Adds a swap file on low-memory servers.
-- Downloads UserCue to `/opt/usercue`.
+- Downloads Usercue to `/opt/usercue`.
 - Creates a `.env` file with random values for `POSTGRES_PASSWORD` and `SECRET_KEY`, and sets `PUBLIC_URL` and `COOKIE_SECURE` for your domain.
-- With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of UserCue to get and renew your HTTPS certificate automatically.
+- With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of Usercue to get and renew your HTTPS certificate automatically.
 - Opens the needed ports if `ufw` is active.
-- Starts everything and waits until UserCue responds. If it does not, the script prints the app logs.
+- Starts everything and waits until Usercue responds. If it does not, the script prints the app logs.
 
 Because the script sets `PUBLIC_URL`, `COOKIE_SECURE`, and `SECRET_KEY` for you, you can skip the checklist in [Before you show it to customers](#before-you-show-it-to-customers) for those three settings.
 
@@ -112,14 +112,14 @@ curl -fsSL https://raw.githubusercontent.com/Paddlewheel-Inc/usercue/main/deploy
 
 ### Upgrade
 
-Run the same install command again. The script updates the code, rebuilds, and restarts UserCue. It keeps your existing `.env`, so your secrets and data are not touched.
+Run the same install command again. The script updates the code, rebuilds, and restarts Usercue. It keeps your existing `.env`, so your secrets and data are not touched.
 
 ### Manage your install
 
 Run these from `/opt/usercue`:
 
 ```bash
-docker compose logs -f app      # view UserCue logs
+docker compose logs -f app      # view Usercue logs
 docker compose logs -f caddy    # view HTTPS certificate logs
 docker compose restart          # restart
 docker compose down             # stop
@@ -165,7 +165,7 @@ You need:
 
 The app creates the `usercue` database and role on first boot if they are missing, so you do not have to set them up by hand.
 
-This is the fastest way to try UserCue locally.
+This is the fastest way to try Usercue locally.
 
 1. Install dependencies. Open a terminal in the folder that contains `package.json` and run:
 

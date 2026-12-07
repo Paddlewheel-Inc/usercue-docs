@@ -1,10 +1,10 @@
 ---
 title: REST API
-description: Authenticate with API keys and use the versioned UserCue API.
+description: Authenticate with API keys and use the versioned Usercue API.
 sidebarTitle: REST API
 ---
 
-The UserCue REST API lets you read and manage workspace feedback, boards, tags, settings, changelog data, and integrations from your own code.
+The Usercue REST API lets you read and manage workspace feedback, boards, tags, settings, changelog data, and integrations from your own code.
 
 ## Quick start
 
@@ -89,19 +89,19 @@ The UserCue REST API lets you read and manage workspace feedback, boards, tags, 
 
 ## Base URL
 
-The API is served by your UserCue workspace. Use its origin followed by `/api/v1`.
+The API is served by your Usercue workspace. Use its origin followed by `/api/v1`.
 
 ```text
 https://your-usercue-host.example/api/v1
 ```
 
-For a self-hosted workspace, replace the example origin with the URL where your UserCue server is reachable. All request paths in this guide are relative to `/api/v1`.
+For a self-hosted workspace, replace the example origin with the URL where your Usercue server is reachable. All request paths in this guide are relative to `/api/v1`.
 
 ## Authentication
 
-Create a key in **Settings → API keys**. UserCue displays the full key only once, immediately after creation. Store it somewhere secure; the key cannot be recovered later. You can edit its permissions or revoke it from Settings.
+Create a key in **Settings → API keys**. Usercue displays the full key only once, immediately after creation. Store it somewhere secure; the key cannot be recovered later. You can edit its permissions or revoke it from Settings.
 
-UserCue stores a hash of each key, not the original token. Keys do not currently expire automatically. They stop working when revoked, when their owner is suspended or deleted, or when the workspace is unavailable.
+Usercue stores a hash of each key, not the original token. Keys do not currently expire automatically. They stop working when revoked, when their owner is suspended or deleted, or when the workspace is unavailable.
 
 Send the key as a bearer token on every request:
 
@@ -137,6 +137,7 @@ Permission IDs:
 | `manage_users` | View, change, and delete accounts; also read roles |
 | `manage_roles` | Create, change, reorder, and delete roles; also read roles |
 | `manage_staff` | Invite people and remove staff access |
+| `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
 
 An endpoint marked **API key** requires authentication but no additional permission. Endpoints marked with permissions require the key to have at least one of the listed permissions. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
 
@@ -177,6 +178,7 @@ Error responses generally include an `error` string. Validation responses may in
 | Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id` | `manage_users`; changing a role additionally requires `manage_roles` |
 | Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
 | Staff | `POST /settings/invites`, `DELETE /settings/invites/:id`, `DELETE /settings/staff/:id` | `manage_staff` |
+| Staff page | `GET /staff-page`, `GET /staff-page/manage`, `PUT /staff-page/settings`, `POST /staff-page/groups`, `PATCH/DELETE /staff-page/groups/:id`, `PATCH /staff-page/groups/order`, `POST /staff-page/entries`, `PATCH/DELETE /staff-page/entries/:id`, `PATCH /staff-page/entries/order`, `PATCH /staff-page/entries/:id/bio` | Read: API key; own bio: `dashboard`; everything else: `dashboard` and `manage_staff_page` |
 | Sign-in providers | `GET /auth/providers`, `PUT /auth/providers/:provider`, `DELETE /auth/providers/:provider` | `manage_settings` |
 | Integrations | `GET/POST /integrations/webhooks`, `PATCH/DELETE /integrations/webhooks/:id`, `POST /integrations/webhooks/:id/test`, `POST /integrations/import/posts`, `POST /integrations/import/done`, `GET /integrations/audit` | `manage_settings` |
 | Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; staff operations: `dashboard`; comment/reaction: authenticated key owner |
@@ -224,7 +226,7 @@ Statuses are workspace data, and they can be customized. Read them instead of ha
 ]
 ```
 
-`category` is one of `open`, `planned`, `in_progress`, `complete`, or `closed`. The category decides how UserCue treats a status. See [Custom statuses](/workspace/statuses#custom-statuses).
+`category` is one of `open`, `planned`, `in_progress`, `complete`, or `closed`. The category decides how Usercue treats a status. See [Custom statuses](/workspace/statuses#custom-statuses).
 
 ### Create or update a status
 
@@ -672,6 +674,82 @@ Send either or both optional fields: `name` (trimmed, 1–24 characters) and `co
 
 Returns `{ "ok": true }`. If tags are required for feedback, the last tag cannot be deleted until that setting is turned off.
 
+## Staff page
+
+These endpoints manage the public [staff page](/settings/staff-page). "Editor" below means both **`dashboard` and `manage_staff_page`**.
+
+### Read the page
+
+`GET /staff-page` — **API key**
+
+```json
+{
+  "enabled": true,
+  "groups": [{ "id": 1, "name": "Developers" }],
+  "entries": [
+    {
+      "id": 4,
+      "groupId": 1,
+      "name": "Sam",
+      "title": "Community lead",
+      "bio": "<p>Hello</p>",
+      "photoUrl": null,
+      "mine": false
+    }
+  ]
+}
+```
+
+`mine` is `true` on the key owner's entry. Hidden people and empty groups are left out. While the page is off, this returns `404` unless the key is an editor's or its owner is listed.
+
+### Read everything
+
+`GET /staff-page/manage` — **editor**
+
+Returns `enabled`, `groups`, `entries`, and `members`. Each entry also has `userId`, `customPhotoUrl`, and `hidden` (a reason, or `null`). `members` lists the team members who can be listed, with `id`, `name`, and `avatarUrl`.
+
+Every editor request below returns this same object. Creating returns HTTP `201`.
+
+### Turn the page on or off
+
+`PUT /staff-page/settings` — **editor**
+
+```json
+{ "enabled": true }
+```
+
+### Groups
+
+- `POST /staff-page/groups` and `PATCH /staff-page/groups/:id` — **editor**. `name` is trimmed and 1–60 characters. A workspace can have up to 20 groups.
+- `PATCH /staff-page/groups/order` — **editor**. `ids` must contain every group id, in the new order.
+- `DELETE /staff-page/groups/:id` — **editor**. The people in it stay on the page.
+
+### People
+
+`POST /staff-page/entries` — **editor**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `userId` | integer | Yes | A team member from `members`. Someone already listed returns `409` |
+| `groupId` | integer or `null` | No | An existing group |
+| `title` | string | No | Maximum 80 characters |
+| `bio` | string | No | HTML, maximum 8000 characters. It is sanitized |
+| `photoUrl` | string | No | Empty, or an uploaded image path under `/api/uploads/`. Empty uses the account photo |
+
+- `PATCH /staff-page/entries/:id` — **editor**. Send any of `groupId`, `title`, `bio`, and `photoUrl`.
+- `PATCH /staff-page/entries/order` — **editor**. Send `groupId` (`null` for no group) and `ids` with every entry in it.
+- `DELETE /staff-page/entries/:id` — **editor**. The account is not changed.
+
+### Edit your own bio
+
+`PATCH /staff-page/entries/:id/bio` — **`dashboard`**
+
+```json
+{ "bio": "<p>Hello</p>" }
+```
+
+Only the entry belonging to the key's owner can be changed. Anyone else's returns `403`. Returns `{ "ok": true }`.
+
 ## Workspace settings
 
 ### Read workspace settings
@@ -684,6 +762,7 @@ Returns a settings snapshot with the following fields:
 - Branding: `accent`, `logoUrl`, `logoDarkUrl`, `siteName`, `siteDescription`, `faviconUrl`, and `shareImageUrl`.
 - Email: `resend` (`configured`, `enabled`, `from`, `keyHash`, `fromEnv`) and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
 - Chat notifications: `slack`, `discord`, and `teams`, each with `configured`, `enabled`, and `keyHash`.
+- Uploads: `uploadLimitEnabled`, `uploadLimitImageMb`, and `uploadLimitVideoMb`.
 - Engagement: `notifyVoters`, `voteLimit`, and `digest` (`enabled`, `day`, `hour`, `ready`).
 - Triage: `triage` with `enabled` and a `boards` array of `{ "slug", "name", "enabled" }`.
 - Integrations: `inbound` (`enabled`, `configured`, `keyHash`, `url`, `resendReady`) and `ai` (`enabled`, `configured`, `baseUrl`, `model`, `keyHash`).
@@ -722,6 +801,9 @@ All fields are optional; send only the values you want to change.
 | `slackWebhookUrl` | string | Maximum 2000 characters; must be a valid Slack webhook URL |
 | `notifyVoters` | boolean | Tell voters when a post they backed ships |
 | `voteLimit` | integer | 0–100. `0` means unlimited |
+| `uploadLimitEnabled` | boolean | Use the two limits below. Off means 1.5 MB for images and 32 MB for videos |
+| `uploadLimitImageMb` | number | 0–100. `0` means unlimited |
+| `uploadLimitVideoMb` | number | 0–100. `0` means unlimited |
 | `triageEnabled` | boolean | Master switch for triage tools |
 | `triageBoards` | string array | Board slugs that use triage tools |
 | `digestEnabled` | boolean | Requires outgoing email and `PUBLIC_URL` |
@@ -746,7 +828,7 @@ Invalid combinations return `400` with an explanation. The response is the updat
 | Field | Type | Allowed values / constraints |
 | --- | --- | --- |
 | `accent` | string | `pink`, `rose`, `coral`, `amber`, `green`, `teal`, `blue`, `violet`, or a six-digit `#RRGGBB` color |
-| `logoUrl`, `logoDarkUrl`, `faviconUrl`, `shareImageUrl` | string | Maximum 200 characters; empty string clears; otherwise use a UserCue uploaded path matching `/api/uploads/<filename>` |
+| `logoUrl`, `logoDarkUrl`, `faviconUrl`, `shareImageUrl` | string | Maximum 200 characters; empty string clears; otherwise use a Usercue uploaded path matching `/api/uploads/<filename>` |
 | `siteName` | string | Maximum 60 characters |
 | `siteDescription` | string | Maximum 200 characters |
 
@@ -862,7 +944,7 @@ Returns `{ "people": [...] }`, where each person has `id`, `name`, and `avatarUr
 | `publicationStatus` | string | No | `draft`, `scheduled`, or `published`. Defaults to `published` |
 | `publishAt` | integer | When `scheduled` | Unix timestamp in seconds, in the future. Only valid with `scheduled` |
 | `postId` | positive integer or `null` | No | Links an existing feedback post |
-| `imageUrl` | string | No | Maximum 200 characters; empty or a UserCue upload path |
+| `imageUrl` | string | No | Maximum 200 characters; empty or a Usercue upload path |
 | `contributorIds` | integer array | No | Positive user IDs; at most 20; defaults to empty |
 
 The authenticated key owner is recorded as author. Returns the created entry with HTTP `201`.
@@ -1009,6 +1091,28 @@ When your whole import is done, call `POST /integrations/import/done` with `{ "c
 
 Pass `nextBefore` as `before` to read the next page. It is `null` on the last page. See the [audit log](/settings/audit-log) for the list of actions.
 
+## Live updates
+
+`/api/live` is a WebSocket that the web app uses to stay current. It needs no API key. After a successful change anywhere in the workspace, it sends one message naming the area that changed:
+
+```json
+{ "area": "posts" }
+```
+
+The message carries no content, so read the new data through the API as usual. Changes made with an API key are announced too.
+
+| Area | Sent after a change to |
+| --- | --- |
+| `posts` | Suggestions, votes, comments, notes, merges, imports, and feedback received by email |
+| `changelog` | Changelog entries, their comments, and reactions |
+| `tags` | Tags |
+| `boards` | Boards |
+| `workflow` | Statuses |
+| `tasks` | Tasks |
+| `staff-page` | The [staff page](/settings/staff-page) |
+
+Reconnect when the socket closes, and refetch what you show after you do, since messages sent while it was closed are lost. A reverse proxy has to allow WebSocket upgrades on this path, and `LIVE_UPDATES=false` turns the socket off. See [Live updates](/getting-started/environment#live-updates).
+
 ## Rate limits
 
 Limits are per API key, HTTP method, and registered endpoint template, per running server process. They reset after the stated 60-second window. For example, alternate numeric spellings such as `/posts/01/comments` and `/posts/1/comments` share the same route bucket. Counters are held in process memory and are not shared across multiple server processes.
@@ -1120,4 +1224,4 @@ if (response.status === 409) {
 
 ## Versioning and compatibility
 
-The `/api/v1` prefix identifies the current API version. This reference describes the endpoints currently mounted under that prefix. The API reuses UserCue’s workspace handlers, so workspace feature settings, role changes, validation, and business rules apply to API requests as well as browser requests.
+The `/api/v1` prefix identifies the current API version. This reference describes the endpoints currently mounted under that prefix. The API reuses Usercue’s workspace handlers, so workspace feature settings, role changes, validation, and business rules apply to API requests as well as browser requests.

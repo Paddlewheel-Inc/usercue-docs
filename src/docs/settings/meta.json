@@ -4,6 +4,7 @@
     "general",
     "notifications",
     "staff",
+    "staff-page",
     "users",
     "roles",
     "audit-log"

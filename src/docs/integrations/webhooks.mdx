@@ -5,7 +5,7 @@ sidebarTitle: Webhooks
 author: brennanp
 ---
 
-A webhook is an HTTP `POST` that UserCue sends to a URL you control when something happens. Use it to open a ticket, post in a channel, update a CRM, or kick off a deploy. Webhooks live in [Integrations settings](/settings) and need Workspace settings to manage.
+A webhook is an HTTP `POST` that Usercue sends to a URL you control when something happens. Use it to open a ticket, post in a channel, update a CRM, or kick off a deploy. Webhooks live in [Integrations settings](/settings) and need Workspace settings to manage.
 
 ## Create a webhook
 
@@ -14,10 +14,10 @@ A webhook is an HTTP `POST` that UserCue sends to a URL you control when somethi
     In Settings, open Integrations, then Webhooks. Enter a name and an `https` URL, and tick the events you want. `http` works for local testing. URLs cannot contain a username or password.
   </Step>
   <Step title="Copy the signing secret">
-    UserCue shows a secret that starts with `whsec_` once, when the webhook is created. Store it in your service's configuration. It cannot be shown again. If you lose it, delete the webhook and create a new one.
+    Usercue shows a secret that starts with `whsec_` once, when the webhook is created. Store it in your service's configuration. It cannot be shown again. If you lose it, delete the webhook and create a new one.
   </Step>
   <Step title="Send a test">
-    Choose Test. UserCue sends a `ping` event and shows the HTTP status your server returned.
+    Choose Test. Usercue sends a `ping` event and shows the HTTP status your server returned.
   </Step>
 </Steps>
 
@@ -51,7 +51,7 @@ Every delivery has the same envelope.
 | --- | --- |
 | `id` | A unique ID for this delivery. A retry of the same delivery has the same ID, so you can use it to ignore repeats. |
 | `event` | The event name |
-| `createdAt` | When UserCue created the event, in ISO 8601 |
+| `createdAt` | When Usercue created the event, in ISO 8601 |
 | `data` | The event payload, described below |
 
 Headers on every request:
@@ -165,7 +165,7 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 
     const TOLERANCE_SECONDS = 300;
 
-    export function verifyUserCue(secret, headers, rawBody) {
+    export function verifyUsercue(secret, headers, rawBody) {
       const timestamp = headers["x-usercue-timestamp"];
       const signature = headers["x-usercue-signature"] ?? "";
       if (Math.abs(Date.now() / 1000 - Number(timestamp)) > TOLERANCE_SECONDS) return false;
@@ -189,7 +189,7 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
     const app = express();
 
     app.post("/usercue", express.text({ type: "application/json" }), (req, res) => {
-      if (!verifyUserCue(process.env.USERCUE_WEBHOOK_SECRET, req.headers, req.body)) {
+      if (!verifyUsercue(process.env.USERCUE_WEBHOOK_SECRET, req.headers, req.body)) {
         return res.sendStatus(401);
       }
       const event = JSON.parse(req.body);
@@ -260,7 +260,7 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 
     const toleranceSeconds = 300
 
-    func verifyUserCue(secret, timestamp, signature string, body []byte) bool {
+    func verifyUsercue(secret, timestamp, signature string, body []byte) bool {
     	sent, err := strconv.ParseInt(timestamp, 10, 64)
     	if err != nil || math.Abs(float64(time.Now().Unix()-sent)) > toleranceSeconds {
     		return false
@@ -277,7 +277,7 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 
     func handler(w http.ResponseWriter, r *http.Request) {
     	body, _ := io.ReadAll(r.Body)
-    	ok := verifyUserCue(
+    	ok := verifyUsercue(
     		os.Getenv("USERCUE_WEBHOOK_SECRET"),
     		r.Header.Get("X-UserCue-Timestamp"),
     		r.Header.Get("X-UserCue-Signature"),
@@ -296,14 +296,14 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 ## Delivery and retries
 
 - Respond with any `2xx` status within 8 seconds. Do slow work after you respond.
-- If your server times out, cannot be reached, or returns a `5xx`, UserCue retries once after about 1.5 seconds. Other failures, such as a `4xx`, are not retried.
-- Redirects are not followed. Give UserCue the final URL.
+- If your server times out, cannot be reached, or returns a `5xx`, Usercue retries once after about 1.5 seconds. Other failures, such as a `4xx`, are not retried.
+- Redirects are not followed. Give Usercue the final URL.
 - Deliveries are sent as events happen, with no queue behind them. If your endpoint is down for longer than a retry, that event is not replayed. Use the `id` field to ignore the occasional repeat, and reconcile with the [API](/api) if you need to catch up after downtime.
 - Events from different webhooks are delivered independently. A slow endpoint does not hold up the others.
 
 ## Use with Zapier, Make, and n8n
 
-Create a "Catch Hook" or webhook trigger in your tool and paste its URL as the webhook URL. These tools do not verify HMAC signatures for you, so treat the URL as a secret. Send a Test from UserCue so the tool learns the shape of the data, then map the fields from a real `post.created` event.
+Create a "Catch Hook" or webhook trigger in your tool and paste its URL as the webhook URL. These tools do not verify HMAC signatures for you, so treat the URL as a secret. Send a Test from Usercue so the tool learns the shape of the data, then map the fields from a real `post.created` event.
 
 ## Test locally
 
