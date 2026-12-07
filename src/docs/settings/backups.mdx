@@ -1,0 +1,95 @@
+---
+title: Backups
+description: Download the whole workspace as one file, restore it into this or another server, and help restored accounts set a password.
+sidebarTitle: Backups
+---
+
+Backups is at `/admin/settings/backups`. Anyone with Workspace settings can open the tab, but only owners can download or restore a backup. Everyone else sees a note that says so.
+
+## Download a backup
+
+**Download backup** saves one file with your boards, requests, comments, votes, tags, workflow, changelog, tasks, roles, people, staff page, saved views, GitHub links, validation answers, the audit log, and settings.
+
+Select **Include uploaded images and videos** to add your uploads. The tab shows how many files there are and how large they are. With uploads, the backup is a zip that holds `backup.json` and an `uploads/` folder. Without them, it is a JSON file.
+
+| File | Name |
+| --- | --- |
+| Without uploads | `usercue-backup-YYYY-MM-DD.json` |
+| With uploads | `usercue-backup-YYYY-MM-DD.zip` |
+
+The zip is streamed as it is built, so a large download starts straight away.
+
+### What is never included
+
+- Passwords, sessions, and two-factor secrets.
+- API keys, invitations, and webhooks.
+- Integration secrets: email, captcha, AI, chat channel, email in, and GitHub keys.
+
+Connected sign-in links are included, so people who sign in with GitHub, Discord, Google, or another provider keep doing so after a restore.
+
+## Restore a backup
+
+Choose a `.json` or `.zip` file under **Backup file**. A backup from this workspace or another UserCue server works. IDs are kept, so links between posts, comments, tasks, and changelog entries still match.
+
+| Workspace | What you do |
+| --- | --- |
+| Empty | Select **Restore backup**. |
+| Has requests, comments, changelog updates, tasks, or other accounts | The tab lists what would be replaced. Type `replace` to confirm, then select **Replace and restore**. |
+
+Restoring replaces everything the backup covers. It cannot be undone, so download a backup of the current workspace first. The page reloads when the restore finishes.
+
+What stays as it was:
+
+- You stay signed in as an owner, with your password, sessions, and API keys.
+- Integration settings on this server, such as email and GitHub, are not touched.
+- Upload files already on the server are kept.
+
+A server refuses a backup made by a newer version of UserCue. Update first, then restore.
+
+### Size limit
+
+A restore can be up to 2 GB by default. Change it with `RESTORE_MAX_MB` in the [environment](/getting-started/environment#backups), up to 4000 MB. The file is written to `DATA_DIR/tmp` while it loads, then deleted, so make sure that disk has room. Other requests keep their normal size limit.
+
+A reverse proxy in front of UserCue may have its own body size limit, which still applies.
+
+## Passwords after a restore
+
+Passwords are never in backups. After a restore, the tab shows **Restored accounts need a password** with the number of people who cannot sign in yet. People who sign in with a connected provider are not counted.
+
+| Email | What to do |
+| --- | --- |
+| Set up | Select **Email reset links**. Each person gets a link to choose a password. |
+| Not set up | Select **Download reset links** to save `usercue-password-links.csv` with each name, email, and link. Share each link privately. |
+
+- Each link works once, for 7 days.
+- Sending or downloading again replaces the earlier links.
+- Emails follow the [email limits](/settings/notifications#email-limits). People held back by the limit are counted, so you can try again later.
+- Emailing needs the **Staff invites** switch on under [Email types](/settings/notifications#email-types), and a known workspace address (`PUBLIC_URL`).
+
+## Audit log
+
+| Action | When |
+| --- | --- |
+| `backup.downloaded` | Someone downloaded a backup, with or without uploads |
+| `backup.restored` | A backup was restored. The entry says when the backup was made |
+| `backup.password_links_emailed` | Reset links were emailed to restored accounts |
+| `backup.password_links_created` | Reset links were downloaded |
+
+A restore replaces the audit log with the one in the backup, then adds the `backup.restored` entry.
+
+## Use the API
+
+Owner keys with `manage_settings` can download and restore backups. See [Backups in the API reference](/api#backups).
+
+```bash
+curl -H "Authorization: Bearer uc_..." -o backup.json \
+  "https://feedback.example.com/api/v1/backup"
+
+curl -X POST -H "Authorization: Bearer uc_..." --data-binary @backup.json \
+  "https://feedback.example.com/api/v1/backup/restore?replace=true"
+```
+
+## What to read next
+
+- [Environment variables](/getting-started/environment) covers `RESTORE_MAX_MB` and `DATA_DIR`.
+- [Security](/settings/security) explains how people reset a password later.
