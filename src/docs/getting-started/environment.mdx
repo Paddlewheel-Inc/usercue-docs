@@ -11,7 +11,7 @@ With Docker, pass them in the `environment` block of your service, or with an `e
 
 ## Minimum for production
 
-If you set only these, Usercue runs and is safe to put on the internet.
+If you set only these, UserCue runs and is safe to put on the internet.
 
 | Variable | Why |
 | --- | --- |
@@ -33,14 +33,14 @@ If you set only these, Usercue runs and is safe to put on the internet.
 
 ### What `PUBLIC_URL` is used for
 
-A request from a browser tells Usercue its own address. A background job, such as the weekly digest, has no request, so it needs `PUBLIC_URL`. Set it and all of these work:
+A request from a browser tells UserCue its own address. A background job, such as the weekly digest, has no request, so it needs `PUBLIC_URL`. Set it and all of these work:
 
 - OAuth redirect URLs for sign-in
 - Links in the [weekly digest](/settings/notifications#weekly-digest) and shipped emails
 - The `url` field in [webhook](/integrations/webhooks) payloads for scheduled changelog entries
 - The [email in](/integrations/email-in) webhook address shown in Settings
 
-If it is missing, Usercue still runs. The features above turn themselves off, and Settings tells you why.
+If it is missing, UserCue still runs. The features above turn themselves off, and Settings tells you why.
 
 ## Security
 
@@ -64,7 +64,7 @@ Email sends staff invites, the weekly digest, and shipped alerts. You can config
 | Variable | What it does | Example |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Your Resend API key. Also needed for [email in](/integrations/email-in). | _(your Resend key)_ |
-| `RESEND_FROM` | The "from" address, such as `Usercue <noreply@yourdomain.com>`. The domain must be verified in Resend or sending fails. | `Usercue <noreply@example.com>` |
+| `RESEND_FROM` | The "from" address, such as `UserCue <noreply@yourdomain.com>`. The domain must be verified in Resend or sending fails. | `UserCue <noreply@example.com>` |
 
 ### SMTP
 
@@ -76,7 +76,7 @@ Use SMTP if you have your own mail server or a provider other than Resend.
 | `SMTP_PORT` | Port. Use `587` for STARTTLS or `465` for implicit TLS. Defaults to `587`. | `587` |
 | `SMTP_USER` | Username, if your server needs one | `apikey` |
 | `SMTP_PASS` | Password, if your server needs one | _(your password)_ |
-| `SMTP_FROM` | The "from" address. Falls back to `RESEND_FROM` if empty. | `Usercue <noreply@example.com>` |
+| `SMTP_FROM` | The "from" address. Falls back to `RESEND_FROM` if empty. | `UserCue <noreply@example.com>` |
 | `SMTP_SECURE` | Set to `true` for implicit TLS, usually with port `465`. | `false` |
 
 ## Live updates
@@ -124,7 +124,7 @@ POSTGRES_PASSWORD=choose-a-password
 SMTP_HOST=smtp.postmarkapp.com
 SMTP_USER=apikey
 SMTP_PASS=your-smtp-password
-SMTP_FROM=Usercue <noreply@example.com>
+SMTP_FROM=UserCue <noreply@example.com>
 ```
 
 Then restart the stack:

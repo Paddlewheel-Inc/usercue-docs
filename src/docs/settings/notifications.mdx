@@ -5,11 +5,11 @@ sidebarTitle: Notifications
 author: brennanp
 ---
 
-Notifications is everything Usercue sends to people: email, chat messages, and the weekly digest. You need Workspace settings to change it. Each section saves on its own.
+Notifications is everything UserCue sends to people: email, chat messages, and the weekly digest. You need Workspace settings to change it. Each section saves on its own.
 
 ## Email delivery
 
-Usercue sends staff invites, the weekly digest, and shipped alerts by email. Choose one provider.
+UserCue sends staff invites, the weekly digest, and shipped alerts by email. Choose one provider.
 
 | Provider | Choose it when |
 | --- | --- |
@@ -20,7 +20,7 @@ If both are on, Resend is used.
 
 ### Resend
 
-Save a from address and an API key, then turn Resend on. The from address looks like `Usercue <noreply@yourdomain.com>`, and its domain must be verified in Resend or sends fail.
+Save a from address and an API key, then turn Resend on. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Resend or sends fail.
 
 ### SMTP
 
@@ -39,7 +39,7 @@ You can also set these in the server environment. Settings saved here take over 
 See [environment variables](/getting-started/environment).
 
 <Callout title="Set PUBLIC_URL">
-  Links in email, such as the invite link, the digest, and shipped notices, are built from `PUBLIC_URL`. Without it, Usercue cannot send them.
+  Links in email, such as the invite link, the digest, and shipped notices, are built from `PUBLIC_URL`. Without it, UserCue cannot send them.
 </Callout>
 
 ## Voter alerts
@@ -74,7 +74,7 @@ Post new suggestions, status changes, and comments to a team channel. Each servi
     In the channel's settings, open Integrations, then Webhooks, and create one. The URL starts with `https://discord.com/api/webhooks/`.
   </Tab>
   <Tab value="Teams">
-    In the channel, add a Workflows webhook ("Post to a channel when a webhook request is received") and copy its URL. Usercue accepts Workflows URLs from Power Automate and the older Office 365 connector URLs.
+    In the channel, add a Workflows webhook ("Post to a channel when a webhook request is received") and copy its URL. UserCue accepts Workflows URLs from Power Automate and the older Office 365 connector URLs.
   </Tab>
 </Tabs>
 
