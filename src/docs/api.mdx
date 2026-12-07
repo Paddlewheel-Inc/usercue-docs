@@ -802,8 +802,8 @@ All fields are optional; send only the values you want to change.
 | `notifyVoters` | boolean | Tell voters when a post they backed ships |
 | `voteLimit` | integer | 0–100. `0` means unlimited |
 | `uploadLimitEnabled` | boolean | Use the two limits below. Off means 1.5 MB for images and 32 MB for videos |
-| `uploadLimitImageMb` | number | 0–100. `0` means unlimited |
-| `uploadLimitVideoMb` | number | 0–100. `0` means unlimited |
+| `uploadLimitImageMb` | number | 0 to 100. `0` means the 100 MB maximum |
+| `uploadLimitVideoMb` | number | 0 to 100. `0` means the 100 MB maximum |
 | `triageEnabled` | boolean | Master switch for triage tools |
 | `triageBoards` | string array | Board slugs that use triage tools |
 | `digestEnabled` | boolean | Requires outgoing email and `PUBLIC_URL` |
@@ -1099,17 +1099,20 @@ Pass `nextBefore` as `before` to read the next page. It is `null` on the last pa
 { "area": "posts" }
 ```
 
-The message carries no content, so read the new data through the API as usual. Changes made with an API key are announced too.
+The message carries no content, so read the new data through the API as usual. Changes made with an API key are announced too. Each area is announced at most once per second.
 
-| Area | Sent after a change to |
-| --- | --- |
-| `posts` | Suggestions, votes, comments, notes, merges, imports, and feedback received by email |
-| `changelog` | Changelog entries, their comments, and reactions |
-| `tags` | Tags |
-| `boards` | Boards |
-| `workflow` | Statuses |
-| `tasks` | Tasks |
-| `staff-page` | The [staff page](/settings/staff-page) |
+| Area | Sent after a change to | Who hears it |
+| --- | --- | --- |
+| `posts` | Suggestions, votes, comments, merges, imports, and feedback received by email | Everyone. Changes to posts that not everyone can see, and to staff notes, only go to staff |
+| `changelog` | Changelog entries, their comments, and reactions | Everyone |
+| `tags` | Tags | Everyone |
+| `boards` | Boards | Everyone |
+| `workflow` | Statuses | Everyone |
+| `tasks` | Tasks | Staff only |
+| `staff-page` | The [staff page](/settings/staff-page) | Everyone |
+| `reports` | [Reports](/settings/community#reports) | Staff only |
+
+A socket counts as staff when the browser is signed in to an account with Dashboard. Connections from other sites are refused, and one network address can hold up to 20 sockets.
 
 Reconnect when the socket closes, and refetch what you show after you do, since messages sent while it was closed are lost. A reverse proxy has to allow WebSocket upgrades on this path, and `LIVE_UPDATES=false` turns the socket off. See [Live updates](/getting-started/environment#live-updates).
 

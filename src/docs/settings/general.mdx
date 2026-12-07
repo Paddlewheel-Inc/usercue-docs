@@ -71,12 +71,12 @@ A limit makes votes a scarce signal, which helps when everything ends up with a 
 Images can be up to 1.5 MB and videos up to 32 MB. Select **Use custom upload limits** to change that.
 
 - Enter the largest image and the largest video in MB, then save. The fields start at 1.5 and 32.
-- Each accepts up to 100 MB, including decimals. `0` means no limit.
+- Each accepts up to 100 MB, including decimals. `0` uses the largest size the server accepts, which is 100 MB.
 - Limits apply to new uploads. Files already uploaded stay.
 - A file over its limit is refused, and the message names the maximum.
 - Turning custom limits off returns to 1.5 MB and 32 MB.
 
-With a limit at `0`, anyone who can upload can send a file of any size, so keep an eye on the disk behind `DATA_DIR`. A reverse proxy in front of UserCue may have its own body size limit, which still applies.
+Larger limits fill the disk behind `DATA_DIR` faster, so keep an eye on it. A reverse proxy in front of UserCue may have its own body size limit, which still applies.
 
 ## What to read next
 
