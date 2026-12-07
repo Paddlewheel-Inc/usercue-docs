@@ -19,16 +19,26 @@ Staff with Change post status change the status from the suggestion. Customers c
 
 ## Custom statuses
 
-The five statuses above are the built-in set. Under Settings, Workflow, you can rename each one, change its color and icon, and add your own, such as Under review or Shipped to beta.
+The five statuses above are the built-in set. Under Settings, Workflow, you can rename each one, change its color and icon, and add your own, such as Under review or Shipped to beta. Names can be up to 40 characters. The icon can be a built-in one or one from your [icon library](/settings/icons).
 
 Every custom status belongs to one of the five categories: Open, Planned, In Progress, Complete, or Closed. The category decides how UserCue treats it.
 
 - The roadmap shows suggestions whose category is Planned, In Progress, or Complete.
 - Automatic assignment runs when a suggestion moves into a Planned category.
-- [Voter alerts](/settings/notifications#voter-alerts) go out when a suggestion reaches a Complete category.
+- [Shipped notices](/settings/notifications#follower-alerts) go out when a suggestion reaches a Complete category.
 - The [vote limit](/settings/general#voting) counts suggestions in Open, Planned, and In Progress categories.
 
 Status IDs for custom statuses look like `custom_` followed by a random string. The REST API and [webhooks](/integrations/webhooks) use the ID, so read the status list from `GET /api/v1/workflow` instead of hard-coding it. See [Workflow in the API](/api#workflow).
+
+## Private statuses
+
+A private status is for steps only your team should see, such as Investigating or Waiting on vendor. Under Settings, Workflow, select **Add private status**, or tick **Private status** on an existing one.
+
+- A post keeps its public status and can carry one private status next to it. Set it from the **Private status** row on the post. You need Change post status.
+- Only staff see private statuses. They can filter the workspace by **Private status**.
+- Open always stays public, because new posts start there. The workflow also needs at least one public status.
+- A status cannot become private while posts use it as their public status, or public while posts use it as their private status. Move those posts first.
+- Imports never match a private status.
 
 ## The status road and the activity log
 

@@ -9,14 +9,18 @@ A suggestion is one idea on a board. The public list shows the title, author, da
 
 ## Posting
 
-Choose the board, then write a title and an optional description.
+Choose the board, then write a title and an optional description. A board can also ask for extra fields, start from a template, or show as a form. See [Post forms](/settings/post-forms).
 
 - Titles can be up to 140 characters.
 - Descriptions can be up to 8,000 characters. The editor supports bold, italic, underline, highlight, links, and images. Images are limited to 1.5 MB unless you set your own [upload limits](/settings/general#uploads).
 - In the description or a comment, type `#` to link another suggestion. The link shows up as a chip that opens that post.
 - While you type the title, UserCue shows existing suggestions that look like yours, so people can vote for one instead of posting a duplicate. See [Similar posts and merging](/boards/duplicates).
+- Typing or pasting a web address offers to turn it into a link, with **Make link** and **Keep as text**. Plain web addresses in suggestions and comments show as links either way.
+- A board can show [posting guidelines](/settings/community#posting-guidelines) above the form, and ask you to agree to rules before you post.
 
-A new suggestion starts as Open. The author is the signed-in name, or the name a guest typed. Posting also counts as the author's vote.
+Unsent posts and comments are saved in your browser. When you come back, the draft is restored, with **Discard** to throw it away. Drafts expire after 30 days.
+
+A new suggestion starts as Open. The author is the signed-in name, or the name a guest typed. Posting also counts as the author's vote. If the author has used their last vote under a [vote limit](/settings/general#voting), they can still post, and the suggestion starts without their vote.
 
 ## Links to other sites
 
@@ -28,7 +32,9 @@ General settings has Allow guests to post feedback without signing in.
 
 On means someone can post and comment with a display name and no account. Off means they have to sign in with a connected provider before the form will submit. Staff still post as themselves either way.
 
-Guest posting does not create a workspace login. It only attaches the name they typed to that suggestion.
+Guest posting does not create a workspace login. It only attaches the name they typed to that suggestion. Those names are kept when the server restarts.
+
+While guest posting is off, guests cannot vote or upload images either.
 
 ## What staff can change
 
@@ -56,11 +62,11 @@ The status row on the suggestion is only the status. It does not say who moved i
 
 ## Shipped
 
-When a [changelog entry](/changelog) is linked to a suggestion, the suggestion shows a Shipped in badge that opens the entry. People who voted on it are told, if [voter alerts](/settings/notifications#voter-alerts) are on.
+When a [changelog entry](/changelog) is linked to a suggestion, the suggestion shows a Shipped in badge that opens the entry. People who voted on it or follow it are told, if [follower alerts](/settings/notifications#follower-alerts) are on. Staff can also link GitHub work and mark a suggestion shipped from it. See [GitHub](/integrations/github).
 
 ## Where suggestions show up
 
-- The board list, sorted by Top (votes) or New.
+- The board list, sorted by Top, New, Trending, or Discussed, with [filters](/boards#sort-and-filter).
 - The workspace inbox, with search, status, tag, assignee, and vote filters, plus [saved views](/workspace/filters).
 - Your own site, through an [embed](/integrations/embeds).
 - Overview, in the newest cards and in On stage when the status is In Progress.

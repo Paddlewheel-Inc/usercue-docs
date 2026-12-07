@@ -1,0 +1,66 @@
+---
+title: Board access and visibility
+description: Hide boards from guests or limit them to roles, make single posts staff only, and keep private statuses for your team.
+sidebarTitle: Board access
+---
+
+Everything is public until you change it. You can hide a whole board, a single post, or a status. Staff with Dashboard always see everything.
+
+## Hide a board
+
+Board access is at `/admin/settings/board-access`, and you need Manage boards. Each board has a **Who can see** menu and a **Save access** button.
+
+| Option | Who can see the board and its posts |
+| --- | --- |
+| Everyone | Anyone, including guests. This is the default |
+| Signed-in members | Only people who are signed in |
+| Chosen roles | Only people with one of the roles you tick. Pick at least one |
+
+A lock shows next to boards that are not public. People who cannot see a board do not get its tab, and its posts return "Post not found".
+
+Boards that existed before this setting stay public.
+
+## Hide a post
+
+Staff with Edit posts can limit a single post. On the post, use the **Visible to** row in the sidebar. When you write a new post as staff, the form has the same choice under **Who can see this**.
+
+| Option | Who can see the post |
+| --- | --- |
+| Everyone who can see the board | The default |
+| Staff only | Only staff |
+| Staff and chosen roles | Staff, and people with one of the roles you tick |
+
+Someone has to be able to see both the board and the post. A hidden post shows a lock with a label such as Staff only, Private, Private board, or Members only.
+
+## Where hidden posts stay out
+
+For people who cannot see them, hidden boards and posts are left out of:
+
+- Board lists, counts, and search.
+- Similar posts shown while someone writes a title.
+- The [roadmap](/workspace/roadmap) and the [changelog](/changelog).
+- [Profiles](/boards/profiles) and notifications.
+- Link previews and share images, which only cover posts everyone can see.
+- [Live updates](/api#live-updates), which only tell staff about changes to hidden posts.
+
+Staff can filter the workspace by **Visibility** to list only public or only private posts.
+
+[Webhooks](/integrations/webhooks) still fire for hidden posts, because they go to systems your team set up. Each payload says how visible the post is. Slack, Discord, and Teams messages are not sent for hidden posts, since those channels are often open to the community.
+
+## Merging hidden posts
+
+A post can only be merged into a post seen by the same people or fewer, so comments and votes never move somewhere more public. Limit who can see the target first, or pick another post.
+
+## Private statuses
+
+A status can be private, so your team can track a step such as Investigating without showing it. A post keeps its public status and can carry one private status next to it. See [Private statuses](/workspace/statuses#private-statuses).
+
+## Staff-only answers
+
+Fields on a [post form](/settings/post-forms#staff-only-answers) can keep their answers between your team and the person who posted.
+
+## What to read next
+
+- [Roles](/settings/roles) are what Chosen roles picks from.
+- [Post forms](/settings/post-forms) covers board fields and templates.
+- [Visibility in the API](/api#visibility) lists the endpoints.

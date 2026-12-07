@@ -1,6 +1,6 @@
 ---
 title: Boards
-description: How boards group suggestions, and what happens when you rename one.
+description: How boards group suggestions, how people sort and filter them, and what happens when you rename or delete one.
 sidebarTitle: Boards
 ---
 
@@ -22,11 +22,44 @@ Hover a board in the sidebar, or use the pencil on the selected board. Type the 
 
 The slug does not change. Old links, filters, and the roadmap card that points at that board keep working. Only the label changes, on the public tabs and in the workspace.
 
-The colored dot next to the name is derived from the current name, so a rename can change the dot color. It does not change which suggestions are on the board.
+The colored dot next to the name is derived from the current name, so a rename can change the dot color. It does not change which suggestions are on the board. To show an icon instead, pick one under [Settings, Icons](/settings/icons#board-icons). It appears in the board tabs and the workspace sidebar.
+
+## Delete a board
+
+Hover a board in the sidebar and use the delete button. Deleting a board also deletes every suggestion on it, so UserCue asks first, and then asks you to [confirm it's you](/settings/security#confirm-its-you). To empty a board but keep it, use Danger zone in Settings instead.
+
+## Sort and filter
+
+Everyone can sort and filter a board, not only staff.
+
+| Sort | Order |
+| --- | --- |
+| Top | Most votes first. The default |
+| New | Newest first |
+| Trending | Most votes in the last 14 days, then total votes |
+| Discussed | Most comments first |
+
+Status chips across the top filter by status. **Filters** adds:
+
+- Tags. With more than one, choose **Match any** or **Match all**. Up to 8 tags.
+- **Author**, a name or part of one.
+- **Minimum votes**: 3, 5, 10, 25, or 50 and up.
+- **From** and **To** dates, both included.
+
+Filters stay in the address, such as `?sort=trending&minVotes=10`, so a filtered board can be shared. **Clear** removes them. [Pinned](/settings/community#pins) suggestions stay at the top of a single board.
+
+## Set a board up
+
+Each board can have its own:
+
+- [Access](/settings/board-access), to hide it from guests or limit it to roles.
+- [Post form](/settings/post-forms), with extra fields, a template, and length limits.
+- [Posting guidelines](/settings/community#posting-guidelines), shown above the new suggestion form.
+- Posting rules people agree to before posting, under Settings, Rules.
 
 ## What a board does not do
 
-Deleting a board is not available from the sidebar. Suggestions stay on the board they were posted to. Status, tags, and assignment are per suggestion, not per board.
+Suggestions stay on the board they were posted to unless staff move them. Status, tags, and assignment are per suggestion, not per board.
 
 Staff can filter the inbox by board. The public roadmap mixes every board into the same three lanes, and each card shows which board it came from.
 
@@ -34,4 +67,5 @@ Staff can filter the inbox by board. The public roadmap mixes every board into t
 
 - [Suggestions](/boards/suggestions) are the items posted to a board.
 - [Tags](/boards/tags) label suggestions for easier scanning.
+- [Board access and visibility](/settings/board-access) hides boards and posts.
 - [Roadmap](/workspace/roadmap) shows what is planned, in progress, and done.

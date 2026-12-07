@@ -1,0 +1,79 @@
+---
+title: Post forms
+description: Ask for extra fields on new posts, start posts from a template, show a board as a form, and set length limits.
+sidebarTitle: Post forms
+---
+
+Post forms is at `/admin/settings/post-forms`, and you need Manage boards. Each board has its own setup. Pick the board at the top when you have more than one, make your changes, then select **Save changes**.
+
+The page has four sections: Fields, Template, Form, and Requirements.
+
+## Fields
+
+Fields are extra questions on new posts, such as the version someone uses. Select **Add field**, write the question, and choose a type.
+
+| Type | Answer |
+| --- | --- |
+| Short text | Up to 200 characters |
+| Long text | Up to 2000 characters |
+| Number | A number |
+| Single select | One of the options you list, one per line. 2 to 20 options |
+| Checkbox | Ticked or not |
+| Link | An `http` or `https` address, up to 500 characters |
+
+Each field can have help text, can be **Required**, and can be **Only staff can see answers**. Use the arrows to change the order. A board can have up to 20 fields, and two fields on a board cannot share a label.
+
+Removing a saved field also removes the answers already given to it.
+
+### Where answers show
+
+- In a block on the post, under the description. Links in answers can be opened.
+- In the [REST API](/api#post-forms), under `fields` on each post.
+- In `post.created` and `post.status_changed` [webhooks](/integrations/webhooks).
+- In staff searches, which also look in answers.
+
+### Staff-only answers
+
+Answers to a field marked **Only staff can see answers** are shown to staff and to the signed-in person who posted. Everyone else does not see them, on the post, in the API, or in the [embed](/integrations/embeds). Form titles and text leave them out.
+
+Staff-configured webhooks still include these answers, so point webhooks only at systems your team controls.
+
+## Template
+
+The template is the text a new post starts with, written in Markdown. Use it for headings such as Steps to reproduce and Expected result. People can change it before they post. A template can be up to 4000 characters.
+
+## Form
+
+Select **Show this board as a form** to ask the fields as questions instead of showing a description box. The board needs at least one field.
+
+- **Title, built from answers** sets the post title. Write field names in braces, such as `{Area} bug in {Version}`, and UserCue fills in the answers. Leave it empty to ask people for a title.
+- The template becomes the post text, with field names in braces replaced the same way.
+- Answers already written into the title or text are not repeated in the answers block below.
+- Staff-only answers are left out of the title and text.
+
+## Requirements
+
+Set the shortest and longest title and description people can post. Leave a box empty for no limit. Titles can be at most 140 characters and descriptions 8000.
+
+| Setting | Notes |
+| --- | --- |
+| Title at least, Title at most | The title's length |
+| Description at least, Description at most | Does not count the template's own text. Forms have no description box, so these do not apply to them |
+
+Required fields show a `*`, and optional ones say so. While someone writes, the form shows how many characters they have and what the limit is, and **Post** stays disabled until the post meets the requirements. The server checks again when they post.
+
+Team members and API keys skip required fields and length limits. Their answers still have to match each field's type.
+
+## Posting rules
+
+Rules people must agree to before posting are set under Settings, Rules, with Workspace settings. A rule can apply to every suggestion, to one board, or to one tag.
+
+## Drafts
+
+Unsent posts and comments are saved in the browser as people type, including field answers. When they come back, the draft is restored with **Draft restored** and a **Discard** button. Drafts are cleared after posting and expire after 30 days.
+
+## What to read next
+
+- [Board access and visibility](/settings/board-access) controls who can see each board.
+- [Import feedback](/integrations/import#board-fields) can fill in fields from a file.
+- [Post forms in the API](/api#post-forms) reads and replaces a board's setup.

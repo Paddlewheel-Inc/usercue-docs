@@ -2,6 +2,8 @@
   "pages": [
     "index",
     "general",
+    "board-access",
+    "post-forms",
     "notifications",
     "staff",
     "staff-page",
