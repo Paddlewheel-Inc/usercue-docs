@@ -67,7 +67,7 @@ The first install builds the app on your server, so it can take a few minutes.
 When the script finishes, it prints the URL. Open it. The first visit sends you to `/setup`, where you create the owner account.
 
 <Callout type="warning" title="Do not skip the owner setup">
-  The first account you create becomes the Owner. That role is locked and includes every permission. Keep its email and password somewhere safe — there is no way to reset the owner's role from outside the workspace.
+  The first account you create becomes the Owner. That role is locked and includes every permission. Keep its email and password somewhere safe. There is no way to reset the owner's role from outside the workspace. If email is set up, a forgotten password can be reset from the sign-in page. See [Security](/settings/security#password-resets).
 </Callout>
 
 ### What the script does
@@ -165,8 +165,8 @@ An earlier install left a database behind, and its password does not match the n
 
 You need:
 
-- [Bun](https://bun.com) — to install dependencies and run the app
-- [PostgreSQL](https://www.postgresql.org) — version 17 or newer (Docker uses version 17)
+- [Bun](https://bun.com), to install dependencies and run the app
+- [PostgreSQL](https://www.postgresql.org), version 17 or newer (Docker uses version 17)
 
 The app creates the `usercue` database and role on first boot if they are missing, so you do not have to set them up by hand.
 
