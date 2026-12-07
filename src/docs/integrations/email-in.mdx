@@ -1,38 +1,77 @@
 ---
 title: Email in
-description: Turn emails sent to an address on your domain into suggestions, using Resend's inbound email.
+description: Turn emails into suggestions, through Postbound's inbound email or by reading an IMAP mailbox.
 sidebarTitle: Email in
 author: brennanp
 ---
 
-Customers already email you ideas. Email in turns each message into a suggestion, so nothing lives only in an inbox. Receiving is handled by [Resend](https://resend.com), which UserCue uses to fetch each message.
+Customers already email you ideas. Email in turns each message into a suggestion, so nothing lives only in an inbox. There are two ways to receive mail:
 
-## Before you start
+| Method | Choose it when |
+| --- | --- |
+| [Postbound](#set-up-postbound) | You can point a domain or subdomain's MX records at Postbound. Mail arrives within seconds |
+| [IMAP](#read-a-mailbox-with-imap) | You already have a mailbox, such as `feedback@example.com` at your mail host. UserCue checks it on a schedule |
 
-- A Resend account with a domain you control.
-- `PUBLIC_URL` set on your server, so the webhook URL is one Resend can reach. See [environment variables](/getting-started/environment).
-- Your Resend API key saved under Settings, then Notifications, then [Email delivery](/settings/notifications#email-delivery). UserCue uses it to read incoming messages.
+Both are under Settings, Integrations, and you need Workspace settings. They use the same [accepted addresses](#accepted-addresses), board routing, and safeguards.
 
-## Set it up
+## Set up Postbound
+
+### Before you start
+
+- A Postbound account with a domain you control.
+- `PUBLIC_URL` set on your server, so the webhook address is one Postbound can reach. See [environment variables](/getting-started/environment).
+- A Postbound API key and from address saved under Settings, Notifications, [Email delivery](/settings/notifications#email-delivery). UserCue uses the key to read each incoming message, so it needs full access.
 
 <Steps>
-  <Step title="Turn on receiving in Resend">
-    In Resend, add your domain and enable receiving. Resend shows MX records. Add them in your DNS provider. If the domain also handles normal mail, use a subdomain such as `ideas.example.com`, so you do not redirect your regular mail.
+  <Step title="Turn on receiving in Postbound">
+    In Postbound, add and verify your domain and enable receiving. Postbound shows MX records. Add them in your DNS provider. If the domain also handles normal mail, use a subdomain such as `ideas.example.com`, so you do not redirect your regular mail.
   </Step>
-  <Step title="Add the webhook in Resend">
-    In Resend, open Webhooks and add the endpoint shown in Settings, then Integrations, then Email in. It looks like `https://feedback.example.com/api/inbound/resend`. Subscribe it to the `email.received` event.
+  <Step title="Add the webhook in Postbound">
+    Add the **Webhook endpoint** shown in the Email in card. It looks like `https://feedback.example.com/api/inbound/postbound`. Subscribe it to the `email.received` event.
   </Step>
   <Step title="Paste the signing secret">
-    Resend shows a signing secret that starts with `whsec_`. Paste it into Email in and turn on Accept feedback by email, then save. UserCue verifies every request with it and rejects anything unsigned.
+    Postbound shows a signing secret that starts with `whsec_`. Paste it into **Signing secret**, select **Accept feedback by email**, and save. UserCue verifies every request with it and rejects anything unsigned.
   </Step>
   <Step title="Send a test email">
     Write to `anything@your-domain` and check the board. The message should appear within a few seconds.
   </Step>
 </Steps>
 
+The card shows the last result, such as a failed signature check, and when it happened. It resets when the server restarts.
+
+## Read a mailbox with IMAP
+
+Fill in the **Email in with IMAP** card:
+
+| Field | Notes |
+| --- | --- |
+| IMAP server | The host name, such as `imap.example.com` |
+| Port | `993` for TLS, `143` for STARTTLS |
+| Encryption | TLS or STARTTLS. None only works for a mail server on the same machine |
+| User name, Password | The mailbox login. The password is encrypted like other saved secrets. Leave it blank to keep the saved one |
+| Folder | Usually `INBOX` |
+| Check every (minutes) | From 1 to 1440. The default is 5 |
+
+Select **Test connection** to check the login. It tells you how many unread messages are waiting. Then select **Check this mailbox for feedback** and save.
+
+On each check, UserCue reads up to 25 unread messages of up to 1 MB each. It turns each one into a suggestion and marks it as read, including messages it ignores. A message that fails to process stays unread and is tried again next time. The card shows the result of the last check.
+
+With `INTEGRATION_TLS_KEY_EXCHANGE=hybrid-only`, the IMAP connection must be encrypted and uses the same [hybrid TLS settings](/getting-started/environment#post-quantum-tls) as other integrations.
+
+## Accepted addresses
+
+By default, email in accepts mail sent to any address. To limit it, list addresses in the **Accepted addresses** card, one per line or separated by commas.
+
+- Use a full address, such as `feedback@example.com`, or just the part before the @, such as `ideas`.
+- A `+tag` is ignored when matching, so `ideas` also accepts `ideas+bugs@example.com`.
+- Up to 50 entries.
+- Mail sent to any other address is ignored. An empty list accepts every address.
+
+UserCue checks the To and Cc addresses. With IMAP, it also checks `Delivered-To` and `X-Original-To`.
+
 ## Choosing the board
 
-UserCue reads the part of the address before the `@` and looks for a board with that slug.
+UserCue reads the recipient address and looks for a board with a matching slug.
 
 | Address | Lands on |
 | --- | --- |
@@ -46,27 +85,29 @@ Board slugs are in the board's URL, for example `/board/feature-requests`.
 
 | Part of the email | Becomes |
 | --- | --- |
-| Subject | The title, without `Re:` or `Fwd:`. A message with no subject becomes `Email feedback`. |
+| Subject | The title, without `Re:`, `Fwd:`, or `Fw:`. A message with no subject becomes `Email feedback`. |
 | Body | The description. Quoted reply lines that start with `>` are removed. If there is no plain text, the HTML is converted to text. |
-| Sender | The author. If the address belongs to a UserCue account, the post is attributed to that person. Otherwise it uses the name from the `From` header, or the start of the address. |
+| Sender | The author name, from the `From` header, or the part of the address before the @. |
 
-The sender gets one vote on their own suggestion, and your usual notifications run: chat channels, and `post.created` webhooks.
+Email feedback is always guest feedback. It shows the sender's name, but it is never attached to a UserCue account, even when the address matches one. The sender gets one vote on their suggestion, tied to their address rather than an account. Your usual notifications run: chat channels, and `post.created` webhooks.
 
 ## Safeguards
 
-- **Signed requests only.** Requests without a valid Resend signature, or older than five minutes, are rejected.
-- **No duplicates.** Resend may retry a webhook. Each email is processed once.
+- **Signed requests only.** Postbound requests without a valid signature, or older than five minutes, are rejected.
+- **No duplicates.** Postbound may retry a webhook. Each email is processed once.
 - **Rate limit.** One sender can create up to 10 suggestions per hour. Extra messages are ignored.
-- **Suspended accounts** are ignored.
+- **Suspended accounts.** Mail from the address of a suspended account is ignored.
 - **Attachments are not imported.** Only the text of the message is used.
 
-If Resend cannot be reached to fetch a message, UserCue answers with an error so Resend retries later.
+If Postbound cannot be reached to fetch a message, UserCue answers with an error so Postbound retries later.
 
-<Callout type="warning" title="Anyone can email an address">
-  Email in has no allowlist. It is as open as your board with guest posting on. Turn off Accept feedback by email if you start receiving spam, and use a subdomain that you do not publish widely.
+<Callout type="warn" title="Anyone can email an address">
+
+Without an accepted addresses list, email in is as open as your board with guest posting on. Turn off Accept feedback by email if you start receiving spam, use a subdomain that you do not publish widely, or limit the accepted addresses.
+
 </Callout>
 
 ## What to read next
 
-- [Notifications](/settings/notifications) is where the Resend key is saved.
+- [Notifications](/settings/notifications) is where the Postbound key is saved.
 - [Webhooks](/integrations/webhooks) can forward new suggestions, including emailed ones.

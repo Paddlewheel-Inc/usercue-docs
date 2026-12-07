@@ -19,8 +19,11 @@ Import brings your existing backlog into UserCue so you do not start with an emp
   <Step title="Check the column mapping">
     UserCue guesses which column is which. Review the mapping and fix anything it got wrong. Only the title is required.
   </Step>
+  <Step title="Fill in board fields (optional)">
+    Under **Board fields**, pick a board to match its [fields](/settings/post-forms) to columns. See [Board fields](#board-fields).
+  </Step>
   <Step title="Import">
-    Start the import. You see how many rows were created and how many were skipped.
+    Select **Import posts**. You see how many rows were created and how many were skipped.
   </Step>
 </Steps>
 
@@ -42,11 +45,27 @@ UserCue recognizes these headers, ignoring case. Any other header can be mapped 
 
 CSV files can be separated by commas, semicolons, or tabs. UserCue detects which from the first line.
 
+## Board fields
+
+Pick a board under **Board fields** to save answers to its [post form fields](/settings/post-forms). Rows without a board go to the board you pick. Then match each field to a column, or leave it on **Not in file** to keep it empty. UserCue guesses columns from the field labels.
+
+Answers are only saved on posts that land on that board, and each one is checked against its field type:
+
+| Field type | Accepted |
+| --- | --- |
+| Checkbox | `yes`, `y`, `true`, `1`, `x`, `on`, or `checked` ticks it. `no`, `n`, `false`, `0`, `off`, or `unchecked` leaves it empty |
+| Single select | One of the field's options, ignoring case |
+| Number | A number |
+| Link | An `http` or `https` address, up to 500 characters |
+| Short text, Long text | Up to 200 or 2000 characters |
+
+Required fields are not enforced during an import. An answer that does not fit is left empty, and the result tells you how many were.
+
 ## How rows are matched
 
 | Field | What happens |
 | --- | --- |
-| Status | Matched to your [workflow](/workspace/statuses) by ID or name. An unknown label such as `Under Review` or `Shipped` is guessed into the nearest category, so most files import cleanly. |
+| Status | Matched to your public [workflow](/workspace/statuses) statuses by ID or name. An unknown label such as `Under Review` or `Shipped` is guessed into the nearest category, so most files import cleanly. Labels such as `Unresolved`, `Incomplete`, `Not started`, and `Not shipped` count as open. |
 | Board | Matched by name, using the same slug UserCue builds for board URLs. A board that does not exist is created. A blank board uses your first board. |
 | Tags | Matched by name, ignoring case. Missing tags are created. A suggestion keeps up to 8. |
 | Author email | If it matches a UserCue account, the suggestion is attributed to that person. Otherwise the suggestion shows the author name, or `Imported`. |
@@ -55,9 +74,9 @@ CSV files can be separated by commas, semicolons, or tabs. UserCue detects which
 
 ## Safe to repeat
 
-If a row has a created date, UserCue skips it when a suggestion on the same board already has the same title and date. If a run is interrupted, import the same file again and only the missing rows are added.
+If the connection drops or the server restarts during an import, select **Import posts** again. Choosing the same file with the same column mapping also works. UserCue remembers which rows of that import it already added and skips them, including rows without a date.
 
-Rows without a date cannot be checked this way. Importing the same dateless file twice creates duplicates, so clean those up with [merge](/boards/duplicates).
+Separately, a row with a created date is skipped when a suggestion on the same board already has the same title and date. Importing a dateless file again with a different mapping creates duplicates, so clean those up with [merge](/boards/duplicates).
 
 ## Limits
 
@@ -69,7 +88,7 @@ Rows without a date cannot be checked this way. Importing the same dateless file
 
 ## What imports do not do
 
-- No notifications. Imports do not send chat messages, emails, or webhooks, so a large import never spams your team.
+- No notifications. Imports do not send chat messages, emails, or webhooks, so a large import never spams your team. The exception is an [auto-reply](/settings/auto-replies) with **Also reply to imported posts** turned on, which replies to imported posts with its tag and notifies their authors.
 - No attachments, comments, or changelog entries. Only suggestions come across.
 - No automatic assignment. Imported suggestions start unassigned.
 

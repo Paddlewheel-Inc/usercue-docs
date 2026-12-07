@@ -1,3 +1,11 @@
 {
-  "pages": ["index", "webhooks", "embeds", "email-in", "import", "ai"]
+  "pages": [
+    "index",
+    "webhooks",
+    "embeds",
+    "github",
+    "email-in",
+    "import",
+    "ai"
+  ]
 }
