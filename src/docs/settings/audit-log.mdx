@@ -13,7 +13,7 @@ The audit log answers "who changed that?". It lists the sensitive things staff d
 | --- | --- |
 | `settings.updated` | Workspace settings were saved. The entry lists the fields that changed, never their values. |
 | `webhook.created`, `webhook.updated`, `webhook.deleted` | A [webhook](/integrations/webhooks) was added, edited, or removed. |
-| `api_key.created`, `api_key.deleted` | An API key was created or revoked. |
+| `api_key.created`, `api_key.updated`, `api_key.deleted` | An [API key](/settings/api-keys) was created, edited, or revoked. |
 | `staff.invited`, `staff.promoted`, `staff.removed` | A [staff invite](/settings/staff) was sent, an existing account was promoted, or someone lost staff access. |
 | `user.updated`, `user.deleted` | An account was changed, suspended, or deleted. |
 | `role.created`, `role.updated`, `role.deleted` | A [role](/settings/roles) changed. |
@@ -22,6 +22,22 @@ The audit log answers "who changed that?". It lists the sensitive things staff d
 | `staff_page.entry_created`, `staff_page.entry_updated`, `staff_page.entry_deleted` | Someone was added to the staff page, edited, or removed. |
 | `staff_page.bio_updated` | Someone edited their own staff page bio. |
 | `post.merged`, `post.deleted` | A suggestion was [merged](/boards/duplicates) or deleted. |
+| `post.comment_deleted` | A comment was deleted from the [Reports](/settings/community#reports) page. |
+| `post.pinned`, `post.unpinned`, `post.archived`, `post.unarchived` | A suggestion was [pinned or archived](/settings/community), or that was undone. |
+| `post.visibility` | Someone changed who can see a post. See [Board access and visibility](/settings/board-access). |
+| `post.report_dismissed` | Reports on a post or comment were dismissed. |
+| `post.github_linked`, `post.preview_added`, `post.preview_removed`, `post.testers_invited` | A [GitHub link or preview](/integrations/github) changed, or testers were invited. |
+| `board.visibility`, `board.form_updated`, `board.guidelines`, `board.wiped` | A board's access, [post form](/settings/post-forms), or guidelines changed, or the board was wiped. |
+| `auto_reply.created`, `auto_reply.updated`, `auto_reply.deleted` | An [auto-reply](/settings/auto-replies) changed. |
+| `rule.created`, `rule.updated`, `rule.deleted` | A posting rule changed. |
+| `branding.updated` | [Branding](/settings/branding) changed. |
+| `icons.created`, `icons.deleted` | An [icon](/settings/icons) was added or removed. |
+| `links.created`, `links.updated`, `links.deleted` | A [link](/settings/links) changed. |
+| `settings.security`, `settings.github` | [Security](/settings/security) or [GitHub](/integrations/github) settings changed. |
+| `staff.approval_requested`, `staff.approval_approved`, `staff.approval_rejected` | A staff change waited for [owner approval](/settings/security#owner-approval), or an owner decided. |
+| `user.reset_link`, `user.two_factor`, `user.primary_owner` | Someone created a reset link, turned two-factor on or off, or handed over primary ownership. |
+| `backup.downloaded`, `backup.restored`, `backup.password_links_emailed`, `backup.password_links_created` | A [backup](/settings/backups) was downloaded or restored, or reset links were sent. |
+| `email.test_sent` | Someone sent a test email from [Notifications](/settings/notifications#test-email). |
 | `import.posts` | A [feedback import](/integrations/import) finished. The entry has the post count. |
 
 Entries are written for actions made in the workspace and through the [REST API](/api). An action by a script shows the name of the key's owner.

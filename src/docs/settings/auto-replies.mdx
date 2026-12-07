@@ -1,0 +1,38 @@
+---
+title: Auto-replies
+description: Post a reply as a team member when a suggestion gets a tag.
+sidebarTitle: Auto-replies
+---
+
+An auto-reply posts a comment as a team member when a suggestion gets a chosen tag. Use it to answer common requests the same way every time, such as pointing bug reports at your status page. Auto-replies are at `/admin/settings/auto-replies`, and you need Workspace settings.
+
+## Add an auto-reply
+
+You need at least one [tag](/boards/tags) first.
+
+1. Pick the **Tag** that triggers the reply.
+2. Under **Post as**, pick the team member the reply comes from. It has to be an active account with Dashboard.
+3. Write the message, up to 2000 characters, with the usual editor.
+4. Select **Add auto-reply**.
+
+Each auto-reply shows how many times it has been sent. Clear **On** to pause it, or use **Edit** and the delete button to change or remove it.
+
+## When it replies
+
+- When a suggestion is created with the tag.
+- When the tag is added to a suggestion later.
+- When two suggestions are merged and the one that stays has the tag.
+- When an import adds a suggestion with the tag, only if **Also reply to imported posts** is on. It is off by default.
+
+Each auto-reply posts once per suggestion, however often the tag is removed and added again. It is skipped while the **Post as** account is suspended or has lost Dashboard.
+
+The reply counts as a team reply. Followers get a [team reply notice](/boards/following), and the usual comment notifications and webhooks run. Authors of imported posts are notified like anyone else.
+
+## Merging
+
+If both suggestions in a [merge](/boards/duplicates) already got the same auto-reply, the copy on the removed suggestion is deleted. Replies people wrote under it move to the copy that stays, and the remaining suggestion does not get the reply again.
+
+## What to read next
+
+- [Tags](/boards/tags) are what trigger auto-replies.
+- [Import feedback](/integrations/import) explains how imported posts are tagged.

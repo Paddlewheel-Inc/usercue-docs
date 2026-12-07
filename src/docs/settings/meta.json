@@ -4,6 +4,8 @@
     "general",
     "board-access",
     "post-forms",
+    "community",
+    "auto-replies",
     "notifications",
     "staff",
     "staff-page",
