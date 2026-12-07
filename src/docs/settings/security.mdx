@@ -1,0 +1,140 @@
+---
+title: Security
+description: Password resets, two-factor sign-in, the primary owner, and owner approval for staff changes.
+sidebarTitle: Security
+---
+
+Security is at `/admin/settings/security`. Anyone with Dashboard can open it and see how the workspace is set up, but only owners can change anything. Everyone else sees the switches turned off with the note "Only an owner can change this."
+
+The tab has four sections: Owner approval, Two-factor sign-in, Password resets, and Primary owner.
+
+## Password resets
+
+### Forgot password
+
+The sign-in page has a **Forgot password?** link. It opens `/forgot-password`, where a person enters the email they sign in with and selects **Send reset link**.
+
+- The email has a **Choose a new password** button. The link works once, for one hour.
+- Asking again replaces any unused link sent earlier.
+- The page always gives the same answer, so nobody can use it to find out whether an account exists.
+- Nothing is sent to unknown or suspended accounts.
+- Requests are limited to 3 per email address and 20 per network address each hour.
+
+Choosing a new password signs the person out on every device, including the one they used. They then sign in again with the new password.
+
+Forgot password needs outgoing [email](/settings/notifications#email-delivery) and a known workspace address (`PUBLIC_URL`). It is not offered when the workspace only allows connected sign-in. When email is off, the page tells people to ask a workspace owner for a link.
+
+### Reset links from Settings
+
+Anyone with Manage users can create a reset link for someone else. In [Users](/settings/users), open the person's actions menu and choose **Reset password**.
+
+- If email works, UserCue emails the link to them and tells you it did.
+- If email is off or the send fails, the page shows the link for you to copy. Send it to them privately.
+- The link works once, for one hour.
+- You cannot create one for yourself, for a suspended account, or for an account that only signs in with a connected provider. Change your own password from your account page.
+
+Each link created this way is written to the [audit log](/settings/audit-log) as `user.reset_link`.
+
+### Staff must ask an owner
+
+Select **Staff must ask an owner to reset their password** to stop staff from using Forgot password. Staff here means anyone whose role has Dashboard. They then need someone to create a link for them from Users. Members can still reset their own password.
+
+A self-service link a staff member asked for before you turned this on stops working.
+
+## Two-factor sign-in
+
+### Turn it on for your account
+
+Two-factor adds a 6-digit code from an authenticator app after the password. It is for accounts with a password. Accounts that only use a connected provider rely on that provider's own sign-in.
+
+<Steps>
+  <Step title="Start setup">
+    Open your account page. Under **Two-factor sign-in**, select **Set up two-factor**.
+  </Step>
+  <Step title="Add the account to your app">
+    Scan the QR code with your authenticator app. You can also type the **Setup key** by hand, or use **Open in authenticator app** on the phone that has the app.
+  </Step>
+  <Step title="Confirm a code">
+    Type the 6-digit code the app shows into **Code from your app** and select **Turn on**.
+  </Step>
+  <Step title="Save your recovery codes">
+    UserCue shows 10 recovery codes once. Each one works a single time if you lose your phone. Copy them or download them as `recovery-codes.txt`, then select **I saved them**.
+  </Step>
+</Steps>
+
+Once it is on, the account page shows how many recovery codes are left. **New recovery codes** replaces all of them after you enter a code. **Turn off** asks for a code from your app or a recovery code.
+
+### Signing in
+
+After the password, or after a connected sign-in, people with two-factor see **Two-factor check**. They enter the code from their app or one of their recovery codes.
+
+- The check lasts 5 minutes and allows 5 tries. After that, they enter the password again.
+- After 10 wrong codes in 15 minutes, further codes are refused for a while.
+
+### Require two-factor for staff
+
+Select **Require two-factor for staff** to make it compulsory for everyone with Dashboard. Turn it on for your own account first, or the switch refuses.
+
+Staff who sign in with a password and have not set up two-factor lose their staff access until they do. They can still sign in, and their account page tells them to turn two-factor on before they can open the dashboard. Staff who only use a connected provider are not affected. They also cannot turn two-factor off while the requirement is on.
+
+[API keys](/settings/api-keys) are not affected by this setting.
+
+### Confirm it's you
+
+A few actions ask for a fresh code in a **Confirm it's you** dialog, or the password when two-factor is off:
+
+- Changing someone's roles.
+- Deleting a board.
+- Handing over primary ownership.
+- Approving a staff change that waits for an owner.
+
+A confirmation lasts 10 minutes, and signing in counts as one. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
+
+Turning two-factor on or off is written to the audit log as `user.two_factor`.
+
+## Primary owner
+
+The account that set up the workspace is its primary owner. On a workspace created before this existed, the earliest owner became the primary owner.
+
+Other owners cannot change the primary owner's roles, suspend them, delete them, or create a reset link for them. In Users, the primary owner's row has no role picker and no actions menu.
+
+To hand the role over, the primary owner picks another active owner under **New primary owner** and selects **Transfer**. They stay an owner. Give someone the Owner role first if nobody else has it. The handover asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.primary_owner`.
+
+Other owner rules still apply to everyone:
+
+- Only an owner who holds every permission can change another owner.
+- You can only manage accounts whose permissions you also hold.
+- The workspace always keeps at least one active owner.
+
+## Owner approval
+
+Select **Owner approval for staff changes** to hold staff changes made by people who are not owners. Changes made by owners never wait.
+
+These wait for an owner:
+
+| Change | What happens |
+| --- | --- |
+| A staff invitation | The invite is not sent until an owner approves it |
+| Giving someone a role with Dashboard they did not have | The role change waits. A newer request for the same person replaces the older one |
+
+While approval is on, only an owner can add Dashboard to an existing role. Anyone else gets an error instead of a request.
+
+### Approve or reject
+
+Waiting requests are listed in this section, with who asked and when. Each one has **Approve** and **Reject**. Approving asks you to [confirm it's you](#confirm-its-you).
+
+When a request is approved, UserCue checks owner protections, permissions, and staff seat limits again. If one of them no longer passes, the request stays waiting.
+
+### How owners find out
+
+- Every active owner, apart from the person who asked, gets an in-app notification that links to this tab.
+- They also get an email with a **Review in Settings** button, if outgoing email is on and they have email updates on. Turn this email off under [Notifications, Email types](/settings/notifications#email-types) with **Approval requests**.
+- The Settings link in the sidebar and the Security tab show the number of waiting requests. While something is waiting, the Settings link opens Security directly. The count refreshes every minute.
+
+Requests, approvals, and rejections are written to the audit log as `staff.approval_requested`, `staff.approval_approved`, and `staff.approval_rejected`. Changes to this tab are written as `settings.security`.
+
+## What to read next
+
+- [Users](/settings/users) is where you create reset links and change roles.
+- [Team](/settings/staff) explains staff invites.
+- [API keys](/settings/api-keys) covers keys and their IP allow-lists.

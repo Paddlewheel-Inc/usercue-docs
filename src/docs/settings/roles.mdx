@@ -7,7 +7,7 @@ author: brennanp
 
 ![Roles list in Settings](/images/CleanShot-2026-10-13-at-9.40.47-PM@2x.png "Roles list in Settings")
 
-Roles decide what an account can do. You need Manage roles to create or edit them. You need Manage users to put a role on a person.
+Roles decide what an account can do. You need Manage roles to create or edit them. You need Manage users and Manage roles to put a role on a person. A person can have more than one role, and their permissions add up.
 
 A role is a name, an optional icon, and a set of permissions. The icon shows as a small badge next to the name on suggestions and comments when that person is staff.
 
@@ -16,7 +16,7 @@ A role is a name, an optional icon, and a set of permissions. The icon shows as 
 | Role | Permissions | Notes |
 | --- | --- | --- |
 | Owner | All of them | Locked. Created with the workspace. |
-| Staff | Dashboard, Manage posts, Manage boards | Given to people you invite. |
+| Staff | Dashboard, Edit posts, Change post status, Delete posts, Manage boards, Manage tasks | Given to people you invite. |
 | Member | None | Given to people who sign in on the public board. |
 
 Owners get new permissions, such as Staff page, automatically. Other roles only have them once you tick them.
@@ -25,26 +25,38 @@ Owner cannot be edited into a weaker role. Staff and Member can be edited, but c
 
 ## Permissions
 
-| Permission | Allows |
-| --- | --- |
-| Dashboard | Open the workspace and the inbox. Without this, `/admin` sends them back to the board. |
-| Manage posts | Change status, edit, delete, apply tags, and assign when assignment is manual. |
-| Manage boards | Create and rename boards. |
-| Workspace settings | Color, guest posting, assignment, invite email, and authentication. |
-| Manage users | See accounts, change their role, suspend, and delete. |
-| Manage roles | Create roles and edit their permissions. |
-| Manage staff | Invite people to the workspace and remove staff. |
-| Staff page | Edit the public [staff page](/settings/staff-page). Also needs Dashboard. |
+The role editor groups permissions by area.
 
-Permissions combine. A person needs Dashboard before the rest of the workspace is useful, even if they have Manage posts. Settings tabs check their own permission, so Manage posts alone can still open the Tags tab.
+| Group | Permission | Allows |
+| --- | --- | --- |
+| General | Dashboard | Open the workspace and the inbox. Without this, `/admin` sends them back to the board. |
+| General | Manage tasks | Delete tasks and task comments that other people wrote. |
+| Posts | Edit posts | Edit, tag, move, and merge posts, pin and archive them, review [reports](/settings/community#reports), and write the changelog. |
+| Posts | Change post status | Change the status, private status, and assignee of posts. |
+| Posts | Delete posts | Delete posts and comments. |
+| Posts | Manage boards | Create and rename boards, and set [board access](/settings/board-access), [post forms](/settings/post-forms), and posting guidelines. |
+| Workspace | Workspace settings | General settings, the workflow, notifications, integrations, authentication, and most other settings tabs. |
+| Workspace | Branding | The workspace name, description, icons, logo, and color. See [Branding](/settings/branding). |
+| Workspace | Staff page | Edit the public [staff page](/settings/staff-page). Also needs Dashboard. |
+| People | Manage users | See accounts, change their roles, suspend, delete, and create [reset links](/settings/security#reset-links-from-settings). |
+| People | Manage roles | Create roles and edit their permissions. |
+| People | Manage staff | Invite people to the workspace and remove staff. |
 
-Automatic assignment includes anyone whose role has Dashboard and who is not suspended. It does not require Manage posts. A person who can see the inbox but cannot edit suggestions can still be assigned work.
+Edit posts, Change post status, and Delete posts used to be one permission, Manage posts. Roles and API keys that had it kept every ability, so they now have all three. Give a new role only Change post status if it should update statuses without being able to delete anything.
+
+The API calls these `manage_posts`, `change_post_status`, and `delete_posts`. See [API-key permissions](/api#api-key-permissions).
+
+Permissions combine. A person needs Dashboard before the rest of the workspace is useful, even if they have Edit posts. Settings tabs check their own permission, so Edit posts alone can still open the Tags tab.
+
+Automatic assignment includes anyone whose role has Dashboard and who is not suspended. It does not require Edit posts. A person who can see the inbox but cannot edit suggestions can still be assigned work.
 
 ## Creating a role
 
 ![Creating a new role in Settings](/images/CleanShot-2026-10-13-at-9.41.11-PM@2x.png "Creating a new role in Settings")
 
-Name it, optionally upload an icon, and tick the permissions. Save. Then set that role on the people who should have it, from Users.
+Name it, optionally pick an icon from your [icon library](/settings/icons), and tick the permissions. Save. Then set that role on the people who should have it, from Users.
+
+You can only tick permissions you hold yourself. While [owner approval](/settings/security#owner-approval) is on, only an owner can add Dashboard to an existing role.
 
 Deleting a role does not delete those people. Move them to another role first if you still want them to have access.
 
