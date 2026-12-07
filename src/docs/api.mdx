@@ -99,9 +99,11 @@ For a self-hosted workspace, replace the example origin with the URL where your 
 
 ## Authentication
 
-Create a key in **Settings → API keys**. UserCue displays the full key only once, immediately after creation. Store it somewhere secure; the key cannot be recovered later. You can edit its permissions or revoke it from Settings.
+Create a key in [Settings, API keys](/settings/api-keys). UserCue displays the full key only once, immediately after creation. Store it somewhere secure; the key cannot be recovered later. You can edit its permissions, expiry, and allowed addresses, or revoke it, from Settings.
 
-UserCue stores a hash of each key, not the original token. Keys do not currently expire automatically. They stop working when revoked, when their owner is suspended or deleted, or when the workspace is unavailable.
+UserCue stores a hash of each key, not the original token. A key stops working when it expires, when it is revoked, when its owner is suspended or deleted, or when the workspace is unavailable. An expired key returns `401` with `API key expired`.
+
+A key can be limited to a list of IPv4 or IPv6 addresses and CIDR ranges, such as `203.0.113.7`, `10.0.0.0/8`, or `2001:db8::/32`. Requests from any other address return `403`. Behind a reverse proxy, the address comes from `X-Forwarded-For` only when the proxy is listed in `TRUSTED_PROXY_IPS`. See [Reverse proxies](/getting-started/environment#reverse-proxies).
 
 Send the key as a bearer token on every request:
 
@@ -128,9 +130,11 @@ Permission IDs:
 
 | ID | Grants access to |
 | --- | --- |
-| `dashboard` | Staff workspace, changelog management, and staff-only post-comment deletion |
-| `manage_posts` | Edit or delete posts and manage tags |
-| `manage_boards` | Create, rename, and delete boards |
+| `dashboard` | Staff workspace, triage, tasks, and staff-only data such as hidden posts and private statuses |
+| `manage_posts` | Edit, tag, move, merge, pin, archive, and hide posts, manage GitHub links and previews, review reports, and write the changelog |
+| `change_post_status` | Change a post's status, private status, and assignee |
+| `delete_posts` | Delete posts and comments |
+| `manage_boards` | Create, rename, and delete boards, and set board access, post forms, and guidelines |
 | `manage_tasks` | Delete tasks and task comments that other people wrote |
 | `manage_settings` | Change general settings and configure sign-in providers |
 | `manage_branding` | Change workspace branding |
@@ -140,6 +144,10 @@ Permission IDs:
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
 
 An endpoint marked **API key** requires authentication but no additional permission. Endpoints marked with permissions require the key to have at least one of the listed permissions. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
+
+Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
+
+A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
 Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalog can assign the Owner role. These checks apply to API keys as well as browser sessions.
 
@@ -153,9 +161,9 @@ Validation errors and malformed JSON return HTTP `400`. Other common responses i
 
 | Status | Meaning |
 | --- | --- |
-| `401` | Missing or invalid API key |
-| `403` | The key is missing a required permission, the owner is suspended, a role change exceeds the caller's authority, or a workspace feature is disabled |
-| `404` | The requested resource does not exist or is unavailable |
+| `401` | Missing, invalid, or expired API key |
+| `403` | The key is missing a required permission, the request comes from an address the key does not allow, the owner is suspended, a role change exceeds the caller's authority, or a workspace feature is disabled |
+| `404` | The requested resource does not exist, or the key's owner cannot see it |
 | `409` | A resource conflicts with an existing value, such as a duplicate board or tag name, or a vote is refused because the owner is out of votes (`code` is `vote_limit`) |
 | `429` | The endpoint rate limit was exceeded |
 | `500` | Unexpected server error |
@@ -166,14 +174,20 @@ Error responses generally include an `error` string. Validation responses may in
 
 | Area | Methods and paths | Permission |
 | --- | --- | --- |
-| Boards | `GET /boards`, `POST /boards`, `PATCH /boards/:slug`, `POST /boards/:slug/wipe`, `DELETE /boards/:slug` | Read: API key; write: `manage_boards` |
+| Boards | `GET /boards`, `GET /boards/roles`, `POST /boards`, `PATCH /boards/:slug`, `PUT /boards/:slug/visibility`, `PUT /boards/:slug/guidelines`, `POST /boards/:slug/wipe`, `DELETE /boards/:slug` | Read: API key; roles: `dashboard`; write: `manage_boards` |
+| Post forms | `GET /boards/:slug/form`, `PUT /boards/:slug/form` | Read: API key; write: `manage_boards` |
 | Me | `GET /me` | API key |
-| Posts | `GET /posts`, `GET /posts/counts`, `GET /posts/similar`, `GET /posts/budget`, `POST /posts`, `GET /posts/:id`, `POST /posts/:id/vote`, `GET /posts/:id/voters`, `POST /posts/:id/comments`, `DELETE /posts/:id/comments/:commentId`, `PATCH /posts/:id`, `POST /posts/:id/merge`, `DELETE /posts/:id` | Read and public interactions: API key; comment deletion: `dashboard`; post updates, merging, and deletion: `manage_posts` |
+| Posts | `GET /posts`, `GET /posts/authors`, `GET /posts/counts`, `GET /posts/similar`, `GET /posts/budget`, `POST /posts`, `GET /posts/:id`, `POST /posts/:id/vote`, `GET /posts/:id/voters`, `POST /posts/:id/comments`, `DELETE /posts/:id/comments/:commentId`, `PATCH /posts/:id`, `POST /posts/:id/merge`, `DELETE /posts/:id` | Read and public interactions: API key; status and assignee: `change_post_status`; other updates and merging: `manage_posts`; deletion: `delete_posts` |
+| Post visibility, pins, archive | `GET/PUT /posts/:id/visibility`, `POST /posts/:id/pin`, `POST /posts/:id/archive` | `manage_posts` |
+| Following | `GET/POST/DELETE /posts/:id/follow` | API key |
+| GitHub and previews | `GET /posts/:id/github`, `POST /posts/:id/github`, `PATCH/DELETE /posts/:id/github/:linkId`, `POST /posts/:id/github/refresh`, `PUT /posts/:id/validation`, `GET /posts/:id/previews`, `POST /posts/:id/previews`, `PATCH/DELETE /posts/:id/previews/:previewId`, `POST /posts/:id/previews/invite`, `GET /posts/:id/progress` | Read and answers: API key; changes: `manage_posts` |
+| Reports | `POST /reports`, `GET /reports`, `GET /reports/count`, `POST /reports/resolve` | Report: API key; review: `manage_posts` |
 | Triage | `GET /posts/:id/triage`, `POST /posts/:id/notes`, `DELETE /posts/:id/notes/:noteId` | `dashboard` |
 | Tasks | `GET /tasks`, `GET /tasks/staff`, `GET /tasks/:id`, `POST /tasks`, `PATCH /tasks/:id`, `DELETE /tasks/:id`, `PUT/DELETE /tasks/:id/blockers/:blockerId`, `PUT/DELETE /tasks/:id/posts/:postId`, `PUT/DELETE /tasks/:id/members/:userId`, `POST /tasks/:id/activity`, `DELETE /tasks/:id/activity/:activityId` | `dashboard` |
 | Workflow | `GET /workflow`, `POST /workflow`, `PATCH /workflow/:id` | Read: API key; write: `manage_settings` |
 | Tags | `GET /tags`, `POST /tags`, `PATCH /tags/:id`, `DELETE /tags/:id` | Read: API key; write: `manage_posts` or `manage_settings` |
 | Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/branding` | `dashboard`, `manage_settings`, `manage_branding` respectively |
+| Backups | `GET /backup`, `POST /backup/restore`, `POST /backup/password-setup/email`, `POST /backup/password-setup/links` | Owner with `manage_settings` |
 | API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
 | Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id` | `manage_users`; changing a role additionally requires `manage_roles` |
 | Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
@@ -183,7 +197,7 @@ Error responses generally include an `error` string. Validation responses may in
 | Integrations | `GET/POST /integrations/webhooks`, `PATCH/DELETE /integrations/webhooks/:id`, `POST /integrations/webhooks/:id/test`, `POST /integrations/import/posts`, `POST /integrations/import/done`, `GET /integrations/audit` | `manage_settings` |
 | Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; staff operations: `dashboard`; comment/reaction: authenticated key owner |
 
-Interactive sign-in, OAuth callbacks, notifications, uploads, and other browser-only endpoints are not part of `/api/v1`.
+Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, uploads, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings for Security, email in, email types and limits, GitHub, auto-replies, rules, icons, links, and branding visibility, which you change in Settings.
 
 ## Who am I
 
@@ -226,7 +240,7 @@ Statuses are workspace data, and they can be customized. Read them instead of ha
 ]
 ```
 
-`category` is one of `open`, `planned`, `in_progress`, `complete`, or `closed`. The category decides how UserCue treats a status. See [Custom statuses](/workspace/statuses#custom-statuses).
+`category` is one of `open`, `planned`, `in_progress`, `complete`, or `closed`. The category decides how UserCue treats a status. See [Custom statuses](/workspace/statuses#custom-statuses). Each status also has `private`. Keys without `dashboard` do not get private statuses.
 
 ### Create or update a status
 
@@ -235,13 +249,16 @@ Statuses are workspace data, and they can be customized. Read them instead of ha
 | Field | Type | Required | Constraints |
 | --- | --- | --- | --- |
 | `name` | string | Yes | Trimmed; 1–40 characters |
-| `icon` | string | Yes | One of the icon names the Workflow settings tab offers, for example `default`, `circle`, `rocket`, `star`, `review` |
+| `icon` | string | Yes | One of the icon names the Workflow settings tab offers, for example `default`, `circle`, `rocket`, `star`, `review`, or the URL of an icon from the [icon library](/settings/icons), such as `/api/uploads/abc123.png` |
 | `color` | string | Yes | `#RRGGBB` |
 | `category` | string | Yes (create only) | `open`, `planned`, `in_progress`, `complete`, or `closed` |
+| `private` | boolean | No | `true` makes it a [private status](/workspace/statuses#private-statuses) |
 
 Returns the status with HTTP `201`. The ID is generated and starts with `custom_`.
 
-`PATCH /workflow/:id` — **`manage_settings`** takes `name`, `icon`, and `color`, all required, and returns the updated status. A status's category cannot change after it is created. Unknown IDs return `404`.
+`PATCH /workflow/:id` — **`manage_settings`** takes `name`, `icon`, and `color`, all required, and an optional `private`, and returns the updated status. A status's category cannot change after it is created. Unknown IDs return `404`.
+
+Open cannot be private, because new posts start there, and at least one status must stay public. A status cannot turn private while posts use it as their `status`, or public while posts use it as their `privateStatus`. These return `400` with an explanation.
 
 ## Boards
 
@@ -249,13 +266,23 @@ Returns the status with HTTP `201`. The ID is generated and starts with `custom_
 
 `GET /boards` — **API key**
 
-Returns an array ordered by board ID:
+Returns the boards the key's owner can see, ordered by board ID:
 
 ```json
 [
-  { "id": 1, "slug": "ideas", "name": "Ideas" }
+  {
+    "id": 1,
+    "slug": "ideas",
+    "name": "Ideas",
+    "icon": "",
+    "guidelines": "Search before you post.",
+    "visibility": "public",
+    "roleIds": []
+  }
 ]
 ```
+
+`icon` is a built-in icon name, a library icon URL, or an empty string. `guidelines` is Markdown. `visibility` is `public`, `members`, or `roles`. `roleIds` is only filled in for `dashboard` keys.
 
 ### Create a board
 
@@ -283,7 +310,27 @@ Returns the new board object with HTTP `201`.
 
 `DELETE /boards/:slug` — **`manage_boards`**
 
-Returns `{ "ok": true }` when deleted, or `404` if the board does not exist. This also deletes every post on the board.
+Returns `{ "ok": true }` when deleted, or `404` if the board does not exist. This also deletes every post on the board. In the browser this asks the person to confirm it's them. API keys skip that step.
+
+### Board access
+
+`PUT /boards/:slug/visibility` — **`manage_boards`**
+
+```json
+{ "visibility": "roles", "roleIds": [3, 4] }
+```
+
+`visibility` is `public`, `members` (anyone signed in), or `roles`. With `roles`, send at least one role ID, up to 50. `GET /boards/roles` (**`dashboard`**) lists the roles to choose from. See [Visibility](#visibility).
+
+### Posting guidelines
+
+`PUT /boards/:slug/guidelines` — **`manage_boards`**
+
+```json
+{ "guidelines": "Search before you post, and keep one idea per suggestion." }
+```
+
+Markdown, up to 4000 characters. An empty string hides the guidelines.
 
 ### Wipe a board
 
@@ -306,30 +353,47 @@ Deletes every post on the board, along with its votes, comments, notes, and tags
 | `board` | Board slug | All boards |
 | `status` | A status ID from `GET /workflow`. The built-in IDs are `open`, `planned`, `in_progress`, `complete`, `closed` | All statuses |
 | `category` | `open`, `planned`, `in_progress`, `complete`, `closed`. Matches every status in that category, including custom ones | All categories |
-| `tag` | Tag ID | Any tag |
-| `assignee` | A staff user ID, or `none` for unassigned posts | Anyone |
+| `tag` | Up to eight comma-separated tag IDs | Any tag |
+| `tagMode` | `any` or `all` | `any` |
+| `assignee` | A staff user ID, or `none` for unassigned posts. `dashboard` keys only | Anyone |
+| `author` | A user ID, `none` for guests, or part of an author name | Anyone |
+| `createdAfter`, `createdBefore` | `YYYY-MM-DD`, both included | Any date |
 | `minVotes` | Integer from 0 to 1000000 | `0` |
-| `sort` | `top`, `new`, `priority` | `top` |
+| `sort` | `top`, `new`, `discussed`, `trending`, `priority` | `top` |
 | `q` | Search text, maximum 100 characters | No search |
+| `archived` | `include` or `only`. `dashboard` keys only | Archived posts left out |
+| `privateStatus` | A private status ID. `dashboard` keys only | Any |
+| `visibility` | `public` or `private`. `dashboard` keys only | Both |
 | `limit` | Integer from 1 to 100 | `50` |
-| `offset` | Integer from 0 to 100000 | `0` |
+| `offset` | Integer from 0 | `0` |
 
-`top` sorts by vote count, then newest first. `new` sorts newest first. `priority` sorts by [priority score](/workspace/triage#priority-score), highest first, and posts without a score come last. It needs a `dashboard` key; for other keys it behaves like `top`. Search matches the title and body. Returns an array of post objects. Each object includes:
+`top` sorts by vote count, then newest first. `new` sorts newest first. `discussed` sorts by comment count. `trending` sorts by votes in the last 14 days, then total votes. `priority` sorts by [priority score](/workspace/triage#priority-score), highest first, and posts without a score come last. It needs a `dashboard` key; for other keys it behaves like `top`. With `board`, pinned posts come first. Search matches the title and body, and for `dashboard` keys also the [field answers](#post-forms). `visibility=private` lists hidden posts, including posts on hidden boards.
+
+Posts the key's owner cannot see are left out. See [Visibility](#visibility). `GET /posts/authors` lists authors with posts, optionally for one `board`, for building author filters.
+
+Returns an array of post objects. Each object includes:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | integer | Post ID |
 | `title`, `body` | string | Post title and sanitized HTML body |
 | `status` | string | One of the status values above |
+| `privateStatus` | string or `null` | The private status ID. Always `null` for keys without `dashboard` |
+| `visibility` | string | `public`, `staff`, or `roles` |
+| `visibleRoles` | array | `{ "id", "name" }` of the roles that can see a `roles` post. Empty for keys without `dashboard` |
+| `boardVisibility` | string | `public`, `members`, or `roles` |
 | `authorName` | string | Display name of the author |
+| `authorId` | integer or `null` | The author's user ID, or `null` for guests |
 | `authorAvatar` | string or `null` | Author avatar URL |
-| `authorRole` | object or `null` | Staff role `{ "name", "iconUrl" }` |
+| `authorRoles` | array | Staff roles `{ "id", "name", "iconUrl" }`. Empty for people without Dashboard |
+| `pinned`, `archived` | boolean | Whether the post is pinned to its board or archived |
 | `voteCount`, `commentCount` | integer | Current totals |
 | `createdAt` | integer | Unix timestamp in seconds |
 | `board` | string | Board slug |
 | `boardName` | string | Board display name |
 | `voted` | boolean | Whether this API key has voted for the post |
 | `tags` | array | `{ "id", "name", "color" }` objects |
+| `fields` | array | Answers to the board's fields: `{ "id", "label", "kind", "value", "staffOnly", "shownInPost" }`. See [Post forms](#post-forms) |
 | `assignee` | object or `null` | `{ "id", "name", "avatarUrl" }` |
 
 Example:
@@ -341,9 +405,16 @@ Example:
     "title": "Add keyboard shortcuts",
     "body": "<p>Speed up common actions.</p>",
     "status": "open",
+    "privateStatus": null,
+    "visibility": "public",
+    "visibleRoles": [],
+    "boardVisibility": "public",
     "authorName": "Alex",
+    "authorId": 12,
     "authorAvatar": null,
-    "authorRole": null,
+    "authorRoles": [],
+    "pinned": false,
+    "archived": false,
     "voteCount": 7,
     "commentCount": 2,
     "createdAt": 1793556000,
@@ -351,6 +422,7 @@ Example:
     "boardName": "Ideas",
     "voted": false,
     "tags": [{ "id": 3, "name": "Accessibility", "color": "blue" }],
+    "fields": [],
     "assignee": null
   }
 ]
@@ -378,11 +450,14 @@ Optional query parameter: `board` (board slug). Returns counts keyed by every st
 
 | Field | Type | Required | Constraints |
 | --- | --- | --- | --- |
-| `board` | string | Yes | Existing board slug |
-| `title` | string | Yes | Trimmed; 1–140 characters |
+| `board` | string | Yes | Existing board slug the key's owner can see |
+| `title` | string | Yes, unless the board is a form with a title pattern | Trimmed; up to 140 characters |
 | `body` | string | No | Trimmed; maximum 8000 characters; defaults to empty |
-| `name` | string | No | Trimmed; 1–60 characters; ignored when using an API key because the key owner is the author |
+| `name` | string | No | Trimmed; 1 to 60 characters; ignored when using an API key because the key owner is the author |
 | `tagIds` | integer array | No | Positive tag IDs; maximum 8 distinct tags; tags must exist and customer tags must be enabled |
+| `fields` | object | No | Answers keyed by field ID, such as `{ "3": "1.2", "4": true }`. See [Post forms](#post-forms) |
+| `visibility` | string | No | `public` (default), `staff`, or `roles`. Anything but `public` needs `manage_posts` |
+| `roleIds` | integer array | With `roles` | Role IDs that can see the post, up to 50 |
 
 ```json
 {
@@ -393,7 +468,9 @@ Optional query parameter: `board` (board slug). Returns counts keyed by every st
 }
 ```
 
-The server sanitizes HTML in `body`. A newly created post starts with status `open` and receives a vote from the API key. It returns the post object with HTTP `201`. If customer tags are required, include at least one valid `tagId`.
+The server sanitizes HTML in `body`. A newly created post starts with status `open` and receives a vote from the API key, unless the owner is out of votes under a [vote limit](#vote-budget). It returns the post object with HTTP `201`. If customer tags are required, include at least one valid `tagId`. API keys skip required fields, length requirements, and posting rules, but answers still have to match their field type.
+
+[Auto-replies](/settings/auto-replies) for the post's tags run as usual.
 
 ### Get a post
 
@@ -401,10 +478,10 @@ The server sanitizes HTML in `body`. A newly created post starts with status `op
 
 Returns the post object described in **List posts**, with two additional arrays:
 
-- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorAvatar`, `authorRole`, `body`, `isTeam`, and `createdAt`.
+- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, and `createdAt`.
 - `history`: status-change objects with `id`, `status`, `actorName`, `actorAvatar`, and `createdAt`.
 
-Returns `404` when the post does not exist.
+Returns `404` when the post does not exist or the key's owner cannot see it. Requests for a merged post's old ID resolve to the post it was merged into.
 
 ### Vote for a post
 
@@ -450,20 +527,21 @@ The server sanitizes the body and attributes the comment to the key owner. Retur
 
 ### Delete a comment
 
-`DELETE /posts/:id/comments/:commentId` — **`dashboard`**
+`DELETE /posts/:id/comments/:commentId` — **`delete_posts`**
 
-No request body. A dashboard key can delete any comment on the specified post. Returns `{ "ok": true }` or `404` if the comment is not on that post.
+No request body. Deletes any comment on the specified post, with its replies. Returns `{ "ok": true }` or `404` if the comment is not on that post.
 
 ### Update a post
 
-`PATCH /posts/:id` — **`manage_posts`**
+`PATCH /posts/:id` — **`change_post_status` or `manage_posts`**
 
-Send one or more fields:
+Send one or more fields. `status`, `privateStatus`, and `assigneeId` need `change_post_status`. Every other field needs `manage_posts`.
 
 | Field | Type | Constraints and behavior |
 | --- | --- | --- |
 | `board` | string | Trimmed, 1–80 characters; must be an existing slug |
-| `status` | string | A status ID from `GET /workflow`, such as `planned` or a custom `custom_...` ID |
+| `status` | string | A public status ID from `GET /workflow`, such as `planned` or a custom `custom_...` ID |
+| `privateStatus` | string or `null` | A private status ID, or `null` to clear it. The public `status` is unchanged |
 | `title` | string | Trimmed; 1–140 characters |
 | `body` | string | Trimmed; maximum 8000 characters; sanitized by the server |
 | `assigneeId` | integer or `null` | Positive active staff user ID; `null` clears assignment; assignment must not be Off |
@@ -471,11 +549,11 @@ Send one or more fields:
 | `impact` | integer or `null` | 1–5, or `null` to clear. Returns `400` when [triage](/workspace/triage) is off for the post's board |
 | `effort` | integer or `null` | 1–5, or `null` to clear. Same rule as `impact` |
 
-Status changes are recorded in history, can send chat and webhook notifications (`post.status_changed`), and tell voters when a post reaches a Complete status. When assignment mode is Automatic, changing status to `planned` can assign the next eligible staff member. All fields are validated before updates are applied; if validation fails, none of the requested changes are saved. Returns the updated post object.
+Status changes are recorded in history, can send chat and webhook notifications (`post.status_changed`), and tell followers, and voters when a post reaches a Complete status. When assignment mode is Automatic, changing status to `planned` can assign the next eligible staff member. All fields are validated before updates are applied; if validation fails, none of the requested changes are saved. Returns the updated post object.
 
 ### Delete a post
 
-`DELETE /posts/:id` — **`manage_posts`**
+`DELETE /posts/:id` — **`delete_posts`**
 
 Returns `{ "ok": true }`.
 
@@ -515,9 +593,135 @@ Returns how many active votes the key's owner has used against the workspace [vo
 { "targetId": 42 }
 ```
 
-Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, and changelog links move to the target, and the merged post is deleted. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
+Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, followers, linked tasks, and changelog links move to the target, and the merged post is deleted. The target must be seen by the same people or fewer, otherwise the request returns `400`. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
 
 `400` means the IDs are the same. `404` means either post does not exist. A merge sends the `post.merged` [webhook](/integrations/webhooks) and is written to the [audit log](/settings/audit-log). See [Similar posts and merging](/boards/duplicates).
+
+## Post forms
+
+Each board can ask for extra fields, start new posts from a template, show as a form, and set length limits. See [Post forms](/settings/post-forms).
+
+### Read a board's form
+
+`GET /boards/:slug/form` — **API key**
+
+```json
+{
+  "fields": [
+    {
+      "id": 3,
+      "kind": "select",
+      "label": "Version",
+      "help": "",
+      "required": true,
+      "staffOnly": false,
+      "options": ["1.x", "2.x"]
+    }
+  ],
+  "template": "## Steps to reproduce",
+  "form": false,
+  "titlePattern": "",
+  "requirements": { "titleMin": 0, "titleMax": 0, "bodyMin": 0, "bodyMax": 0 }
+}
+```
+
+`kind` is `short_text`, `long_text`, `number`, `select`, `checkbox`, or `url`. In `requirements`, `0` means no limit.
+
+### Replace a board's form
+
+`PUT /boards/:slug/form` — **`manage_boards`**
+
+Send the whole setup in the same shape. Keep a field's `id` to update it. Fields left out are removed, with their answers. A board can have up to 20 fields. Labels are up to 80 characters, help text up to 200, and a select needs 2 to 20 options. `template` is up to 4000 characters and `titlePattern` up to 200. A form needs at least one field.
+
+### Answers
+
+Send answers in `fields` when you create a post, keyed by field ID. Numbers come back as numbers, checkboxes as `true`, and everything else as text. When a board shows as a form, `{Field name}` in `titlePattern` and `template` is replaced with the answer, and the result becomes the post's title and body.
+
+Answers to a field with `staffOnly` are returned only to `dashboard` keys and to the post's author. They are left out of a form's built title and body. `shownInPost` is `true` when a form board already put that answer into the title or body, so a client can skip it when listing answers.
+
+## Visibility
+
+Boards, posts, and statuses can be hidden. Everything stays public until staff change it. See [Board access and visibility](/settings/board-access).
+
+| Endpoint | Permission | What it does |
+| --- | --- | --- |
+| `PUT /boards/:slug/visibility` | `manage_boards` | Set who can see a board: `public`, `members`, or `roles` with `roleIds` |
+| `GET /boards/roles` | `dashboard` | Role IDs and names to choose from |
+| `GET /posts/:id/visibility` | `manage_posts` | The post's current setting |
+| `PUT /posts/:id/visibility` | `manage_posts` | Set who can see a post: `{ "visibility": "public" }`, `"staff"`, or `"roles"` with `"roleIds": [3]` |
+| `PATCH /posts/:id` | `change_post_status` | Set `privateStatus`, or `null` to clear it |
+
+A post can be seen by someone who can see its board and the post. `dashboard` keys see everything. Members see `members` boards. Someone with one of the chosen roles sees a `roles` board or post. An API key sees what its owner's roles allow, and counts as staff only when the key itself has `dashboard`.
+
+Hidden boards and posts are left out of every list, count, search, similar-post result, roadmap lane, profile, changelog entry link, and notification for people who cannot see them, and every `/posts/:id` route returns `404` for them. Link previews and `/api/og/post/:id.png` only cover posts that everyone can see.
+
+## Pins and archive
+
+`POST /posts/:id/pin` — **`manage_posts`**
+
+```json
+{ "pinned": true }
+```
+
+Pinned posts come first when you list a single board. A board holds up to five. Archiving a post unpins it.
+
+`POST /posts/:id/archive` — **`manage_posts`**
+
+```json
+{ "archived": true }
+```
+
+Archived posts leave board lists and the roadmap, but `GET /posts/:id` still returns them. List them with `archived=include` or `archived=only`. Changing an archived post's status restores it. See [Auto-archive](/settings/community#auto-archive).
+
+## Following
+
+- `GET /posts/:id/follow` — **API key**. Returns `{ "following": true, "signedIn": true }` for the key's owner.
+- `POST /posts/:id/follow` — **API key**. Follows the post. `DELETE` unfollows it.
+
+Followers get status changes, team replies, shipped notices, and test invites. Authors, voters, and commenters follow automatically. See [Following](/boards/following).
+
+## Reports
+
+### Report a post or comment
+
+`POST /reports` — **API key**
+
+```json
+{ "postId": 12, "commentId": null, "reason": "spam", "details": "Same link posted on five boards." }
+```
+
+`reason` is `spam`, `abuse`, `off_topic`, `inappropriate`, or `other`. `details` is optional, up to 500 characters. Returns HTTP `201`. A second report from the same person returns `409`, and reporting your own content returns `400`.
+
+### Review reports
+
+- `GET /reports` — **`manage_posts`**. Open reports grouped by post or comment, most reported first, with reasons, recent entries, and the author.
+- `GET /reports/count` — **`manage_posts`**. Returns `{ "open": 3 }`, the number of reported items.
+- `POST /reports/resolve` — **`manage_posts`**. Body: `{ "postId": 12, "commentId": null, "action": "dismiss" }`.
+
+| `action` | Also needs | What it does |
+| --- | --- | --- |
+| `dismiss` | Nothing | Closes the reports and leaves the content |
+| `delete` | `delete_posts` | Deletes the post, or the comment and its replies |
+| `suspend` | `manage_users` | Suspends the author, signs them out, and closes the reports. Owners and the primary owner are protected the same way as in Settings, Users |
+
+## GitHub and previews
+
+See [GitHub](/integrations/github) for how these work in the app.
+
+| Endpoint | Permission | What it does |
+| --- | --- | --- |
+| `GET /posts/:id/github` | API key | Linked issues, pull requests, and releases with their title and state, `shippable`, and the validation question. Keys without `dashboard` only see public links. `manage_posts` keys also get the answer tally and comments |
+| `POST /posts/:id/github` | `manage_posts` | Link `{ "url": "https://github.com/org/repo/pull/12", "public": false }`. Up to 20 links per post |
+| `PATCH /posts/:id/github/:linkId` | `manage_posts` | Change `public` |
+| `DELETE /posts/:id/github/:linkId` | `manage_posts` | Remove the link |
+| `POST /posts/:id/github/refresh` | `manage_posts` | Check GitHub again now |
+| `PUT /posts/:id/validation` | API key | Answer Does this solve your problem? as the key's owner: `{ "answer": "yes", "comment": "" }`. `answer` is `yes`, `partly`, or `not_yet`. Only the author and voters can answer, once the post has shipped or testers were invited |
+| `GET /posts/:id/previews` | API key | Preview links. Links for followers and voters only show to the author, followers, voters, and `dashboard` keys. `manage_posts` keys also get `invite`, with the last test invite and how many people it would reach |
+| `POST /posts/:id/previews` | `manage_posts` | Add `{ "label": "Beta build", "url": "https://beta.example.com", "public": false }`. Only `http` and `https`, up to ten per post |
+| `PATCH /posts/:id/previews/:previewId` | `manage_posts` | Change `label`, `url`, or `public` |
+| `DELETE /posts/:id/previews/:previewId` | `manage_posts` | Remove the preview |
+| `POST /posts/:id/previews/invite` | `manage_posts` | Ask followers and voters to try the previews. Once per post per hour, otherwise `429`. Returns `{ "ok": true, "notified": 3, "emailed": true }` |
+| `GET /posts/:id/progress` | API key | The progress timeline, oldest first. Each item has `kind`, `at`, `title`, `detail`, `url`, and `staffOnly` |
 
 ## Triage
 
@@ -836,35 +1040,42 @@ All fields are optional. Returns the updated settings snapshot.
 
 ## API-key management
 
-Any staff member with `dashboard` access can manage API keys. Non-Owners can only list, edit, and revoke their own keys. Owners can list all workspace keys and revoke any key, but can edit permissions only on keys they own. The full token is returned only by key creation.
+Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit a key they do not own. The full token is returned only by key creation.
+
+A key that expires, or holds fewer permissions than its owner, cannot use these endpoints. See [API-key permissions](#api-key-permissions).
 
 ### List keys
 
 `GET /settings/api-keys` — **Staff (`dashboard`)**
 
-Returns an array of keys containing `id`, `ownerId`, `canRevoke`, `name`, `prefix`, `permissions`, `createdAt`, `lastModifiedAt`, `lastUsedAt`, and `createdBy` (`name`, `avatarUrl`). Non-Owners receive their own keys; Owners receive all workspace keys. `canRevoke` indicates whether the caller can revoke the key. `lastUsedAt` is `null` until first use. Full key values are never returned.
+Returns an array of keys containing `id`, `ownerId`, `canRevoke`, `name`, `prefix`, `permissions`, `expiresAt`, `allowedIps`, `createdAt`, `lastModifiedAt`, `lastUsedAt`, and `createdBy` (`name`, `avatarUrl`). `expiresAt` is `null` for keys that never expire. `canRevoke` indicates whether the caller can revoke the key. `lastUsedAt` is `null` until first use. Full key values are never returned.
 
 ### Create a key
 
 `POST /settings/api-keys` — **Staff (`dashboard`)**
 
 ```json
-{ "name": "Website integration", "permissions": ["manage_posts"] }
+{
+  "name": "Website integration",
+  "permissions": ["manage_posts"],
+  "expiry": "90d",
+  "allowedIps": ["203.0.113.7", "10.0.0.0/8"]
+}
 ```
 
-`name` is trimmed, required, and 1–60 characters. `permissions` is optional and defaults to `[]`; if provided, each entry must be one of the permission IDs above and assigned to the key owner. Duplicate entries are removed.
+`name` is trimmed, required, and 1 to 60 characters. `permissions` is optional and defaults to `[]`; if provided, each entry must be one of the permission IDs above and assigned to the key owner. Duplicate entries are removed. `expiry` is `never` (default), `7d`, `30d`, `90d`, or `1y`. `allowedIps` lists up to 50 IPv4 or IPv6 addresses or CIDR ranges; an empty list allows any address.
 
 Returns the key metadata plus `key` exactly once, with HTTP `201`. Save the token securely before leaving the response.
 
-### Change key permissions
+### Change a key
 
 `PATCH /settings/api-keys/:id` — **Staff key owner**
 
 ```json
-{ "permissions": ["manage_posts", "manage_boards"] }
+{ "permissions": ["manage_posts", "manage_boards"], "expiry": "30d", "allowedIps": [] }
 ```
 
-`permissions` is required. Each value must be a valid permission held by the owner. This changes the key’s effective access immediately and updates `lastModifiedAt`. Returns the updated key metadata, never its token.
+Send any of `permissions`, `expiry`, and `allowedIps`. A new `expiry` counts from now. Each permission must be a valid permission held by the owner. This changes the key’s effective access immediately and updates `lastModifiedAt`. Returns the updated key metadata, never its token.
 
 ### Revoke a key
 
@@ -878,9 +1089,9 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Users
 
-- `GET /settings/users` — **`manage_users`**. Returns `{ "users": [...] }`; each user includes `id`, `email`, `name`, `avatarUrl`, `createdAt`, `suspended`, `roleId`, `roleName`, and `staff`.
-- `PATCH /settings/users/:id` — **`manage_users`**. Send optional `suspended` (boolean) and/or `roleId` (integer). Changing a role additionally requires `manage_roles`; the assigned role may contain only permissions in the caller's effective scope. Only an Owner whose effective scope includes every permission can assign the Owner role. You cannot change your own account here. The last owner cannot be suspended or reassigned.
-- `DELETE /settings/users/:id` — **`manage_users`**. Returns `{ "ok": true }`. You cannot delete yourself or the last owner.
+- `GET /settings/users` — **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, creation time, suspension, roles, and whether it is staff.
+- `PATCH /settings/users/:id` — **`manage_users`**. Send optional `suspended` (boolean) and/or `roleIds` (1 to 50 role IDs). Changing roles additionally requires `manage_roles`; the assigned roles may contain only permissions in the caller's effective scope. Only an Owner whose effective scope includes every permission can assign the Owner role or change another owner. Nobody else can change the [primary owner](/settings/security#primary-owner). You cannot change your own account here. The last active owner cannot be suspended or reassigned. Suspending ends the person's sessions. While [owner approval](/settings/security#owner-approval) is on, a change by a non-owner that adds a role with `dashboard` returns `202` and waits for an owner.
+- `DELETE /settings/users/:id` — **`manage_users`**. Returns `{ "ok": true }`. You cannot delete yourself, the primary owner, or the last owner.
 
 ### Roles
 
@@ -892,7 +1103,7 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Staff invites and removal
 
-- `POST /settings/invites` — **`manage_staff`**. Body: `{ "email": "person@example.com" }`. Email is validated and normalized to lowercase. A new invite response includes `id`, `email`, `url`, `expiresAt`, and `emailSent`. If the email already belongs to a non-staff account, that account is promoted and the response is `{ "promoted": true, "email", "name" }`. Existing staff addresses return `409`.
+- `POST /settings/invites` — **`manage_staff`**. Body: `{ "email": "person@example.com" }`. While owner approval is on, an invite from a non-owner returns `202` with `{ "pending": true }` and is not sent until an owner approves it. Email is validated and normalized to lowercase. A new invite response includes `id`, `email`, `url`, `expiresAt`, and `emailSent`. If the email already belongs to a non-staff account, that account is promoted and the response is `{ "promoted": true, "email", "name" }`. Existing staff addresses return `409`.
 - `DELETE /settings/invites/:id` — **`manage_staff`**. Revokes a pending invite and returns an updated settings snapshot.
 - `DELETE /settings/staff/:id` — **`manage_staff`**. Removes dashboard access by moving the person to the Member role. You cannot remove yourself, the last owner, or the last dashboard user. Returns an updated settings snapshot.
 
@@ -1039,6 +1250,9 @@ Imports up to 200 rows per request. Send a larger file as several requests. For 
 
 ```json
 {
+  "importId": "backlog-2026-12-07",
+  "offset": 0,
+  "board": "ideas",
   "rows": [
     {
       "title": "Dark mode",
@@ -1049,18 +1263,28 @@ Imports up to 200 rows per request. Send a larger file as several requests. For 
       "authorEmail": "alex@example.com",
       "votes": 14,
       "createdAt": 1790000000,
-      "tags": ["UI", "Accessibility"]
+      "tags": ["UI", "Accessibility"],
+      "fields": { "3": "2.x" }
     }
   ]
 }
 ```
 
-All fields in a row are required. Use empty strings, `0`, an empty array, or `null` for `createdAt` when you have no value. Titles are required and trimmed to 1–1000 characters. A batch whose rows hold more than 100,000 votes in total returns `400`.
+All fields in a row are required, except `fields`. Use empty strings, `0`, an empty array, or `null` for `createdAt` when you have no value. Titles are required and trimmed to 1 to 1000 characters. A batch whose rows hold more than 100,000 votes in total returns `400`.
 
-Returns the outcome:
+| Field | Meaning |
+| --- | --- |
+| `importId` | Optional, up to 100 characters. Send the same value for every batch of one import to make retries safe |
+| `offset` | The zero-based position of the batch's first row in the whole import. A row already imported under the same `importId` is skipped, even after a timeout or a server restart |
+| `board` | Optional board slug. Rows with an empty `board` go there |
+| `fields` | Answers to the board's [fields](#post-forms), keyed by field ID, as text. Saved only for fields of the board the row lands on, and checked against each field's type. Required fields are not enforced |
+
+Without `importId`, only dated rows are protected against repeats, by matching board, title, and date.
+
+Returns the outcome. `invalidAnswers` counts answers left empty because they did not fit their field:
 
 ```json
-{ "created": 1, "skipped": 0 }
+{ "created": 1, "skipped": 0, "invalidAnswers": 0 }
 ```
 
 When your whole import is done, call `POST /integrations/import/done` with `{ "count": 1 }`, using the total created. It writes one `import.posts` line to the audit log.
@@ -1090,6 +1314,34 @@ When your whole import is done, call `POST /integrations/import/done` with `{ "c
 ```
 
 Pass `nextBefore` as `before` to read the next page. It is `null` on the last page. See the [audit log](/settings/audit-log) for the list of actions.
+
+## Backups
+
+Only owners can use these, with a key that has `manage_settings`. See [Backups](/settings/backups) for what a backup holds.
+
+### Download
+
+`GET /backup` — **Owner with `manage_settings`**
+
+Returns the backup as JSON. Add `?uploads=true` to get a zip that also holds uploaded files. The zip is streamed.
+
+### Restore
+
+`POST /backup/restore` — **Owner with `manage_settings`**
+
+Send the backup file as the raw request body. A workspace that already has posts, comments, changelog entries, tasks, or other accounts needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": 1234, "uploads": 56 }`.
+
+```bash
+curl -X POST -H "Authorization: Bearer uc_..." --data-binary @backup.zip \
+  "https://feedback.example.com/api/v1/backup/restore?replace=true"
+```
+
+### Password links after a restore
+
+- `POST /backup/password-setup/email` — **Owner with `manage_settings`**. Emails a one-time link to each restored account that has no password. Returns `sent`, `limited` (held back by the email limit), `failed`, and the remaining `pending` count. Needs email set up and the Staff invites email type on.
+- `POST /backup/password-setup/links` — **Owner with `manage_settings`**. Creates the same links without sending them. Returns `links` as `{ "name", "email", "url" }` and `expiresIn` in seconds. Creating links replaces any made before.
+
+Each link works once, for 7 days.
 
 ## Live updates
 
@@ -1211,7 +1463,7 @@ await usercue(`/posts/${postId}`, {
 });
 ```
 
-The key needs `manage_posts`. Look up status IDs with `GET /workflow` if you use custom statuses.
+The key needs `change_post_status`. Look up status IDs with `GET /workflow` if you use custom statuses.
 
 ### Handle errors and limits
 
