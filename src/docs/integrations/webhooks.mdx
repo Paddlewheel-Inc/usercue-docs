@@ -11,17 +11,17 @@ A webhook is an HTTP `POST` that UserCue sends to a URL you control when somethi
 
 <Steps>
   <Step title="Add the endpoint">
-    In Settings, open Integrations, then Webhooks. Enter a name and an `https` URL, and tick the events you want. `http` works for local testing. URLs cannot contain a username or password.
+    In Settings, open Integrations, then Webhooks. Under **Add a webhook**, enter a name and an `https` URL. Every event is ticked to start with, so untick the ones you don't want. Select **Add webhook**. `http` works for local testing. URLs cannot contain a username or password.
   </Step>
   <Step title="Copy the signing secret">
-    UserCue shows a secret that starts with `whsec_` once, when the webhook is created. Store it in your service's configuration. It cannot be shown again. If you lose it, delete the webhook and create a new one.
+    UserCue shows a secret that starts with `whsec_` once, when the webhook is created. Store it in your service's configuration. It cannot be shown again. If you lose it, select **Remove** and create the webhook again.
   </Step>
   <Step title="Send a test">
-    Choose Test. UserCue sends a `ping` event and shows the HTTP status your server returned.
+    Select **Send test**. UserCue sends a `ping` event and shows the HTTP status your server returned.
   </Step>
 </Steps>
 
-You can have up to 20 webhooks. Each one can listen to a different set of events, and can be paused without deleting it. The settings list shows the last status and error for every webhook, so a broken endpoint is easy to spot.
+You can have up to 20 webhooks. Each one can listen to a different set of events: select **Events**, change the ticks, and select **Save events**. Untick **Active** to pause a webhook without deleting it. The settings list shows the last status and error for every webhook, so a broken endpoint is easy to spot.
 
 ## Events
 
@@ -32,7 +32,7 @@ You can have up to 20 webhooks. Each one can listen to a different set of events
 | `post.merged` | A duplicate is [merged](/boards/duplicates) into another suggestion |
 | `comment.created` | Someone comments on a suggestion |
 | `changelog.published` | A [changelog entry](/changelog) goes public, including when a scheduled entry's time arrives |
-| `ping` | You choose Test. Always delivered to that webhook, whatever events it listens to. |
+| `ping` | You select **Send test**. Always delivered to that webhook, whatever events it listens to. |
 
 ## Request format
 
@@ -136,12 +136,13 @@ Headers on every request:
       "title": "v1.4.0",
       "body": "New Dark mode for the embed widget",
       "postId": 42,
+      "postIds": [42, 57],
       "publishedAt": 1793559600,
       "url": "https://feedback.example.com/changelog/7"
     }
     ```
 
-    `postId` is `null` when the entry is not linked to a suggestion. `url` is `null` if `PUBLIC_URL` is not set.
+    `postIds` lists every suggestion linked to the entry, and is empty when there are none. `postId` is the first of them, or `null`. `url` is `null` if `PUBLIC_URL` is not set.
   </Accordion>
   <Accordion title="ping">
     ```json
@@ -303,19 +304,19 @@ The signature is an HMAC-SHA256 of `{timestamp}.{rawBody}`, keyed with your webh
 - Redirects are not followed. Give UserCue the final URL.
 - `changelog.published` deliveries are kept in a queue that survives restarts. A network failure, `408`, `425`, `429`, or `5xx` is retried after a minute, then with the delay doubling up to an hour, for up to 30 attempts. Every retry carries the original event `id`. Turning the webhook off or removing its `changelog.published` subscription cancels the deliveries still queued for it.
 - Other events are sent as they happen, with no queue behind them. If your endpoint is down for longer than a retry, that event is not replayed. Use the `id` field to ignore the occasional repeat, and reconcile with the [API](/api) if you need to catch up after downtime.
+- Events from different webhooks are delivered independently. A slow endpoint does not hold up the others.
 
 ## Hidden posts
 
 Webhooks fire for [hidden posts](/settings/board-access) too, because they go to endpoints your team set up, and they include answers to staff-only fields. Check `visibility` and `boardVisibility` before you show a post to other people, and point webhooks only at systems your team controls. Slack, Discord, and Teams messages are not sent for hidden posts.
-- Events from different webhooks are delivered independently. A slow endpoint does not hold up the others.
 
 ## Use with Zapier, Make, and n8n
 
-Create a "Catch Hook" or webhook trigger in your tool and paste its URL as the webhook URL. These tools do not verify HMAC signatures for you, so treat the URL as a secret. Send a Test from UserCue so the tool learns the shape of the data, then map the fields from a real `post.created` event.
+Create a "Catch Hook" or webhook trigger in your tool and paste its URL as the webhook URL. These tools do not verify HMAC signatures for you, so treat the URL as a secret. Select **Send test** in UserCue so the tool learns the shape of the data, then map the fields from a real `post.created` event.
 
 ## Test locally
 
-Expose a local server with a tunnel such as `cloudflared tunnel --url http://localhost:3000`, then add the tunnel URL as the webhook. Use Test to confirm your verification code before you subscribe to real events.
+Expose a local server with a tunnel such as `cloudflared tunnel --url http://localhost:3000`, then add the tunnel URL as the webhook. Use **Send test** to confirm your verification code before you subscribe to real events.
 
 ## Manage webhooks from the API
 

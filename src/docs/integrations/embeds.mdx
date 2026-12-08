@@ -15,7 +15,7 @@ Add one line before `</body>`. Settings, then Integrations, then Embed shows the
 <script src="https://feedback.example.com/api/embed.js" defer></script>
 ```
 
-A round button appears in the bottom corner. It opens a panel with your feedback board, so visitors can search, vote, and post without leaving the page.
+A button labelled Feedback appears in the bottom-right corner. It opens a panel with your feedback board, so visitors can search, vote, and post without leaving the page.
 
 ### Options
 
@@ -67,6 +67,12 @@ The script is loaded once per page and handles every block on it.
 - **Your guest setting applies.** If guest posting is off, visitors need to sign in to post.
 - **Links open in a new tab.** Clicking a suggestion title or link opens the full page, so the embed never navigates away from your page. A link to another site [asks for confirmation](/boards/suggestions#links-to-other-sites) first.
 - **The embed can be framed.** The `/embed/` pages allow framing from any site. Everything else in UserCue still refuses to be framed.
+
+## Style the embed
+
+[Custom CSS](/settings/branding#custom-css) from Settings, Branding loads in embeds as well as on the public pages. The content of every embed sits inside an element with the class `.uc-embed`, so start a rule with `.uc-embed` to change embeds without changing the public pages. The floating button and the frame around its panel are drawn by the script on your own page, so custom CSS doesn't change them. Use the [options](#options) for the button.
+
+When a [seasonal theme](/settings/branding#seasonal-theme) is on, embeds show its hats on role icons, as long as **Hats on role icons** is ticked. The falling snow, leaves, or petals appear only on the public pages, never in embeds.
 
 ## React and other frameworks
 
