@@ -4,13 +4,13 @@
 
 </div>
 
-# usercue-docs — Documentation Site
+# usercue-docs
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](./LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-black.svg?logo=next.js)](https://nextjs.org)
 [![Bun](https://img.shields.io/badge/Bun-black.svg?logo=bun)](https://bun.sh)
 
-**usercue-docs** is the official documentation site for **UserCue**, an open-source feedback board tool for teams. It is built with Next.js and Fumadocs, served via Bun, and deployed to the web — covering getting started, settings, OAuth setup, boards, and workspace guides.
+The documentation site for **UserCue**, the feedback board from Paddlewheel. It covers installation, the workspace, boards, the changelog, settings, integrations, sign-in, and the API. It's built with Next.js and Fumadocs and runs on Bun.
 
 ---
 
@@ -71,13 +71,13 @@ docker run -p 3000:3000 usercue-docs
 
 ## Contributing
 
-Contributions are welcome — whether it's fixing a typo, adding a page, or reporting a bug.
+Fixes, new pages, and bug reports are welcome.
 
 Before opening a pull request:
 
 1. Run `bun run lint` and confirm there are no errors.
 2. Keep changes small and focused.
-3. Add new docs as `.mdx` files inside `src/docs/` — they appear on the site automatically.
+3. Add a new page as an `.mdx` file in the right folder of `src/docs/`, and add its name to that folder's `meta.json`. Pages missing from `meta.json` don't show in the sidebar.
 
 Found a bug or have an idea? [Open an issue](https://github.com/Paddlewheel-Inc/usercue-docs/issues), or chat with us on [Discord](https://discord.gg/7e4jd9Mcaa).
 
@@ -117,11 +117,14 @@ usercue-docs/
 
 | Section              | Path                         |
 | -------------------- | ---------------------------- |
-| Getting Started      | `src/docs/getting-started/`  |
+| Getting started      | `src/docs/getting-started/`  |
+| Workspace            | `src/docs/workspace/`        |
+| Boards               | `src/docs/boards/`           |
+| Changelog            | `src/docs/changelog/`        |
+| Integrations         | `src/docs/integrations/`     |
 | Settings             | `src/docs/settings/`         |
 | OAuth                | `src/docs/oauth/`            |
-| Boards               | `src/docs/boards/`           |
-| Workspace            | `src/docs/workspace/`        |
+| API                  | `src/docs/api.mdx`           |
 
 ---
 
@@ -131,19 +134,19 @@ See [GitHub Releases](https://github.com/Paddlewheel-Inc/usercue-docs/releases) 
 
 ---
 
-## License & Legal
+## Licence and legal
 
 Copyright (c) 2026 Paddlewheel Inc.
 
 This repository is open-source software licensed under the [MIT License](LICENSE).
 
-### Trademarks & Branding
+### Trademarks and branding
 The Paddlewheel name, logo, and associated branding are protected trademarks and intellectual property of Paddlewheel Inc. Standard open-source permissions granted under the MIT License do not grant rights to use Paddlewheel trademarks or logos without prior written consent.
 
-### Third-Party Acknowledgments
+### Third-party acknowledgements
 * **Fumadocs:** Built using [Fumadocs](https://fumadocs.dev/) ([Repository](https://github.com/fuma-nama/fumadocs) | [License](https://github.com/fuma-nama/fumadocs/blob/main/LICENSE))
 * **Next.js:** Built on [Next.js](https://nextjs.org/) ([Repository](https://github.com/vercel/next.js))
-* **Respective Rights:** All third-party libraries, software, trademarks, and logos referenced or used in this project are the property of their respective owners.
+* **Respective rights:** All third-party libraries, software, trademarks, and logos referenced or used in this project are the property of their respective owners.
 
 ---
 
