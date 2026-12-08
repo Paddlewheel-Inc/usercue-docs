@@ -101,7 +101,11 @@ Add your own styles to the public pages and embeds. Type them in the box and sel
 
 Custom CSS loads on the pages with the public header and footer, such as the board, the roadmap, the changelog, and posts, and in [embeds](/integrations/embeds). The admin area, the account page, and the sign-in pages never load it, so a mistake can't lock you out of Settings.
 
-Target these classes. UserCue keeps them stable for custom CSS:
+<Callout type="warn" title="Only the classes and variables below are supported">
+Custom CSS can rely on the classes and colour variables listed here, and on `data-theme="dark"` for dark mode. Anything else, such as Tailwind utility classes, other class names, or how the page's elements are nested, can change in any release, so styles that target them may stop working after an update.
+</Callout>
+
+Target these classes:
 
 | Class | What it wraps |
 | --- | --- |
@@ -111,15 +115,21 @@ Target these classes. UserCue keeps them stable for custom CSS:
 | `.uc-footer` | The footer |
 | `.uc-embed` | An embed |
 
-To change colours, set the colour variables, such as these:
+To change colours, set these variables:
 
 | Variable | Colour |
 | --- | --- |
 | `--bg` | The page background |
-| `--surface` | Cards and panels |
-| `--line` | Borders |
+| `--surface` | Cards, panels, and focused inputs |
+| `--hover` | Hover backgrounds, inputs, and chips |
+| `--raised` | Menus and dropdowns |
+| `--line` | Borders and dividers |
 | `--fg` | Text |
+| `--muted` | Secondary text |
+| `--faint` | Hints, placeholders, and counts |
 | `--accent` | The accent colour, as on the main buttons |
+| `--accent-soft` | Soft accent backgrounds, such as selected items |
+| `--accent-text` | Accent text, such as links |
 
 In dark mode the page's `html` element has `data-theme="dark"`, so `[data-theme="dark"] .uc-public` targets dark mode only.
 
