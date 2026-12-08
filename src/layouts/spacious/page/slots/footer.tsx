@@ -1,17 +1,17 @@
-'use client';
-import { useTranslations } from '@fuma-translate/react';
-import { usePathname } from 'fumadocs-core/framework';
-import Link from 'fumadocs-core/link';
-import type * as PageTree from 'fumadocs-core/page-tree';
-import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
-import { type ComponentProps, useMemo } from 'react';
-import { cn } from '../../../../lib/cn';
-import { isActive } from '../../../../lib/urls';
-import { useFooterItems } from '@fumadocs/base-ui/utils/use-footer-items';
+"use client";
+import { useTranslations } from "@fuma-translate/react";
+import { useFooterItems } from "@fumadocs/base-ui/utils/use-footer-items";
+import { usePathname } from "fumadocs-core/framework";
+import Link from "fumadocs-core/link";
+import type * as PageTree from "fumadocs-core/page-tree";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { type ComponentProps, useMemo } from "react";
+import { cn } from "../../../../lib/cn";
+import { isActive } from "../../../../lib/urls";
 
-type Item = Pick<PageTree.Item, 'name' | 'description' | 'url'>;
+type Item = Pick<PageTree.Item, "name" | "description" | "url">;
 
-export interface FooterProps extends ComponentProps<'nav'> {
+export interface FooterProps extends ComponentProps<"nav"> {
   /**
    * Items including information for the next and previous page
    */
@@ -34,7 +34,10 @@ export function Footer({ items, className, ...props }: FooterProps) {
 
   if (!previous && !next) return;
   return (
-    <nav className={cn('@container grid grid-cols-2 gap-3 mt-8', className)} {...props}>
+    <nav
+      className={cn("@container grid grid-cols-2 gap-3 mt-8", className)}
+      {...props}
+    >
       {previous && <FooterItem item={previous} next={false} />}
       {next && <FooterItem item={next} next />}
     </nav>
@@ -42,22 +45,22 @@ export function Footer({ items, className, ...props }: FooterProps) {
 }
 
 function FooterItem({ item, next }: { item: Item; next: boolean }) {
-  const t = useTranslations({ note: 'pagination' });
+  const t = useTranslations({ note: "pagination" });
   const Icon = next ? ArrowRightIcon : ArrowLeftIcon;
 
   return (
     <Link
       href={item.url}
       className={cn(
-        'group flex flex-col gap-1 rounded-2xl border p-4 text-sm transition-colors hover:bg-fd-accent/40 @max-md:col-span-full',
-        next && 'col-start-2 items-end text-end',
+        "group flex flex-col gap-1 rounded-2xl border p-4 text-sm transition-colors hover:bg-fd-accent/40 @max-md:col-span-full",
+        next && "col-start-2 items-end text-end",
       )}
     >
       <span className="inline-flex items-center gap-1.5 text-fd-muted-foreground">
         {!next && (
           <Icon className="size-3.5 transition-transform group-hover:-translate-x-0.5 rtl:rotate-180" />
         )}
-        {next ? t('Next Page') : t('Previous Page')}
+        {next ? t("Next Page") : t("Previous Page")}
         {next && (
           <Icon className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
         )}

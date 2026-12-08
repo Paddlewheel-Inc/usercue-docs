@@ -1,34 +1,46 @@
-'use client';
-import { usePathname } from 'fumadocs-core/framework';
-import Link from 'fumadocs-core/link';
-import { useI18n } from '@fumadocs/base-ui/contexts/i18n';
-import { cn } from '../../lib/cn';
-import { type FC, type ComponentProps, type ReactNode, useState } from 'react';
-import { isLinkItemActive, type BaseLayoutProps, type LinkItemType } from '@fumadocs/base-ui/layouts/shared';
+"use client";
+import { useI18n } from "@fumadocs/base-ui/contexts/i18n";
 import {
-  type LanguageSelectProps,
-  type LanguageSelectTextProps,
+  type BaseLayoutProps,
+  isLinkItemActive,
+  type LinkItemType,
+} from "@fumadocs/base-ui/layouts/shared";
+import { usePathname } from "fumadocs-core/framework";
+import Link from "fumadocs-core/link";
+import { type ComponentProps, type FC, type ReactNode, useState } from "react";
+import { cn } from "../../lib/cn";
+import {
   LanguageSelect,
+  type LanguageSelectProps,
   LanguageSelectText,
-} from './slots/language-select';
+  type LanguageSelectTextProps,
+} from "./slots/language-select";
 import {
-  type SearchTriggerProps,
+  FullSearchTrigger,
   type FullSearchTriggerProps,
   SearchTrigger,
-  FullSearchTrigger,
-} from './slots/search-trigger';
-import { type ThemeSwitchProps, ThemeSwitch } from './slots/theme-switch';
+  type SearchTriggerProps,
+} from "./slots/search-trigger";
+import { ThemeSwitch, type ThemeSwitchProps } from "./slots/theme-switch";
 
 export function LinkItem({
   ref,
   item,
   ...props
-}: Omit<ComponentProps<'a'>, 'href'> & { item: Extract<LinkItemType, { url: string }> }) {
+}: Omit<ComponentProps<"a">, "href"> & {
+  item: Extract<LinkItemType, { url: string }>;
+}) {
   const pathname = usePathname();
   const active = isLinkItemActive(item, pathname);
 
   return (
-    <Link ref={ref} href={item.url} external={item.external} {...props} data-active={active}>
+    <Link
+      ref={ref}
+      href={item.url}
+      external={item.external}
+      {...props}
+      data-active={active}
+    >
       {props.children}
     </Link>
   );
@@ -53,22 +65,24 @@ export function AIChatPanel({
   return (
     <aside
       className={cn(
-        'z-40 overflow-clip bg-fd-card text-fd-card-foreground layout:[--fd-ai-chat-width:min(--spacing(100),100vw---spacing(4))] transition-[width,margin,translate] duration-300 ease-in-out motion-reduce:transition-none max-xl:fixed max-xl:inset-y-2 max-xl:end-2 max-xl:w-(--fd-ai-chat-width) max-xl:rounded-2xl max-xl:border max-xl:shadow-xl',
+        "z-40 overflow-clip bg-fd-card text-fd-card-foreground layout:[--fd-ai-chat-width:min(--spacing(100),100vw---spacing(4))] transition-[width,margin,translate] duration-300 ease-in-out motion-reduce:transition-none max-xl:fixed max-xl:inset-y-2 max-xl:end-2 max-xl:w-(--fd-ai-chat-width) max-xl:rounded-2xl max-xl:border max-xl:shadow-xl",
         open
-          ? 'w-(--fd-ai-chat-width)'
+          ? "w-(--fd-ai-chat-width)"
           : // visible at once when opened, so it can take focus; hidden only after closing
-            'invisible w-0 transition-[width,margin,translate,visibility] max-xl:translate-x-[calc(100%+--spacing(2))] rtl:max-xl:-translate-x-[calc(100%+--spacing(2))]',
+            "invisible w-0 transition-[width,margin,translate,visibility] max-xl:translate-x-[calc(100%+--spacing(2))] rtl:max-xl:-translate-x-[calc(100%+--spacing(2))]",
         className,
       )}
     >
       {/* fixed width while resizing */}
-      <div className="flex flex-col size-full xl:w-(--fd-ai-chat-width)">{mounted && children}</div>
+      <div className="flex flex-col size-full xl:w-(--fd-ai-chat-width)">
+        {mounted && children}
+      </div>
     </aside>
   );
 }
 
 export interface BaseSlots {
-  navTitle: FC<ComponentProps<'a'>>;
+  navTitle: FC<ComponentProps<"a">>;
   themeSwitch: FC<ThemeSwitchProps> | false;
   searchTrigger:
     | {
@@ -84,12 +98,10 @@ export interface BaseSlots {
     | false;
 }
 
-export interface BaseSlotsProps<P extends BaseLayoutProps = BaseLayoutProps> extends Pick<
-  P,
-  'nav'
-> {
-  themeSwitch: Omit<NonNullable<P['themeSwitch']>, 'enabled'>;
-  searchToggle: Omit<NonNullable<P['searchToggle']>, 'enabled'>;
+export interface BaseSlotsProps<P extends BaseLayoutProps = BaseLayoutProps>
+  extends Pick<P, "nav"> {
+  themeSwitch: Omit<NonNullable<P["themeSwitch"]>, "enabled">;
+  searchToggle: Omit<NonNullable<P["searchToggle"]>, "enabled">;
 }
 
 export function baseSlots({ useProps }: { useProps: () => BaseSlotsProps }) {
@@ -111,10 +123,13 @@ export function baseSlots({ useProps }: { useProps: () => BaseSlotsProps }) {
     return <FullSearchTrigger {...props} {...searchToggle.full} />;
   }
 
-  function InlineNavTitle({ href: defaultUrl = '/', ...props }: ComponentProps<'a'>) {
+  function InlineNavTitle({
+    href: defaultUrl = "/",
+    ...props
+  }: ComponentProps<"a">) {
     const { url = defaultUrl, title } = useProps().nav ?? {};
 
-    if (typeof title === 'function') return title({ href: url, ...props });
+    if (typeof title === "function") return title({ href: url, ...props });
     return (
       <Link href={url} {...props}>
         {title}
@@ -132,14 +147,21 @@ export function baseSlots({ useProps }: { useProps: () => BaseSlotsProps }) {
         nav,
         slots = {},
         i18n = locales.length > 1,
-        searchToggle: { enabled: searchToggleEnabled = true, ...searchToggle } = {},
-        themeSwitch: { enabled: themeSwitchEnabled = true, ...themeSwitch } = {},
+        searchToggle: {
+          enabled: searchToggleEnabled = true,
+          ...searchToggle
+        } = {},
+        themeSwitch: {
+          enabled: themeSwitchEnabled = true,
+          ...themeSwitch
+        } = {},
       } = options;
 
       return {
         baseSlots: {
           navTitle: slots.navTitle ?? InlineNavTitle,
-          themeSwitch: themeSwitchEnabled && (slots.themeSwitch ?? InlineThemeSwitch),
+          themeSwitch:
+            themeSwitchEnabled && (slots.themeSwitch ?? InlineThemeSwitch),
           languageSelect: i18n
             ? (slots.languageSelect ?? {
                 root: LanguageSelect,

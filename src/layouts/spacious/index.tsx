@@ -1,37 +1,43 @@
-'use client';
-import type * as PageTree from 'fumadocs-core/page-tree';
-import { type ComponentProps, createContext, type FC, use, useMemo } from 'react';
+"use client";
+import { TreeContextProvider } from "@fumadocs/base-ui/contexts/tree";
 import {
   type AIChatOptions,
   type BaseLayoutProps,
   type BaseSlots,
   type BaseSlotsProps,
   baseSlots,
-  getLayoutTabs,
   type GetLayoutTabsOptions,
+  getLayoutTabs,
   type LayoutTab,
   type LinkItemType,
   useLinkItems,
-} from '@fumadocs/base-ui/layouts/shared';
-import { TreeContextProvider } from '@fumadocs/base-ui/contexts/tree';
+} from "@fumadocs/base-ui/layouts/shared";
+import type * as PageTree from "fumadocs-core/page-tree";
+import {
+  type ComponentProps,
+  createContext,
+  type FC,
+  use,
+  useMemo,
+} from "react";
+import { cn } from "../../lib/cn";
+import { AIChatPanel } from "../shared/client";
+import { HeaderActions } from "./slots/actions";
+import { Header } from "./slots/header";
 import {
   Sidebar,
   SidebarDrawer,
-  SidebarProvider,
   type SidebarProps,
+  SidebarProvider,
   type SidebarProviderProps,
-} from './slots/sidebar';
-import { Header } from './slots/header';
-import { AIChatPanel } from '../shared/client';
-import { cn } from '../../lib/cn';
-import { HeaderActions } from './slots/actions';
+} from "./slots/sidebar";
 
 export interface DocsSlots extends BaseSlots {
-  header: FC<ComponentProps<'header'>>;
+  header: FC<ComponentProps<"header">>;
   /**
    * The actions at the top right of page panel
    */
-  actions: FC<ComponentProps<'div'>>;
+  actions: FC<ComponentProps<"div">>;
   sidebar: {
     provider: FC<SidebarProviderProps>;
     main: FC<SidebarProps>;
@@ -43,13 +49,13 @@ export interface DocsLayoutProps extends BaseLayoutProps {
   tree: PageTree.Root;
   tabs?: LayoutTab[] | GetLayoutTabsOptions | false;
   aiChat?: AIChatOptions;
-  sidebar?: Omit<SidebarProviderProps, 'children'>;
+  sidebar?: Omit<SidebarProviderProps, "children">;
   slots?: Partial<DocsSlots>;
 }
 
 interface SlotsProps extends BaseSlotsProps<DocsLayoutProps> {
   tabs: LayoutTab[];
-  aiChat?: DocsLayoutProps['aiChat'];
+  aiChat?: DocsLayoutProps["aiChat"];
 }
 
 const LayoutContext = createContext<{
@@ -63,7 +69,7 @@ export function useSpaciousLayout() {
   const context = use(LayoutContext);
   if (!context)
     throw new Error(
-      'Please use Spacious layout components under <DocsLayout /> (`fumadocs-ui/layouts/spacious`).',
+      "Please use Spacious layout components under <DocsLayout /> (`fumadocs-ui/layouts/spacious`).",
     );
   return context;
 }
@@ -75,13 +81,23 @@ const { useBaseSlots } = baseSlots({
 });
 
 export function DocsLayout(props: DocsLayoutProps) {
-  const { tree, tabs: tabsOptions, aiChat, sidebar, slots: customSlots = {}, children } = props;
+  const {
+    tree,
+    tabs: tabsOptions,
+    aiChat,
+    sidebar,
+    slots: customSlots = {},
+    children,
+  } = props;
   const linkItems = useLinkItems(props);
   const { baseSlots, baseProps } = useBaseSlots(props);
   const tabs = useMemo(() => {
     if (Array.isArray(tabsOptions)) return tabsOptions;
     if (tabsOptions === false) return [];
-    return getLayoutTabs(tree, { transform: (option) => option, ...tabsOptions });
+    return getLayoutTabs(tree, {
+      transform: (option) => option,
+      ...tabsOptions,
+    });
   }, [tree, tabsOptions]);
 
   const slots: DocsSlots = {
@@ -96,7 +112,9 @@ export function DocsLayout(props: DocsLayoutProps) {
   };
 
   return (
-    <LayoutContext value={{ props: { tabs, aiChat, ...baseProps }, slots, ...linkItems }}>
+    <LayoutContext
+      value={{ props: { tabs, aiChat, ...baseProps }, slots, ...linkItems }}
+    >
       <TreeContextProvider tree={tree}>
         <slots.sidebar.provider {...sidebar}>
           <div
@@ -116,8 +134,8 @@ export function DocsLayout(props: DocsLayoutProps) {
               <AIChatPanel
                 open={aiChat.open}
                 className={cn(
-                  '[grid-area:right] xl:my-2 xl:rounded-2xl xl:border xl:bg-fd-background xl:shadow-sm',
-                  aiChat.open && 'xl:me-2',
+                  "[grid-area:right] xl:my-2 xl:rounded-2xl xl:border xl:bg-fd-background xl:shadow-sm",
+                  aiChat.open && "xl:me-2",
                 )}
               >
                 {aiChat.panel}
