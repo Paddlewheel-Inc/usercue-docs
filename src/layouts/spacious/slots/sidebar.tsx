@@ -92,6 +92,13 @@ export function Sidebar({ className, ...props }: SidebarProps) {
         </div>
         <div className="flex flex-col gap-2 px-3 empty:hidden">
           <TabsMenu />
+          {slots.languageSelect && (
+            <slots.languageSelect.root className="flex w-full h-10 items-center justify-start gap-3 rounded-xl border bg-fd-secondary/50 ps-[calc(--spacing(2.5)-1px)] pe-2.5 text-start text-sm font-medium text-fd-foreground [&_svg]:size-4 [&_svg]:shrink-0">
+              <LanguagesIcon className="text-fd-muted-foreground" />
+              <slots.languageSelect.text className="flex-1 truncate" />
+              <ChevronsUpDownIcon className="text-fd-muted-foreground" />
+            </slots.languageSelect.root>
+          )}
           {slots.searchTrigger && (
             <slots.searchTrigger.full
               hideIfDisabled

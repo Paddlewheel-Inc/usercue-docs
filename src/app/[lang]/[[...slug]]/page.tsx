@@ -14,14 +14,15 @@ import {
   DocsTitle,
 } from "@/layouts/spacious/page";
 import { source } from "@/lib/source";
+import { spell } from "@/lib/spelling";
 
 async function PageContent({
   params,
 }: {
-  params: Promise<{ slug?: string[] }>;
+  params: Promise<{ lang: string; slug?: string[] }>;
 }) {
-  const { slug } = await params;
-  const page = source.getPage(slug);
+  const { lang, slug } = await params;
+  const page = source.getPage(slug, lang);
   if (!page) notFound();
 
   const MDX = page.data.body;
@@ -33,8 +34,10 @@ async function PageContent({
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
+      <DocsTitle>{spell(page.data.title, lang)}</DocsTitle>
+      <DocsDescription>
+        {page.data.description && spell(page.data.description, lang)}
+      </DocsDescription>
       {author && (
         <div className="not-prose flex items-center gap-3">
           <Image
@@ -72,7 +75,7 @@ async function PageContent({
   );
 }
 
-export default function Page(props: PageProps<"/[[...slug]]">) {
+export default function Page(props: PageProps<"/[lang]/[[...slug]]">) {
   return (
     <Suspense fallback={null}>
       <PageContent params={props.params} />
@@ -85,14 +88,15 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: PageProps<"/[[...slug]]">,
+  props: PageProps<"/[lang]/[[...slug]]">,
 ): Promise<Metadata> {
   const params = await props.params;
-  const page = source.getPage(params.slug);
+  const page = source.getPage(params.slug, params.lang);
   if (!page) notFound();
 
   return {
-    title: page.data.title,
-    description: page.data.description,
+    title: spell(page.data.title, params.lang),
+    description:
+      page.data.description && spell(page.data.description, params.lang),
   };
 }
