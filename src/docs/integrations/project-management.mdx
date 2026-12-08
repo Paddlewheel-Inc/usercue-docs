@@ -1,0 +1,121 @@
+---
+title: Project management
+description: Create cards in Linear, Jira, or ClickUp from suggestions, and move each card when its suggestion changes status.
+sidebarTitle: Project management
+---
+
+Project management is in the Integrations tab at `/admin/settings/integrations`. You need Workspace settings to open it.
+
+Connect one of Linear, Jira, or ClickUp, and UserCue can turn suggestions into cards there. When a suggestion's status changes, its card can move to a matching column. Staff see a **Card** row on each suggestion that links to its card.
+
+## Connect a tool
+
+<Steps>
+  <Step title="Choose the tool and add the credentials">
+    Pick Linear, Jira, or ClickUp under **Tool** and fill in the fields described in [Credentials](#credentials). Select **Save**.
+  </Step>
+  <Step title="Choose where cards go">
+    Once the credentials are saved, UserCue loads your teams or projects from the tool. Choose a Linear team, or a Jira project and issue type, and select **Save** again. ClickUp cards go to the list you entered in the first step.
+  </Step>
+  <Step title="Choose when cards are made">
+    Pick an option under **Create cards**. See [When cards are made](#when-cards-are-made).
+  </Step>
+  <Step title="Map statuses to columns">
+    When the columns have loaded, pick a column for each status under **Status mapping**. See [Map statuses to columns](#map-statuses-to-columns).
+  </Step>
+  <Step title="Turn it on">
+    Tick **Create and move cards in Linear** (or Jira, or ClickUp) and select **Save**. UserCue won't turn it on without credentials.
+  </Step>
+</Steps>
+
+### Credentials
+
+| Tool | Fields | Where to get them |
+| --- | --- | --- |
+| Linear | **API key**, then **Team** | Create a personal API key in Linear under Settings, Account, Security & access. After you save the key, choose the team that cards go to. |
+| Jira | **API token**, **Site address**, **Account email**, **Project key**, **Issue type** | Create an API token without scopes at id.atlassian.com. The account email is the email address of the account the token belongs to. The site address looks like `https://your-team.atlassian.net`. |
+| ClickUp | **Personal API token**, **List ID** | Copy your personal token from ClickUp under Settings, Apps. It starts with `pk_`. For the list ID, open the list in ClickUp and copy the number at the end of its address. |
+
+- **Jira:** if you paste the address of any Jira page as the site, UserCue keeps only the site part. Once the token is saved, **Project key** becomes a **Project** menu with up to 100 projects the account can see. After you save the project, **Issue type** lists its issue types. The issue type defaults to Task when the project has it, otherwise the first type. A project key starts with a capital letter, followed by capital letters, digits, or underscores.
+- **ClickUp:** you can paste the whole list address into **List ID**. UserCue keeps the number at the end.
+- After you save, the field shows "Leave blank to keep the current key" or "Leave blank to keep the current token". Paste a new one only to replace it.
+
+## When cards are made
+
+**Create cards** has three options.
+
+| Option | What happens |
+| --- | --- |
+| Only by hand, from a suggestion | Nothing is created on its own. Staff use the [Card row](#the-card-row) on a suggestion. This is the default. |
+| For every new suggestion | Every new suggestion gets a card, whether it came from the board, an embed, the API, or [email in](/integrations/email-in). Imported suggestions don't. |
+| When a suggestion moves to one of these statuses | Tick the statuses. A suggestion gets a card when its status changes to one of them, if it doesn't have a card already. |
+
+A suggestion has at most one card. You can create one by hand whichever option you pick.
+
+## What goes on the card
+
+| Part of the card | Comes from |
+| --- | --- |
+| Title | The suggestion's title. Jira titles are cut to 250 characters. |
+| Description | The suggestion's text as plain text, up to 2,000 characters, then a line such as `From UserCue (12 votes): https://feedback.example.com/post/42` |
+| Where it goes | The Linear team, the Jira project and issue type, or the ClickUp list |
+
+The vote count is the count when the card is made. UserCue doesn't update the card's title or text afterwards.
+
+## Map statuses to columns
+
+Under **Status mapping**, each of your [workflow statuses](/workspace/statuses) has a menu of the tool's columns: the Linear team's workflow states, the statuses for the Jira issue type, or the ClickUp list's statuses. Leave a status on **Don't move** to leave cards where they are.
+
+When a suggestion changes to a mapped status, UserCue moves its card to that column. Jira moves an issue through its workflow, so the workflow has to allow a move from the issue's current status to the mapped one.
+
+If you change the team, project, or list, the mapping is hidden and the page says "Save to load the columns for this team" (or project, or list). Saving clears the mapping. Map the statuses again once the new columns load. Saving also drops any mapping to a column that no longer exists.
+
+## The Card row
+
+Staff with Dashboard see a **Card** row on each suggestion while a tool is connected, and on any suggestion that already has a card.
+
+- If the suggestion has a card, the row shows the card's key, such as `ENG-123` in Linear, and opens the card in a new tab.
+- **Create in Linear** (or Jira, or ClickUp) makes a card by hand.
+- **Unlink** removes the link from the suggestion. The card stays in your project tool, and you can create a new one.
+
+Creating a card by hand and unlinking need Change post status. Without it, the row shows the card or "None".
+
+## When a card update fails
+
+A failed card update never stops someone posting a suggestion or changing its status. The settings show a banner with the last failure, such as "The last card update failed 5 minutes ago:" followed by the reason.
+
+When the tool explains why it refused, the reason is the tool's name followed by its own message, for example a ClickUp list that no longer exists. Other reasons look like these, with your tool's name:
+
+| Reason | Likely cause |
+| --- | --- |
+| Linear rejected the credentials. | The tool refused the key or token, or the account can't use that team, project, or list |
+| Jira can't move FB-12 to Done from its current status. | The Jira workflow has no move from the issue's current status to the mapped one |
+| Couldn't reach ClickUp. | The tool didn't answer within 10 seconds, or the server can't reach it |
+
+The banner clears after the next card is created or moved, or when you save the settings. When you create a card by hand, the error also shows under the Card row.
+
+## Switch tools or disconnect
+
+To switch, pick another tool under **Tool**. The page clears the team, project, list, and status mapping, and says that saving removes the saved credentials for the old tool. Existing cards keep their links, so their Card row still opens them, but they no longer move. A suggestion that still has a card from the old tool doesn't get a new one until you unlink it.
+
+**Disconnect** asks you to confirm, then removes the credentials and all the settings. Cards keep their links, and you'll need to set the connection up again.
+
+## Backups and the audit log
+
+Credentials are stored encrypted. Backups leave out the whole connection, including the credentials. Card links are included, so restored suggestions still link to their cards. See [Backups](/settings/backups).
+
+The [audit log](/settings/audit-log) records changes to the connection, disconnecting, and each card created by hand.
+
+## Who can do what
+
+| Action | Permission |
+| --- | --- |
+| Connect, change, or disconnect the tool | Workspace settings |
+| See the Card row | Dashboard |
+| Create a card by hand or unlink one | Change post status |
+
+## What to read next
+
+- [Statuses](/workspace/statuses) are the statuses you map to columns.
+- [GitHub](/integrations/github) links suggestions to issues, pull requests, and releases.
+- [Webhooks](/integrations/webhooks) can send suggestions to any other tool.
