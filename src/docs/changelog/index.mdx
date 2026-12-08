@@ -5,11 +5,11 @@ sidebarTitle: Changelog
 author: brennanp
 ---
 
-The changelog is where you tell people what you shipped. Each entry has a title, a body, an optional banner image, and an optional link to the suggestion it delivers. Turn it on in [General settings](/settings/general#changelog).
+The changelog is where you tell people what you shipped. Each entry has a title and a body. It can also link to the suggestions it delivers, credit the people who contributed, and carry a link preview image. Turn it on with **Publish the changelog** in [General settings](/settings/general#changelog).
 
 ## Write an entry
 
-Staff with Edit posts write entries on the public Changelog page at `/changelog`. While signed in as staff, the page shows a button to write an update, and Drafts and Scheduled tabs next to Published. The editor has a Rich text mode and a Markdown mode. Switch to [Markdown](/changelog/markdown) and a whole release can be one block of text. Pasting markdown into the rich editor is converted for you.
+Staff with Edit posts write entries on the public Changelog page at `/changelog`. While signed in as staff, the page shows Drafts and Scheduled tabs next to Published, and people with Edit posts also see a **New** button. The editor has a **Rich text** mode and a **Markdown** mode. Switch to [Markdown](/changelog/markdown) and a whole release can be one block of text. Pasting markdown into the rich editor is converted for you. The rich editor's toolbar and shortcuts are on [Formatting](/boards/formatting).
 
 ```md
 ## New
@@ -20,7 +20,9 @@ Staff with Edit posts write entries on the public Changelog page at `/changelog`
 - Votes no longer jump after a refresh
 ```
 
-`## New`, `## Changed`, `## Fixed`, and `## Removed` headings tag every bullet under them with a coloured chip. You do not repeat the tag on each line. See the [markdown reference](/changelog/markdown) for everything else the editor understands, including bold, links, images, and highlights.
+In Markdown mode, `## New`, `## Changed`, `## Fixed`, and `## Removed` headings tag every bullet under them with a coloured chip. You do not repeat the tag on each line. In the rich editor, type `/` to add a chip. See the [markdown reference](/changelog/markdown) for everything else the editor understands, including bold, links, images, highlights, subtext, and quotes.
+
+The **Link preview image** is the thumbnail Discord, Slack, and other sites show when someone shares the entry's link. It is not shown on the page. Upload a PNG, JPEG, or GIF. 1200×630 works best. Leave it empty and UserCue makes a card for you.
 
 ## Draft, schedule, publish
 
@@ -32,25 +34,36 @@ Every entry is in one of three states.
 | Scheduled | Staff see it in the Scheduled tab with its time. It goes public when that time passes. |
 | Published | Public now. Keeping an entry published keeps its original date. |
 
-In the editor, the Publication menu offers Save as draft, Publish now, and Schedule for later. Scheduling asks for a date and time.
+In the editor, the **Publication** menu offers **Save as draft**, **Publish now**, and **Schedule for later**. On an entry that is already published, **Keep published** replaces **Publish now**. Scheduling asks for a publish date and time in your own time zone.
 
-A scheduled time must be in the future. When an entry goes public, UserCue sends the [`changelog.published` webhook](/integrations/webhooks) and, if the entry is linked to a suggestion, tells that suggestion's voters. Both happen once per entry, even if you edit it later.
+A scheduled time must be in the future. When an entry goes public, UserCue sends the [`changelog.published` webhook](/integrations/webhooks), posts it to any [chat channels](/settings/notifications#changelog-updates) set up for changelog updates, and tells the voters of each linked suggestion. These happen once per entry, even if you edit it later. While the changelog is turned off, nothing is announced. Entries that went public in the meantime are announced after you turn it back on.
 
 ## Link an entry to a suggestion
 
-Pick a suggestion in the entry. Three things follow:
+Select **Link feedback** in the entry and pick a suggestion. **Link another suggestion** adds more, up to 10. Then:
 
-- The entry shows a link to the suggestion, and the suggestion shows a Shipped in badge that points back.
-- When the entry goes public, people who voted on the suggestion are told it shipped, if [follower alerts](/settings/notifications#follower-alerts) are on.
-- Contributors you credit show as avatars on the entry.
+- The entry shows a link to each suggestion. Each suggestion shows a "Planned for" badge while the entry is a draft or scheduled, then a "Shipped in" badge that points back once it is published.
+- When the entry goes public, people who voted on the suggestions are told they shipped, if [follower alerts](/settings/notifications#follower-alerts) are on.
+
+Under **People who contributed to this update**, you can credit up to 20 people. They show with their avatars on the entry.
 
 <Callout title="Shipped notices send once">
   Voters hear about a suggestion one time. If you set the suggestion to Complete and later publish a linked entry, they are not notified twice.
 </Callout>
 
+## Planned versions
+
+A suggestion linked to an entry that is still a draft or scheduled shows a "Planned for" badge with the entry's title, and its date when it is scheduled. Use it to show which version a suggestion is planned for. Once the entry is published, the badge changes to "Shipped in" and links to the entry.
+
+If a suggestion is linked to more than one unpublished entry, it shows the soonest scheduled one, or the oldest draft when none is scheduled. Nothing shows while the changelog is turned off.
+
+<Callout title="Drafts become visible by title">
+  The entry stays hidden until it is published, but anyone who can see a linked suggestion can read the entry's title on the badge. Give drafts a title you are happy for people to read, such as the version number.
+</Callout>
+
 ## Comments and reactions
 
-Comments and reactions are independent switches in General settings. Reactions are Up, Party, Heart, and Rocket, one of each per person. Turn both off for a read-only changelog.
+Comments and reactions are separate switches in General settings: **Allow comments on updates** and **Allow reactions on updates**. Reactions are Like, Celebrate, Love, and Ship, one of each per person, and people sign in to react. Turn both off for a read-only changelog.
 
 ## RSS
 
@@ -58,11 +71,11 @@ When the changelog is on, the feed is at `/api/changelog/rss`. The full URL is s
 
 ## Draft with AI
 
-If [AI assist](/integrations/ai) is set up, link the suggestions you shipped and choose Draft from linked feedback with AI. UserCue writes a starting point from those suggestions. It is text for you to edit, and it is never published for you.
+If [AI assist](/integrations/ai) is set up, link the suggestions you shipped and choose **Draft from linked feedback with AI**. You need View team notes as well as Edit posts. UserCue writes a starting point from those suggestions. It is text for you to edit, and it is never published for you.
 
 ## Publish from the API
 
-Entries can be created from CI with an API key that has `dashboard`. Send `markdown` and the server renders it the same way the editor does:
+Entries can be created from CI with an API key that has the Edit posts permission. Send `markdown` and the server renders it the same way the editor's Markdown mode does. Without `publicationStatus`, an entry sent through the API is published straight away:
 
 ```bash
 curl --request POST \
@@ -82,4 +95,3 @@ See [Changelog in the API reference](/api#changelog) for scheduling and every fi
 
 - [Markdown reference](/changelog/markdown) lists every supported syntax.
 - [Follower alerts](/settings/notifications#follower-alerts) controls who hears about shipped suggestions.
-- [Webhooks](/integrations/webhooks) can post each new entry to your own tools.
