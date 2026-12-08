@@ -5,13 +5,15 @@ sidebarTitle: Audit log
 author: brennanp
 ---
 
-The audit log answers "who changed that?". It lists the sensitive things staff do, newest first, with the person's name and the time. You need Workspace settings to open it.
+The audit log is at `/admin/settings/audit`. You need Workspace settings to open it.
+
+It answers "who changed that?". It lists the sensitive things staff do, newest first, with the person's name and the time. Select **Load more** at the bottom for older entries.
 
 ## What is recorded
 
 | Action | When it is logged |
 | --- | --- |
-| `settings.updated` | Workspace settings were saved. The entry lists the fields that changed, never their values. |
+| `settings.updated` | Workspace settings were saved. The entry lists the fields that changed, never their values. The same action covers [email templates](/settings/notifications#email-templates), [Discord messages](/settings/notifications#discord-messages), [Discord role sync](/integrations/discord-roles), and the [project management](/integrations/project-management) connection, with a short summary such as "Changed the custom CSS". |
 | `webhook.created`, `webhook.updated`, `webhook.deleted` | A [webhook](/integrations/webhooks) was added, edited, or removed. |
 | `api_key.created`, `api_key.updated`, `api_key.deleted` | An [API key](/settings/api-keys) was created, edited, or revoked. |
 | `staff.invited`, `staff.promoted`, `staff.removed` | A [staff invite](/settings/staff) was sent, an existing account was promoted, or someone lost staff access. |
@@ -22,6 +24,7 @@ The audit log answers "who changed that?". It lists the sensitive things staff d
 | `staff_page.entry_created`, `staff_page.entry_updated`, `staff_page.entry_deleted` | Someone was added to the staff page, edited, or removed. |
 | `staff_page.bio_updated` | Someone edited their own staff page bio. |
 | `post.merged`, `post.deleted` | A suggestion was [merged](/boards/duplicates) or deleted. |
+| `post.card` | Someone created a [Linear, Jira, or ClickUp](/integrations/project-management) card from a suggestion. |
 | `post.comment_deleted` | A comment was deleted from the [Reports](/settings/community#reports) page. |
 | `post.pinned`, `post.unpinned`, `post.archived`, `post.unarchived` | A suggestion was [pinned or archived](/settings/community), or that was undone. |
 | `post.visibility` | Someone changed who can see a post. See [Board access and visibility](/settings/board-access). |
@@ -30,7 +33,7 @@ The audit log answers "who changed that?". It lists the sensitive things staff d
 | `board.visibility`, `board.form_updated`, `board.guidelines`, `board.wiped` | A board's access, [post form](/settings/post-forms), or guidelines changed, or the board was wiped. |
 | `auto_reply.created`, `auto_reply.updated`, `auto_reply.deleted` | An [auto-reply](/settings/auto-replies) changed. |
 | `rule.created`, `rule.updated`, `rule.deleted` | A posting rule changed. |
-| `branding.updated` | [Branding](/settings/branding) changed. |
+| `branding.updated` | [Branding](/settings/branding) changed, including [custom CSS](/settings/branding#custom-css), [error pages](/settings/branding#error-pages), and the [seasonal theme](/settings/branding#seasonal-theme). |
 | `icons.created`, `icons.deleted` | An [icon](/settings/icons) was added or removed. |
 | `links.created`, `links.updated`, `links.deleted` | A [link](/settings/links) changed. |
 | `settings.security`, `settings.github` | [Security](/settings/security) or [GitHub](/integrations/github) settings changed. |
@@ -39,8 +42,23 @@ The audit log answers "who changed that?". It lists the sensitive things staff d
 | `backup.downloaded`, `backup.restored`, `backup.password_links_emailed`, `backup.password_links_created` | A [backup](/settings/backups) was downloaded or restored, or reset links were sent. |
 | `email.test_sent` | Someone sent a test email from [Notifications](/settings/notifications#test-email). |
 | `import.posts` | A [feedback import](/integrations/import) finished. The entry has the post count. |
+| `message.sent` | Someone sent a [private message](/boards/messages). The entry names the person it went to. |
+| `team_board.deleted` | Someone deleted another person's note on the [team board](/workspace#team-board). |
 
 Entries are written for actions made in the workspace and through the [REST API](/api). An action by a script shows the name of the key's owner.
+
+## Filter the log
+
+Above the list, choose **All**, **Content**, **People**, **Settings**, or **Developer**.
+
+| Filter | Actions |
+| --- | --- |
+| Content | `post.*`, `board.*`, and `import.posts` |
+| People | `user.*`, `staff.*`, and `role.*` |
+| Settings | `settings.*`, `branding.updated`, `email.test_sent`, `rule.*`, `staff_page.*`, and `backup.*` |
+| Developer | `api_key.*` and `webhook.*` |
+
+Auto-replies, icons, links, messages, and team board deletions fit none of these, so they show only under **All**.
 
 ## Secrets are never logged
 

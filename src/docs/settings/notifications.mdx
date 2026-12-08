@@ -1,11 +1,11 @@
 ---
 title: Notifications
-description: Outgoing email with Postbound or SMTP, email types and limits, follower alerts, the weekly digest, and Slack, Discord, and Teams channels.
+description: Outgoing email with Postbound or SMTP, email types, limits and templates, follower alerts, the weekly digest, and Slack, Discord, and Teams channels.
 sidebarTitle: Notifications
 author: brennanp
 ---
 
-Notifications is everything UserCue sends to people: email, chat messages, and the weekly digest. You need Workspace settings to change it. Each section saves on its own.
+Notifications is at `/admin/settings/notifications`. You need Workspace settings to open it. It covers everything UserCue sends to people: email, chat messages, and the weekly digest. Each section saves on its own.
 
 ## Email delivery
 
@@ -24,7 +24,7 @@ Save a from address and a Postbound API key, then select **Send email with Postb
 
 ### SMTP
 
-Enter the host, port, user, password, and from address, then turn SMTP on. Host and from address go together: you cannot save one without the other. Turn on the secure option for implicit TLS, which is usually port 465. A send stops after 60 seconds if the mail server has not accepted the message.
+Enter the host, port, username, password, and from address, then select **Send email with SMTP**. Host and from address go together: you cannot save one without the other. Select **Use a secure connection** for implicit TLS, which is usually port 465. Changing the host or username clears the saved password, so enter it again. A send stops after 60 seconds if the mail server has not accepted the message.
 
 ### Test email
 
@@ -32,7 +32,7 @@ Enter the host, port, user, password, and from address, then turn SMTP on. Host 
 
 ### Where the secrets live
 
-Keys and passwords are encrypted before they are stored, and the page never shows them again. It shows a short fingerprint so you can tell one is saved. Leave a secret field blank and save to keep the current value.
+Keys and passwords are encrypted before they are stored, and the page never shows them again. Once one is saved, its field shows the hint "Leave blank to keep the current key" (or password). Leave it blank and save to keep the current value.
 
 You can also set these in the server environment. Settings saved here take over from the environment.
 
@@ -74,6 +74,57 @@ Above a limit, updates are held instead of lost. Once a person's oldest held upd
 - Staff invites are not counted or held.
 - If you set both limits back to 0, everything held goes out at once.
 
+## Email templates
+
+Change the wording and sender name of five emails. Pick one under **Email**, edit its fields, and select **Save email**. Any field you leave empty uses the default wording, which shows in the field as a hint.
+
+| Email | Who gets it | Placeholders |
+| --- | --- | --- |
+| Status changes | Followers, when a suggestion they follow changes status | `{site}`, `{post}`, `{status}`, `{actor}` |
+| Team replies | Followers, when the team comments on a suggestion they follow | `{site}`, `{post}`, `{actor}` |
+| Shipped | Followers and voters, when a suggestion ships | `{site}`, `{post}`, `{status}` |
+| Mentions | People mentioned in a comment | `{site}`, `{post}`, `{actor}` |
+| Staff invites | People invited to join the team | `{site}` |
+
+Test invites, the weekly digest, approval requests, password emails, and the summary of held updates always use their default wording and sender name.
+
+### Fields
+
+| Field | Limit |
+| --- | --- |
+| Sender name | 60 characters |
+| Subject | 120 characters |
+| Heading | 120 characters |
+| Message | 600 characters |
+| Button | 40 characters |
+
+The message keeps its line breaks, and placeholder values in it show in bold.
+
+The sender name replaces the name in your from address. The address stays the same. Leave it empty to keep the name from your from address. It can use placeholders. For example, `{actor} from {site}` on Team replies sends as "Sam from Acme" when Sam replies in the Acme workspace.
+
+### Placeholders
+
+| Placeholder | Becomes |
+| --- | --- |
+| `{site}` | Workspace name |
+| `{post}` | Suggestion title |
+| `{status}` | New status |
+| `{actor}` | Person who acted |
+
+Each email can only use the placeholders listed for it in the first table. If you type another one, the page says "This email can't use" that placeholder, and **Save email** stays off until you remove it.
+
+### Preview and reset
+
+**Preview** shows the sender name, subject, heading, message, and button, filled in with sample values: Acme, Dark mode, Planned (Complete for Shipped), and Sam.
+
+Once you change any field of an email, that email ends with a small "Sent with UserCue" line. Turn on [Hide UserCue branding](/settings/branding#usercue-branding) to remove it. Emails you have not changed do not get the line. While UserCue branding shows, the default Staff invites subject is "You're invited to a UserCue workspace". With branding hidden, it is "You're invited to the `{site}` workspace".
+
+**Reset to default** appears once an email has saved changes. It clears every field, so the email goes back to the default wording and sender name.
+
+If you pick another email while you have unsaved edits, the page asks "Discard your changes to this email?" Cancel to stay on the email you were editing.
+
+Templates are included in [backups](/settings/backups), and each change or reset is written to the [audit log](/settings/audit-log).
+
 ## Follower alerts
 
 When on, people who [follow](/boards/following) a suggestion hear about status changes, team replies, and shipped work. Authors, voters, and commenters follow automatically and can unfollow. Shipping means the suggestion reaches a Complete status, or a changelog entry linked to it goes public. Shipped notices go to every registered voter, even those who do not follow.
@@ -92,6 +143,7 @@ The bell in the header lists the latest 30 notifications. Besides the follower a
 - Something happens on a [task](/workspace/tasks) they are part of.
 - Something is reported, for moderators who [opted in](/settings/community#notify-moderators).
 - A staff change waits for their approval, for owners.
+- The team sends them a [private message](/boards/messages).
 
 Notifications about suggestions a person can no longer see are hidden.
 
@@ -101,7 +153,7 @@ An email to your team with three sections: new suggestions, suggestions gaining 
 
 | Setting | Notes |
 | --- | --- |
-| Send the weekly digest | Needs outgoing email and a workspace address, from `PUBLIC_URL` or `USERCUE_DOMAIN`. The page tells you what is missing. |
+| Send the weekly digest | Needs outgoing email and a workspace address, from `PUBLIC_URL` or `USERCUE_DOMAIN`. Until both are ready, the page shows a reminder. |
 | Day | Monday to Sunday |
 | Time | Hour of the day, in UTC |
 
@@ -123,7 +175,9 @@ Post new suggestions, status changes, and comments to a team channel. Nothing is
   </Tab>
 </Tabs>
 
-Paste the URL, turn the service on, and save. You can run all three at once. Posts go out in the background, so a chat outage never slows down feedback.
+Paste the URL, select **Send workspace activity to Slack** (or Discord, or Teams), and select **Save**. You can run all three at once. Posts go out in the background, so a chat outage never slows down feedback.
+
+Each suggestion message shows the title, the first 300 characters of the text as plain text, the board, the status, and the vote count. In Discord, each suggestion has one message, which is edited when its status changes or someone comments. You can change what it says under [Discord messages](#discord-messages). Slack and Teams get a new message each time, with a line saying what happened.
 
 ### Changelog updates
 
@@ -137,15 +191,71 @@ Chat channels send suggestion activity only until you choose where [changelog](/
 
 The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time.
 
-In Discord, the message uses your workspace palette colour, and editing the update edits the message. Slack and Teams messages stay as they were sent. Deleting or unpublishing an update leaves the message in the channel. A scheduled update has no link unless `PUBLIC_URL` is set.
+The text keeps some formatting. The New, Changed, Fixed, and Removed chips become bold words, and list items start with a bullet. The text stops at 1,500 characters.
+
+In Discord, the message uses your workspace palette colour unless you choose another under [Discord messages](#discord-messages), and editing the update edits the message. Slack and Teams messages stay as they were sent. Deleting or unpublishing an update leaves the message in the channel. A scheduled update has no link unless `PUBLIC_URL` is set.
 
 For your own tools, use [webhooks](/integrations/webhooks) instead. They send JSON you can process.
+
+## Discord messages
+
+Once a Discord webhook is saved, the **Discord messages** section lets you change what the Discord embeds say and how they look. Slack and Teams messages cannot be changed. Pick a message under **Message**:
+
+| Message | When it is posted |
+| --- | --- |
+| Suggestions | For a new suggestion. It is edited when the status changes or someone comments. |
+| Changelog updates | When a changelog update is published. It is edited when the update changes. |
+
+### Text
+
+| Field | Limit | Default |
+| --- | --- | --- |
+| Author line | 200 characters | `Posted by {author}` |
+| Title | 200 characters | `{title}` |
+| Footer | 200 characters | Empty |
+| Description | 1,000 characters | `{body}` |
+
+The title is required, and it links to the suggestion or update. The author line shows with the author's picture when one is available. Leave the author line, footer, or description empty to hide it. A line that comes out empty once the placeholders are filled in is hidden too. If the title comes out empty, the suggestion or update title is used.
+
+| Placeholder | Suggestions | Changelog updates |
+| --- | --- | --- |
+| `{title}` | Title | Title |
+| `{body}` | The first 300 characters of the text, as plain text | The text, with the formatting described under [changelog updates](#changelog-updates) |
+| `{author}` | Author | Author |
+| `{board}` | Board | Not available |
+| `{status}` | Status | Not available |
+| `{votes}` | Vote count, such as "12 votes" | Not available |
+| `{contributors}` | Not available | Contributors |
+| `{site}` | Workspace name | Workspace name |
+
+If you type a placeholder the message cannot use, the page says "This message can't use" that placeholder, and **Save message** stays off until you remove it.
+
+### Colour and fields
+
+| Option | Message | What it does |
+| --- | --- | --- |
+| Use the status colour | Suggestions | Colours the embed with the suggestion's status colour |
+| Use the accent colour | Changelog updates | Colours the embed with your workspace palette colour |
+| Show the board, status, and votes | Suggestions | Adds Category, Status, and Votes fields |
+| Show contributors | Changelog updates | Adds a Contributors field when the update has contributors |
+
+All four are on by default. Clear the colour option to pick your own colour.
+
+### Preview, limits, and saving
+
+**Preview** shows the message filled in with sample values, such as a "Dark mode" suggestion on an "Ideas" board.
+
+After the placeholders are filled in, each part is kept within Discord's limits: 256 characters for the title and author line, 4,096 for the description, and 2,048 for the footer. Longer text ends with "…". Discord also rejects an embed with more than 6,000 characters in all, so UserCue shortens the description first, then the footer, to stay under it.
+
+Select **Save message**. **Reset to default** appears once a message has saved changes and puts back the default message. Messages already in the channel change the next time UserCue edits them.
+
+Discord messages are included in [backups](/settings/backups), and each change or reset is written to the [audit log](/settings/audit-log).
 
 ## Per-person email preferences
 
 Each signed-in person sets these on their account page:
 
-- **Mentions, and updates when a request I voted on ships**. This covers every update email about suggestions they follow or voted for.
+- **Mentions, and updates on requests I follow, like status changes and team replies**. This covers every update email about suggestions they follow or voted for.
 - Weekly digest, for staff only.
 
 ## What to read next

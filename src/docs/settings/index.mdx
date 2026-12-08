@@ -6,7 +6,7 @@ sidebarTitle: Settings
 
 ![Paddlewheel Settings page](/images/Paddlewheel-Settings.png "Paddlewheel Settings page")
 
-Settings is `/admin/settings`. The link shows in the sidebar only if you can open at least one tab. UserCue hides tabs you cannot use, and if you open the URL of a hidden tab you are sent to one you can.
+Settings is at `/admin/settings`. You need Dashboard to open it, and you see only the tabs your other permissions allow. If you open the address of a tab you cannot use, you are sent to the first one you can.
 
 ## Tabs
 
@@ -24,8 +24,8 @@ Tabs are grouped into categories. Choose a category in the first row, then a tab
 | Tab | Permission | What it changes |
 | --- | --- | --- |
 | [General](/settings/general) | Workspace settings | Guest posting, the changelog switches, assignment, triage tools, the vote limit, and the upload limits |
-| Workflow | Workspace settings | Name, colour, icon, and privacy for each status. See [Statuses](/workspace/statuses) |
-| [Branding](/settings/branding) | Branding | Site name and description, logo, browser icon, app icon, link preview image, colour palette, and UserCue branding |
+| Workflow | Workspace settings | Name, colour, icon, and privacy for each status, which statuses get a roadmap column and the line under each, and the roadmap heading and introduction. See [Statuses](/workspace/statuses) and [Roadmap](/workspace/roadmap) |
+| [Branding](/settings/branding) | Branding | Site name and description, logo, browser icon, app icon, link preview image, colour palette, [seasonal theme](/settings/branding#seasonal-theme), [error pages](/settings/branding#error-pages), [custom CSS](/settings/branding#custom-css), and UserCue branding |
 | [Icons](/settings/icons) | Workspace settings, Manage boards, or Manage roles | Your own icons for statuses, boards, roles, and links, and each board's icon |
 | [Links](/settings/links) | Workspace settings | Shortcut links in the site navigation or the workspace sidebar |
 | [Tags](/boards/tags) | Edit posts, or Workspace settings | The tag list, and whether customers can tag |
@@ -33,21 +33,21 @@ Tabs are grouped into categories. Choose a category in the first row, then a tab
 | Rules | Workspace settings | Rules people agree to before posting, for every suggestion, one board, or one tag |
 | [Board access](/settings/board-access) | Manage boards | Who can see each board |
 | [Post forms](/settings/post-forms) | Manage boards | Board fields, templates, forms, and length limits |
-| [Community](/settings/community) | Workspace settings, or Manage boards | Report alerts, posting guidelines, and auto-archive |
-| [Staff page](/settings/staff-page) | Staff page, and Dashboard | The public page that introduces your team |
-| [Notifications](/settings/notifications) | Workspace settings | Outgoing email (Postbound or SMTP), email types and limits, follower alerts, the weekly digest, and Slack, Discord, and Teams |
-| Integrations | Workspace settings | [Webhooks](/integrations/webhooks), [GitHub](/integrations/github), [email in](/integrations/email-in), [AI assist](/integrations/ai), the [embed](/integrations/embeds) snippets, and [import](/integrations/import) |
+| [Community](/settings/community) | Manage boards for posting guidelines, Workspace settings for the rest | Posting guidelines, report alerts, the [visitor guide](/settings/community#visitor-guide), [online indicators](/settings/community#online-indicators), the [yearly recap](/settings/community#yearly-recap), and auto-archive |
+| [Notifications](/settings/notifications) | Workspace settings | Outgoing email (Postbound or SMTP), email types and limits, [email templates](/settings/notifications#email-templates) and sender names, follower alerts, the weekly digest, Slack, Discord, and Teams, and how [Discord messages](/settings/notifications#discord-messages) look |
+| Integrations | Workspace settings. Discord role sync also needs Manage roles | [Webhooks](/integrations/webhooks), [GitHub](/integrations/github), [project management](/integrations/project-management), [Discord role sync](/integrations/discord-roles), [email in](/integrations/email-in), [AI assist](/integrations/ai), the [embed](/integrations/embeds) snippets, and [import](/integrations/import) |
 | Analytics | Workspace settings | Google Analytics, loaded only after a visitor accepts cookies |
 | [API keys](/settings/api-keys) | Dashboard | Your keys for the [REST API](/api), their expiry, and allowed IP addresses. Owners can also revoke other people's keys |
-| [Authentication](/oauth) | Workspace settings | Connected sign-in providers |
-| Captchas | Workspace settings | reCAPTCHA, hCaptcha, or the built-in ALTCHA, and which actions need one |
 | [Team](/settings/staff) | Manage staff | Staff invites and removing staff |
 | [Users](/settings/users) | Manage users | Registered accounts: roles, password resets, suspend, delete |
 | [Roles](/settings/roles) | Manage roles | Role names, icons, and permissions |
+| [Staff page](/settings/staff-page) | Staff page, and Dashboard | The public page that introduces your team |
+| [Authentication](/oauth) | Workspace settings | Connected sign-in providers |
+| Captchas | Workspace settings | reCAPTCHA, hCaptcha, or the built-in ALTCHA, and which actions need one |
 | [Security](/settings/security) | Dashboard to view, Owner to change | Owner approval, two-factor for staff, password resets, and the primary owner |
 | [Audit log](/settings/audit-log) | Workspace settings | Who changed what, for the last 400 days |
 | [Backups](/settings/backups) | Workspace settings to view, Owner to download or restore | Download and restore the whole workspace |
-| Danger zone | Manage boards | Wipe every request from a board while keeping the board. You type the board slug to confirm |
+| Danger zone | Manage boards to open, and Delete posts to wipe | Wipe every request from a board while keeping the board. You type the board slug to confirm |
 
 Owner can open all of them. The default Staff role cannot open most. Give Staff extra permissions on the Roles tab if they should.
 
@@ -58,37 +58,43 @@ Settings are grouped by what they do, not by when they were added. If you are lo
 | You want to | Go to |
 | --- | --- |
 | Set up invite or digest email | Notifications, Email delivery |
-| Post new suggestions or changelog updates to Slack, Discord, or Teams | Notifications, Chat channels |
+| Post new suggestions or changelog updates to Slack, Discord, or Teams | Notifications, [Slack, Discord, or Teams](/settings/notifications#chat-channels) |
+| Change what an email says, or who it comes from | Notifications, Email templates |
+| Change how Discord messages look | Notifications, Discord messages. It appears once a Discord webhook is saved |
 | Send events to your own server | Integrations, Webhooks |
+| Create cards in Linear, Jira, or ClickUp | Integrations, Project management |
+| Give people roles from your Discord server | Integrations, Discord role sync |
 | Turn triage scoring and notes off | General, Triage tools |
 | Limit how many votes one person has | General, Voting |
 | Change how large an image or video can be | General, Uploads |
+| Choose which statuses get a roadmap column | Workflow, **Show on the roadmap** on each status |
+| Change the roadmap heading | Workflow, Roadmap page |
 | Introduce your team on a public page | Staff page |
 | Hide a board from guests | Board access |
 | Ask for extra details on new posts | Post forms |
+| Turn the guide for first-time visitors on or off | Community, Visitor guide |
+| Turn online indicators on or off | Community, Online indicators |
+| Turn the yearly recap on or off | Community, Year in review |
 | Cap how many emails go out | Notifications, Email limits |
 | Turn off one kind of email | Notifications, Email types |
 | Require two-factor for staff | Security |
 | Move to another server | Backups |
 | Remove the UserCue links from the footer | Branding, UserCue branding |
 | Change the accent colour | Branding, Workspace palette |
-| Change the image shown when someone shares your board | Branding, Link preview |
+| Change the image shown when someone shares your board | Branding, [Link preview](/settings/branding#link-preview) |
+| Add holiday decorations | Branding, Seasonal theme |
+| Show a page for broken links | Branding, Error pages |
+| Restyle the public pages with your own CSS | Branding, Custom CSS |
 | See who changed a setting | Audit log |
 | Invite a teammate | Team |
 
-## Link preview image
-
-Branding, Link preview sets the image shown when someone shares a link to your board in chat or on social media. 1200 by 630 works best.
-
-To start from a layout, select **Download template**. It is an SVG with a background, a logo space, a title, a description, and an accent bar. Edit it in a design tool such as Figma or Inkscape, export it as PNG or JPEG, then add it with the button beside the preview.
-
 ## Permissions rules worth knowing
 
-- Someone with only Edit posts can open Settings, but sees only Tags. Someone with only Manage staff sees only Team.
+- You need Dashboard to open Settings, and everyone with Dashboard sees API keys and Security. The other tabs need the permissions in the table above. For example, someone with Dashboard and Edit posts sees Tags, API keys, and Security.
 - Changing a user's role needs both Manage users and Manage roles. A role can only grant permissions held by the person creating or editing it. Only an Owner with the full permission set can assign the Owner role. These rules also apply through the REST API.
 - Any staff member with Dashboard can create API keys. Each key can only use permissions its owner holds. Only the key's owner can edit its permissions.
 - Only owners can change Security settings or download and restore backups, whatever their other permissions.
-- Almost everything in Settings applies to the whole workspace, including the public board. The exceptions are saved views and email preferences, which belong to each person.
+- Settings apply to the whole workspace, including the public board. API keys are the exception, because each key belongs to the person who created it. Saved views and email preferences belong to each person and are not in Settings.
 
 ## What to read next
 
