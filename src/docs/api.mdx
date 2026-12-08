@@ -153,7 +153,7 @@ Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and 
 
 A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
-Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalog can assign the Owner role. These checks apply to API keys as well as browser sessions.
+Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalogue can assign the Owner role. These checks apply to API keys as well as browser sessions.
 
 ## Requests and responses
 
@@ -231,7 +231,7 @@ Returns the account the key acts as. Use it to confirm a key works and to see it
 
 ## Workflow
 
-Statuses are workspace data, and they can be customized. Read them instead of hard-coding the five built-in IDs.
+Statuses are workspace data, and they can be customised. Read them instead of hard-coding the five built-in IDs.
 
 ### List statuses
 
@@ -541,7 +541,7 @@ No request body. Deletes any comment on the specified post, with its replies. Re
 
 Send one or more fields. `status`, `privateStatus`, and `assigneeId` need `change_post_status`. Every other field needs `manage_posts`.
 
-| Field | Type | Constraints and behavior |
+| Field | Type | Constraints and behaviour |
 | --- | --- | --- |
 | `board` | string | Trimmed, 1 to 80 characters; must be an existing slug |
 | `status` | string | A public status ID from `GET /workflow`, such as `planned` or a custom `custom_...` ID |
@@ -854,7 +854,7 @@ Links or unlinks a request. A task can link to any number of requests. Returns `
 
 ## Tags
 
-Tag colors are `pink`, `rose`, `coral`, `amber`, `lime`, `green`, `teal`, `sky`, `blue`, `violet`, and `stone`.
+Tag colours are `pink`, `rose`, `coral`, `amber`, `lime`, `green`, `teal`, `sky`, `blue`, `violet`, and `stone`.
 
 ### List tags
 
@@ -876,7 +876,7 @@ Returns an array of `{ "id", "name", "color" }` objects.
 
 `PATCH /tags/:id`: **`manage_posts` or `manage_settings`**
 
-Send either or both optional fields: `name` (trimmed, 1 to 24 characters) and `color` (a listed tag color). Returns the updated tag or `404`.
+Send either or both optional fields: `name` (trimmed, 1 to 24 characters) and `color` (a listed tag colour). Returns the updated tag or `404`.
 
 ### Delete a tag
 
@@ -968,7 +968,7 @@ Only the entry belonging to the key's owner can be changed. Anyone else's return
 
 Returns a settings snapshot with the following fields:
 
-- Workspace behavior: `allowGuestFeedback`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
+- Workspace behaviour: `allowGuestFeedback`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
 - Branding: `accent`, `logoUrl`, `logoDarkUrl`, `siteName`, `siteDescription`, `faviconUrl`, and `shareImageUrl`.
 - Email: `postbound` (`configured`, `enabled`, `from`, `keyReady`, `fromReady`, `keyHash`, `fromEnv`), `emailTest` (the last test send), and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
 - Chat notifications: `slack`, `discord`, and `teams`, each with `configured`, `enabled`, and `keyHash`.
@@ -1037,7 +1037,7 @@ Invalid combinations return `400` with an explanation. The response is the updat
 
 | Field | Type | Allowed values / constraints |
 | --- | --- | --- |
-| `accent` | string | `pink`, `rose`, `coral`, `amber`, `green`, `teal`, `blue`, `violet`, or a six-digit `#RRGGBB` color |
+| `accent` | string | `pink`, `rose`, `coral`, `amber`, `green`, `teal`, `blue`, `violet`, or a six-digit `#RRGGBB` colour |
 | `logoUrl`, `logoDarkUrl`, `faviconUrl`, `shareImageUrl` | string | Maximum 200 characters; empty string clears; otherwise use a UserCue uploaded path matching `/api/uploads/<filename>` |
 | `siteName` | string | Maximum 60 characters |
 | `siteDescription` | string | Maximum 200 characters |
@@ -1101,7 +1101,7 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Roles
 
-- `GET /settings/roles`: **`manage_roles` or `manage_users`**. Returns `{ "roles": [...], "catalog": [...] }`. A role has `id`, `name`, `locked`, `permissions`, `iconUrl`, and `userCount`. Catalog entries have `id`, `label`, and `description`.
+- `GET /settings/roles`: **`manage_roles` or `manage_users`**. Returns `{ "roles": [...], "catalog": [...] }`. A role has `id`, `name`, `locked`, `permissions`, `iconUrl`, and `userCount`. Entries in `catalog` have `id`, `label`, and `description`.
 - `POST /settings/roles`: **`manage_roles`**. Body: required `name` (trimmed, 1 to 40 characters), optional `permissions` (array of permission IDs, defaults to empty), optional `iconUrl` (maximum 500 characters). A role can grant only permissions in the caller's effective scope. Duplicate role names return `409`. Returns the updated role payload with HTTP `201`.
 - `PATCH /settings/roles/order`: **`manage_roles`**. Body: `{ "ids": [1, 2] }`. Provide every role ID exactly once; array length must be 1 to 100.
 - `PATCH /settings/roles/:id`: **`manage_roles`**. Optional fields: `name` (trimmed, 1 to 40 characters), `permissions` (permission IDs), and `iconUrl` (maximum 500 characters). Permission updates may grant only permissions in the caller's effective scope. Locked roles cannot have their permissions changed. Returns the updated role payload.
@@ -1109,7 +1109,7 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Staff invites and removal
 
-- `POST /settings/invites`: **`manage_staff`**. Body: `{ "email": "person@example.com" }`. While owner approval is on, an invite from a non-owner returns `202` with `{ "pending": true }` and is not sent until an owner approves it. Email is validated and normalized to lowercase. A new invite response includes `id`, `email`, `url`, `expiresAt`, and `emailSent`. If the email already belongs to a non-staff account, that account is promoted and the response is `{ "promoted": true, "email", "name" }`. Existing staff addresses return `409`.
+- `POST /settings/invites`: **`manage_staff`**. Body: `{ "email": "person@example.com" }`. While owner approval is on, an invite from a non-owner returns `202` with `{ "pending": true }` and is not sent until an owner approves it. Email is validated and normalised to lowercase. A new invite response includes `id`, `email`, `url`, `expiresAt`, and `emailSent`. If the email already belongs to a non-staff account, that account is promoted and the response is `{ "promoted": true, "email", "name" }`. Existing staff addresses return `409`.
 - `DELETE /settings/invites/:id`: **`manage_staff`**. Revokes a pending invite and returns an updated settings snapshot.
 - `DELETE /settings/staff/:id`: **`manage_staff`**. Removes dashboard access by moving the person to the Member role. You cannot remove yourself, the last owner, or the last dashboard user. Returns an updated settings snapshot.
 
