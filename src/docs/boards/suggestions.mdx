@@ -12,10 +12,9 @@ A suggestion is one idea on a board. The public list shows the title, author, da
 Choose the board, then write a title and an optional description. A board can also ask for extra fields, start from a template, or show as a form. See [Post forms](/settings/post-forms).
 
 - Titles can be up to 140 characters.
-- Descriptions can be up to 8,000 characters. The editor supports bold, italic, underline, highlight, links, and images. Images are limited to 1.5 MB unless you set your own [upload limits](/settings/general#uploads).
-- In the description or a comment, type `#` to link another suggestion. The link shows up as a chip that opens that post.
+- Descriptions can be up to 8,000 characters. The editor has text styles, lists, quotes, code, links, images, and videos. See [Formatting](/boards/formatting).
+- In the description or a comment, type `#` to link another suggestion. See [Mentions and suggestion links](/boards/formatting#mentions-and-suggestion-links).
 - While you type the title, UserCue shows existing suggestions that look like yours, so people can vote for one instead of posting a duplicate. See [Similar posts and merging](/boards/duplicates).
-- Typing or pasting a web address offers to turn it into a link, with **Make link** and **Keep as text**. Plain web addresses in suggestions and comments show as links either way.
 - A board can show [posting guidelines](/settings/community#posting-guidelines) above the form, and ask you to agree to rules before you post.
 
 Unsent posts and comments are saved in your browser. When you come back, the draft is restored, with **Discard** to throw it away. Drafts expire after 30 days.
@@ -38,39 +37,57 @@ While guest posting is off, guests cannot vote or upload images either.
 
 ## What staff can change
 
-Three [permissions](/settings/roles#permissions) cover the suggestion itself.
+Staff change a suggestion from the panel beside it and from its **More actions** menu. Three [permissions](/settings/roles#permissions) cover the suggestion itself.
 
 Change post status:
 
-- Status, from the menu on the suggestion, and a [private status](/workspace/statuses#private-statuses).
-- Assignee, only when assignment is set to Manual. See [Statuses and assignment](/workspace/statuses).
+- Status, and a [private status](/workspace/statuses#private-statuses).
+- Assignee, when assignment is Manual or Automatic. See [Statuses and assignment](/workspace/statuses#assignment).
+- Card, when a project tool is connected. See [Card](#card).
 
 Edit posts:
 
-- Title and description.
+- Board, to move the suggestion to another board.
 - Tags, up to 8. See [Tags](/boards/tags).
-- Impact, effort, and internal notes, when [triage tools](/workspace/triage) are on.
+- Impact and effort, when [triage tools](/workspace/triage) are on.
 - Who can see it. See [Board access and visibility](/settings/board-access#hide-a-post).
 - Pin, archive, GitHub links, and previews. See [Community](/settings/community) and [GitHub](/integrations/github).
 - Merge into another suggestion, to fold a duplicate together. See [Similar posts and merging](/boards/duplicates).
+- Title and description, through the [API](/api#update-a-post). The suggestion page has no control for them.
 
 Delete posts:
 
 - Delete the suggestion or one of its comments. Deleting a suggestion deletes its votes, comments, and status history.
 
-The status row on the suggestion is only the status. It does not say who moved it. That record is the activity line under the suggestion: the staff avatar, their name, and the status they set. The original Open event is not repeated there, because the suggestion already shows who posted it.
+The status row on the suggestion is only the status. It does not say who moved it. That record is in the Activity list under the suggestion, as a line such as "Sam moved this to Planned". The original Open event is not repeated there, because the suggestion already shows who posted it.
 
-## Shipped
+### Delete a suggestion
 
-When a [changelog entry](/changelog) is linked to a suggestion, the suggestion shows a Shipped in badge that opens the entry. People who voted on it or follow it are told, if [follower alerts](/settings/notifications#follower-alerts) are on. Staff can also link GitHub work and mark a suggestion shipped from it. See [GitHub](/integrations/github).
+Choose **Delete** from the **More actions** menu. The dialog warns that the post and all its comments are deleted, and that this can't be undone. If the author has an account and is someone else, you can also tell them why, in up to 500 characters. The reason reaches them as a private [message](/boards/messages). Select **Delete post** to finish.
+
+### Message the author
+
+Staff with Manage users or Delete posts see **Message author** in the **More actions** menu, when the author has an account and is someone else. See [Messages](/boards/messages).
+
+## Card
+
+When Linear, Jira, or ClickUp is connected, staff see a **Card** row on each suggestion. It links to the suggestion's card in that tool. Staff with Change post status can select **Create in** and the tool's name to make a card by hand, or **Unlink** to drop the link. Unlinking leaves the card in your project tool. See [Project management](/integrations/project-management).
+
+## Online now
+
+A green dot on the author's or a commenter's picture means they are on the site now. It only shows for people who turned on **Show when I'm online**. See [Profiles](/boards/profiles#online-now).
+
+## Planned and shipped
+
+When a [changelog entry](/changelog) is linked to a suggestion, the suggestion shows a Planned for badge with the entry's title while the entry is a draft or scheduled, plus its date when it is scheduled. Once the entry is published, the badge says Shipped in and opens the entry. See [Planned versions](/changelog#planned-versions). People who voted on it or follow it are told, if [follower alerts](/settings/notifications#follower-alerts) are on. Staff can also link GitHub work and mark a suggestion shipped from it. See [GitHub](/integrations/github).
 
 ## Where suggestions show up
 
 - The board list, sorted by Top, New, Trending, or Discussed, with [filters](/boards#sort-and-filter).
 - The workspace inbox, with search, status, tag, assignee, and vote filters, plus [saved views](/workspace/filters).
 - Your own site, through an [embed](/integrations/embeds).
-- Overview, in the newest cards and in On stage when the status is In Progress.
-- The roadmap, once the status is Planned, In Progress, or Complete.
+- Overview, under Most wanted, Fresh on the board, and On stage. See [Overview](/workspace#overview).
+- The [roadmap](/workspace/roadmap), when its status has a roadmap column.
 
 ## What to read next
 

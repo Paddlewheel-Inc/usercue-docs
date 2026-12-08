@@ -1,0 +1,58 @@
+---
+title: Messages
+description: Send someone a private message from a suggestion or a profile, and tell an author why their post was deleted.
+sidebarTitle: Messages
+---
+
+Staff can send someone a private message. Only that person can see it. They read it on their Messages page at `/messages`.
+
+## Who can send
+
+You need Manage users or Delete posts, and your account cannot be suspended. You can message anyone who has an account, but not yourself. Guests have no account, so they cannot get messages.
+
+Send a message from either place:
+
+- **A suggestion.** Open the **More actions** menu and choose **Message author**. The subject starts as "About “title”", and the message links back to the suggestion. The option only appears when the author has an account and is not you.
+- **A profile.** Select **Message** on someone's [profile](/boards/profiles). It appears on hidden profiles too.
+
+Write the message and select **Send message**. Ctrl+Enter or ⌘+Enter also sends it.
+
+| Field | Limit |
+| --- | --- |
+| Subject | Optional, up to 120 characters |
+| Message | Required, up to 2,000 characters |
+| Reason for deleting a post | Optional, up to 500 characters |
+
+Each message you send is recorded in the [audit log](/settings/audit-log).
+
+## Read messages
+
+Signed-in people open **Messages** from the account menu. A number next to it shows how many are unread. Each new message also arrives as a notification, such as "Sam sent you a message: About “Dark mode”". Selecting the notification opens that message.
+
+Opening the Messages page marks every message as read and clears their notifications. Messages that were unread stay highlighted while you are on the page.
+
+Each message shows who sent it, when, the subject, and the text. A message about a suggestion links to it, or says the suggestion was deleted.
+
+- Select the bin icon, **Delete message**, and confirm to delete a message. Only the recipient can delete it.
+- Each person keeps their 100 most recent messages. Older ones are removed.
+- Messages are not sent by email.
+
+## Replies
+
+People cannot reply to a message. Messages only go from the team to one person.
+
+## Tell an author why their post was deleted
+
+When staff with Delete posts delete a suggestion, a dialog asks them to confirm. If the author has an account and is someone else, the dialog also has a box such as **Tell Sam why (optional)**. Write a reason and select **Delete post**. The author gets it as a message with the subject "Your suggestion “title” was removed".
+
+Leave the box empty to delete without a message. Scripts can send the reason too. See [Delete a post](/api#delete-a-post) in the API.
+
+## Backups
+
+Messages are included in [backups](/settings/backups).
+
+## What to read next
+
+- [Profiles](/boards/profiles) shows where the Message button is.
+- [Suggestions](/boards/suggestions) covers what staff can change and delete.
+- [Notifications](/settings/notifications#in-app-notifications) explains the notification bell.
