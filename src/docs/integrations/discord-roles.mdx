@@ -1,0 +1,98 @@
+---
+title: Discord role sync
+description: Give people UserCue roles that match their roles in your Discord server, at sign-in and every hour.
+sidebarTitle: Discord role sync
+---
+
+Discord role sync is in the Integrations tab at `/admin/settings/integrations`. You need Workspace settings and Manage roles to see it.
+
+Role sync gives people UserCue [roles](/settings/roles) that match their roles in your Discord server. You link each Discord role to a UserCue role, and a bot that you add to the server reads who has which role.
+
+It works for people who have Discord connected to their UserCue account: anyone who signs in with Discord, or links it under **Connected accounts** on their account page. Set up [Discord sign-in](/oauth/discord) first, so people have a way to connect.
+
+## Set up the bot
+
+<Steps>
+  <Step title="Create a bot">
+    In the [Discord Developer Portal](https://discord.com/developers/applications), open an application or create one. You can use the application you made for Discord sign-in. Open Bot, then reset and copy the token. Treat the token like a password.
+  </Step>
+  <Step title="Invite the bot to your server">
+    In OAuth2, use the URL generator with the `bot` scope. The bot needs no permissions, so leave them all unticked. Open the generated link and choose your server.
+  </Step>
+  <Step title="Find the server ID">
+    In Discord, turn on Developer Mode under Advanced in your user settings. Then right-click the server and choose Copy Server ID. It's a number of 17 to 20 digits.
+  </Step>
+  <Step title="Save them in UserCue">
+    Paste the token into **Bot token** and the number into **Server ID**, then select **Save**.
+  </Step>
+</Steps>
+
+UserCue reads the server's roles, and looks up each person one at a time by their Discord account. It never lists the server's members, so the bot doesn't need the Server Members Intent.
+
+The token is stored encrypted. After you save it, the field shows "Leave blank to keep the current token". **Remove token** deletes it and turns sync off.
+
+## Link roles
+
+Once the token and server ID are saved, a **Role links** section appears.
+
+1. Select **Load roles from Discord**. The server's roles appear, highest first.
+2. For each Discord role you want to sync, pick a UserCue role. Leave the rest on **Don't sync**.
+3. Select **Save links**.
+
+| Rule | Detail |
+| --- | --- |
+| Links | Up to 50 |
+| Each Discord role | Links to one UserCue role. Several Discord roles can link to the same UserCue role. |
+| Owner role | Not in the list, so sync never gives anyone the owner role |
+| Hidden Discord roles | `@everyone`, and roles that belong to a bot. Server Booster and subscriber roles can be linked. |
+| Deleted Discord roles | Listed as "No longer in Discord, so saving removes their links" |
+
+Changing the server ID removes every link, because the old server's roles don't exist in the new one.
+
+## Turn on sync
+
+Tick **Sync roles from Discord**. The box can't be ticked until a bot token and server ID are saved.
+
+Sync runs:
+
+- When someone signs in with Discord, or links Discord on their account page.
+- Every hour, for everyone with Discord connected. Suspended accounts are skipped.
+- When you select **Sync now**. You can start a sync twice a minute. The page waits up to five seconds for the result, and a larger server keeps syncing in the background.
+
+Below the links, the page shows how many people have linked Discord and the result of the last sync, such as "Last sync 2 hours ago: 3 of 40 people changed." The result is kept until the server restarts.
+
+## What sync changes
+
+Sync only adds and removes linked roles.
+
+- Someone who has a linked Discord role gets the UserCue role it links to.
+- Someone who has none of the Discord roles linked to a UserCue role loses that role, even if you gave it to them by hand. A linked UserCue role follows Discord for everyone who has Discord connected.
+- Roles that no Discord role links to are left alone.
+- Roles with Dashboard access count towards your plan's staff seats. If a sync would make someone staff when no seats are left, their roles stay as they are.
+
+When someone leaves the server, Discord no longer knows them as a member, and the next sync removes all their linked roles. If someone removes Discord from their account, sync stops for them and they keep the roles they have.
+
+## When Discord can't be reached
+
+If the bot is kicked from the server, the token stops working, or the server ID is wrong, sync stops and reports the problem. It doesn't remove anyone's roles because of it. The page shows "Last sync failed" with Discord's reason:
+
+| Message | What to check |
+| --- | --- |
+| Discord couldn't find that server. Check the server ID and that the bot is still in it. | The server ID, and that the bot is still a member |
+| The bot can't see that server. Invite it to the server first. | Invite the bot again |
+| Discord rejected the bot token. | Reset the token in the Developer Portal and save the new one |
+| Discord asked us to slow down. | Wait and try again |
+
+A failed sync at sign-in never stops the person signing in.
+
+## Backups and the audit log
+
+Backups include the role links. They leave out the bot token, the server ID, and whether sync is on. Those stay as they are on the server you restore into. See [Backups](/settings/backups).
+
+The [audit log](/settings/audit-log) records changes to the bot settings and the role links, and each sync started by hand.
+
+## What to read next
+
+- [Roles](/settings/roles) explains what each permission allows.
+- [Discord sign-in](/oauth/discord) sets up the Discord button people use to connect.
+- [Discord messages](/settings/notifications#discord-messages) post new suggestions and changelog updates to a channel.

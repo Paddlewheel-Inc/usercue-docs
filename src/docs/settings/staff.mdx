@@ -11,14 +11,14 @@ An invite is how a person gets a workspace login with the Staff role. It is sepa
 
 ## Send an invite
 
-Enter their email and choose Invite.
+Enter their email and select **Invite**.
 
-- If that email already has an account, UserCue promotes them to staff instead of creating a second account. They can open the workspace with the login they already use.
-- If they are new, UserCue creates a registration link. They open it, set their name and a password of at least 8 characters, and then sign in at `/login`.
+- If that email already has an account, UserCue promotes them to staff instead of creating a second account. They can open the workspace with the login they already use. This asks you to [confirm it's you](/settings/security#confirm-its-you).
+- If they are new, UserCue creates a registration link. They open it, set their name and a password of at least 8 characters, and then sign in at `/login`. The link needs a known workspace address (`PUBLIC_URL` or `USERCUE_DOMAIN`).
 
-You can copy the link from the page. If outgoing [email](/settings/notifications#email-delivery) is on and the send succeeds, they also get the link by email. If the send fails, the link is still there.
+You can copy the link from the page. If outgoing [email](/settings/notifications#email-delivery) is on and the send succeeds, they also get the link by email. If the send fails, the link is still there. To change what the invite email says, see [Email templates](/settings/notifications#email-templates).
 
-Invites expire. The pending list shows when. Revoke throws the link away. A revoked link cannot be used.
+Invites expire after 7 days. The **Pending invites** list shows when each one expires. **Revoke** throws the link away. A revoked link cannot be used.
 
 You can only give staff permissions you hold yourself.
 
@@ -28,11 +28,19 @@ If [owner approval](/settings/security#owner-approval) is on and you are not an 
 
 ## Remove staff
 
-Remove, next to a person who is not you, takes away their staff access. It does not delete the underlying account. Use [Users](/settings/users) to suspend or delete an account.
+**Remove**, next to a person who is not you, takes away their staff access after you confirm it's you. They keep their account with the Member role. Use [Users](/settings/users) to suspend or delete an account.
 
-You cannot remove yourself here.
+You cannot remove yourself here, and the workspace always keeps at least one staff member.
 
 Removing someone also drops them from automatic assignment going forward. Suggestions already assigned to them stay assigned.
+
+## Staff seats
+
+On a hosted instance, the Free plan includes 5 staff seats and Pro has no limit. Self-hosted instances have no limit. When there is a limit, Team shows how many seats are used.
+
+- Everyone whose role has Dashboard takes a seat, and so does each pending invite.
+- When every seat is taken, the invite box is turned off. Revoke a pending invite or remove someone to free a seat.
+- The limit also applies when someone gets a role with Dashboard from [Users](/settings/users) or from [Discord role sync](/integrations/discord-roles).
 
 ## What staff receive
 

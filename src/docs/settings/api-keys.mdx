@@ -8,10 +8,11 @@ API keys let your own code use the [REST API](/api). They are at `/admin/setting
 
 ## Create a key
 
-1. Name the key, such as `Website integration`, and select **Continue**.
+1. Name the key, such as `Website integration`, and select **Continue**. Names can be up to 60 characters.
 2. Choose an **Expiration**: Never expires, 7 days, 30 days, 90 days, or 1 year.
 3. Pick the permissions it needs. Public actions, such as reading and posting feedback, are always included. You can only give a key permissions you hold.
 4. Optionally list **Allowed IP addresses**.
+5. Select **Create key**. This asks you to [confirm it's you](/settings/security#confirm-its-you).
 
 The full key is shown once, right after you create it. Copy it somewhere safe, because it cannot be shown again.
 
@@ -35,7 +36,7 @@ Keys with an allow-list show it in the list as "Only from" followed by the addre
 
 ## Edit, expire, and revoke
 
-Select **Edit key** to change a key's permissions, expiry, or allowed addresses. The expiry can stay as it is, never expire, or expire 7, 30, or 90 days or a year from now. Only the key's owner can edit it.
+Select **Edit** on a key to change its permissions, expiry, or allowed addresses, then **Save changes**. The expiry can stay as it is, never expire, or expire 7, 30, or 90 days or a year from now. Only the key's owner can edit it, and saving asks you to confirm it's you.
 
 - A key that has expired stops working and is marked Expired. Keys with less than 3 days left are marked Expires soon.
 - Revoking a key stops it straight away. You can revoke your own keys. Owners can revoke anyone's.

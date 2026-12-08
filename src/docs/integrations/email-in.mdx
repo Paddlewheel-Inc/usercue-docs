@@ -89,7 +89,7 @@ Board slugs are in the board's URL, for example `/board/feature-requests`.
 | Body | The description. Quoted reply lines that start with `>` are removed. If there is no plain text, the HTML is converted to text. |
 | Sender | The author name, from the `From` header, or the part of the address before the @. |
 
-Email feedback is always guest feedback. It shows the sender's name, but it is never attached to a UserCue account, even when the address matches one. The sender gets one vote on their suggestion, tied to their address rather than an account. Your usual notifications run: chat channels, and `post.created` webhooks.
+Email feedback is always guest feedback. It shows the sender's name, but it is never attached to a UserCue account, even when the address matches one. The sender gets one vote on their suggestion, tied to their address rather than an account. Your usual notifications run: chat channels, and `post.created` webhooks. If [project management](/integrations/project-management) makes a card for every new suggestion, emailed suggestions get one too.
 
 ## Safeguards
 

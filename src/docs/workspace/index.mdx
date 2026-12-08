@@ -1,6 +1,6 @@
 ---
 title: Workspace
-description: The staff home, the inbox, and what is personal versus shared.
+description: The staff home, the team board, the inbox, and what is personal versus shared.
 sidebarTitle: Workspace
 ---
 
@@ -10,32 +10,56 @@ Sign in at `/login`. If you are already signed in as staff, that page sends you 
 
 ## Overview
 
-Overview is the landing page.
+Overview is the landing page. **Changelog** and **Open the pile** sit at the top.
 
-The heart row is a count for each status: Open, Planned, In Progress, Complete, and Closed. Each heart links to the inbox filtered to that status. The hearts use the status color, not the workspace accent.
+The first card counts the requests in the pile, with a bar split by status colour. Under it, each status shows its count and its share of the total, and links to the inbox filtered to that status. Custom statuses are included.
 
-On stage lists suggestions currently In Progress. New faces lists the newest accounts, if you can manage users. Fresh on the board lists the newest suggestions, with status, votes, and an excerpt.
+| Section | What it lists |
+| --- | --- |
+| Team board | Notes for the team. See [Team board](#team-board) |
+| Most wanted | Up to 5 requests in the Open and Planned stages with the most votes |
+| Fresh on the board | The 6 newest requests, with status, votes, tags, and an excerpt |
+| Your tasks | Your 5 open tasks due soonest, if you have any. See [Tasks](/workspace/tasks) |
+| Assigned to you | Up to 5 requests assigned to you that are not in the Complete or Closed stage |
+| On stage | Up to 5 requests in the In Progress stage |
+| New faces | The 5 newest accounts. Only shown if you have Manage users |
+
+## Team board
+
+The team board on Overview holds notes for the team. Only people with Dashboard can see it.
+
+- Anyone with Dashboard can post. Type in **Leave a note for the team** and select **Post note**, or press Ctrl+Enter or ⌘+Enter.
+- A note is plain text, up to 2,000 characters. Line breaks are kept, and web addresses become links that open in a new tab.
+- The board shows the 50 most recent notes, with pinned notes first.
+- Anyone who can see the board can pin or unpin a note. Up to 5 notes can be pinned at once. Unpin one to pin another.
+- Only the author can edit a note. Edited notes say "edited".
+- Authors can delete their own notes. People with Manage staff or Workspace settings can delete any note, and that is recorded in the [audit log](/settings/audit-log).
+
+Notes are included in [backups](/settings/backups).
 
 ## Inbox
 
-Requests is the triage list. It is filtered by the status and board selected in the sidebar. Search matches the title and description. Sort, minimum votes, tag, and assignee narrow it further, and any combination can be saved as a view in the sidebar. See [Filters and saved views](/workspace/filters).
+Requests is the triage list. It is filtered by the status and board selected in the sidebar. Search matches the title and description. Sort, tags, and the filter panel narrow it further, and any combination can be saved as a view in the sidebar. See [Filters and saved views](/workspace/filters).
 
-The selected suggestion opens beside the list. From there you can change status, apply tags, assign someone when assignment is manual, score impact and effort, leave internal notes, merge duplicates, and delete. The public page for the same suggestion is `/post/{id}`.
+The selected suggestion opens beside the list. From there you can change status, apply tags, move it to another board, assign someone, score impact and effort, leave internal notes, merge duplicates, message the author, and delete. See [Suggestions](/boards/suggestions#what-staff-can-change). The public page for the same suggestion is `/post/{id}`.
 
 Development, Try it, Tasks, and Team notes start collapsed. Select a heading to open it. Each heading shows how many items it holds.
 
 ## Sidebar
 
-- The pile: Overview, then each status with a count.
-- Boards: every board, plus New board if you can manage boards. Rename is the pencil on a board. See [Boards](/boards).
+- Overview, at the top.
+- Work: My tasks with your open count, and Reports if you have Edit posts.
+- The pile: All, then each status with a count, then Archived.
 - Views: your saved filters, if you have any.
+- Boards: every board, plus New board if you can manage boards. Rename is the pencil on a board. See [Boards](/boards).
+- Links: the staff links set under [Settings, Links](/settings/links), if there are any.
 - The shop: Roadmap, and Settings if any settings tab is available to you.
 
-Lights out and Lights on, at the bottom of the sidebar, switch dark and light for you only. That choice is stored in this browser. It is not a workspace setting, and it does not change what customers see on their own machines. The accent color does. That one is under Branding in [Settings](/settings), and it applies to the public board and the workspace together.
+Lights out and Lights on, at the bottom of the sidebar, switch dark and light for you only. That choice is stored in this browser. It is not a workspace setting, and it does not change what customers see on their own machines. The accent colour does. That one is under Branding in [Settings](/settings), and it applies to the public board and the workspace together.
 
 ## Signing out
 
-The door icon next to your name signs you out and returns you to the public board.
+The door icon next to your name signs you out and returns you to the public board. The notification bell sits beside it.
 
 ## What to read next
 

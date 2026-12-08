@@ -5,11 +5,13 @@ sidebarTitle: Markdown reference
 author: brennanp
 ---
 
-Changelog entries accept a small, predictable dialect of markdown. It is converted to sanitized HTML on the server, so what you write is what readers get. Anything it does not recognize stays as plain text.
+Changelog entries accept a small, predictable dialect of markdown. You write it in the editor's Markdown mode, which shows a live preview under the text box, or send it in the API's `markdown` field. The server converts it to sanitised HTML, so what you write is what readers get. Anything it does not recognise stays as plain text.
+
+Pasting markdown into the rich editor converts it the same way, except that section headings become plain headings and `[New]` style tags stay as text. In the rich editor, type `/` to add a section chip instead. For the toolbar and the shortcuts that work as you type, see [Formatting](/boards/formatting).
 
 ## Sections
 
-A heading named `New`, `Changed`, `Fixed`, or `Removed` starts a section. Every bullet after it gets a colored chip with that name, until the next heading.
+A heading named `New`, `Changed`, `Fixed`, or `Removed` starts a section. Every bullet after it gets a coloured chip with that name, until the next heading.
 
 ```md
 ## New
@@ -27,7 +29,7 @@ A heading named `New`, `Changed`, `Fixed`, or `Removed` starts a section. Every 
 
 ### Tag a single line
 
-Put the name in square brackets at the start of a bullet, or at the start of a line, to tag just that line:
+Put the name in square brackets at the start of a bullet, or at the start of a line, to tag only that line:
 
 ```md
 - [New] Dark mode for the embed widget
@@ -44,16 +46,41 @@ A tag on a bullet wins over the section it sits in.
 | `**bold**` | **bold** |
 | `*italic*` or `_italic_` | *italic* |
 | `__underline__` | underlined text |
+| `~~strikethrough~~` | ~~strikethrough~~ |
 | `==highlight==` | highlighted text |
 | `[label](https://example.com)` | a link |
 | `[label](example.com/docs)` | a link, with `https://` added |
 | `![alt](https://example.com/shot.png)` | an image |
 
-Links accept `http`, `https`, and `mailto` addresses, plus links to other suggestions. Images accept `http` and `https` URLs and files uploaded to your workspace. Anything else, including `javascript:` links, is left as text.
+Links accept `http`, `https`, and `mailto` addresses, plus links to other suggestions such as `/post/12`. Images accept `http` and `https` URLs and files uploaded to your workspace. Anything else, including `javascript:` links, is left as text.
+
+## Subtext
+
+Start a line with `-# `, a dash, a hash, and a space, to turn it into subtext: a smaller, quieter line for fine print such as a note under a bullet. Text styles work inside it.
+
+```md
+## New
+- Faster search
+-# Self-hosted instances get it after the next upgrade.
+```
+
+`-#` with no space after it stays as text, and a `#` without the dash is a heading.
+
+## Quotes
+
+Start a line with `> ` to quote it. Lines in a row that start with `> ` join into one quote, and a line with only `>` adds an empty line inside it. The first line without `>` ends the quote.
+
+```md
+> **Please** add dark mode
+>
+> It hurts my eyes at night
+```
+
+Text styles work inside a quote. Lists, headings, and section tags do not, so they stay as text. A `>` with no space after it, as in `>_<`, stays as text too.
 
 ## Lists
 
-Bullets start with `-`, `*`, or `+`. Numbered lists start with `1.` or `1)`. Inside a section, bullets become chip lines instead of list items.
+Bullets start with `-`, `*`, or `+`. Numbered lists start with a number and `.` or `)`, such as `1.` or `1)`. Inside a section, bullets become chip lines instead of list items.
 
 ```md
 1. Open Settings
@@ -71,7 +98,7 @@ Each line becomes its own line in the entry, so you do not need two spaces at th
 
 ## Not supported
 
-Code spans, code blocks, tables, block quotes, and nested lists are not part of the dialect. They stay as the text you typed. Raw HTML is escaped.
+Code spans, code blocks, tables, and nested lists are not part of the dialect. Code and tables stay as the text you typed, and indented bullets join the same list instead of nesting. Raw HTML is escaped.
 
 ## A full example
 
@@ -79,6 +106,7 @@ Code spans, code blocks, tables, block quotes, and nested lists are not part of 
 ## New
 - **Merge duplicates.** Fold a repeated request into the original and keep every vote
 - [Saved views](https://docs.example.com/workspace/filters) for the admin list
+-# Thanks to everyone who voted for these.
 
 ## Changed
 - Notifications now live under their own settings tab
@@ -88,10 +116,12 @@ Code spans, code blocks, tables, block quotes, and nested lists are not part of 
 - [Removed] The old CSV import screen
 
 ### Upgrading
-Pull the new image and restart. There are no breaking changes.
+Pull the new image and restart the app.
+> There are no breaking changes in this release.
 ```
 
 ## What to read next
 
 - [Changelog](/changelog) covers drafts, scheduling, and linking suggestions.
+- [Formatting](/boards/formatting) covers the editor toolbar and shortcuts.
 - [Changelog in the API](/api#changelog) shows how to send `markdown` from a script.

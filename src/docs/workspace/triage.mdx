@@ -9,7 +9,7 @@ Votes tell you what people want. Triage adds what it would cost and what it woul
 
 ## Impact and effort
 
-On a suggestion, staff with Edit posts can set two values. Each has five levels, from Very low (1) to Very high (5), or Not set.
+On a suggestion, staff with Edit posts see **Impact**, **Effort**, and **Score** rows in the panel beside it, under rows such as Status, Assignee, and Card. Impact and effort each have five levels, from Very low (1) to Very high (5), or Not set.
 
 | Field | Higher means |
 | --- | --- |
@@ -34,30 +34,35 @@ The result is rounded to one decimal. The `+ 1` keeps a brand new suggestion wit
 | 12 | 4 | 2 | 26.0 |
 | 40 | 2 | 5 | 16.4 |
 
-A suggestion missing either value has no score and sorts last under Priority. Choose Priority score in the Sort by menu on the [suggestion list](/workspace/filters). The sort is hidden when triage is off everywhere. It is never offered on the public board, and a request for it from a non-staff visitor falls back to Top.
+The **Score** row shows the result, or a dash until both values are set. A suggestion missing either value has no score and sorts last under Priority. Choose Priority score in the Sort by menu on the [suggestion list](/workspace/filters). The sort is hidden when triage is off everywhere. It is never offered on the public board, and a request for it from a non-staff visitor falls back to Top.
 
 ## Internal notes
 
-Notes are a private thread on each suggestion. Use them for context a customer should not see: who asked, links to the support ticket, why it was declined.
+Notes are a private thread on each suggestion, under **Team notes**. Use them for context a customer should not see: who asked, links to the support ticket, why it was declined. Team notes starts collapsed. Select the heading to open it.
 
-- Every staff member can read and add notes. Notes are plain text, up to 2000 characters.
+- You need Dashboard and View team notes to read and add notes. Notes are plain text, up to 2,000 characters.
 - You can delete your own notes. Staff with Edit posts can delete anyone's.
 - Notes move with a suggestion if it is [merged](/boards/duplicates).
 
 ## Turn triage off
 
-Some teams only want votes and a roadmap. Triage can be disabled for the whole workspace, or kept on for specific boards.
+Some teams only want votes and a roadmap. Triage can be turned off for the whole workspace, or kept on for some boards only.
 
 In [General settings](/settings/general#triage-tools):
 
-- **Triage tools** is the master switch. With it off, the Triage panel is hidden everywhere.
-- With it on, choose All boards, or pick the boards that use it. Suggestions on other boards have no triage panel.
+- **Show triage tools to staff** is the master switch. With it off, the Impact, Effort, and Score rows and the notes are hidden everywhere.
+- With it on and more than one board, tick the boards that use triage tools under **Boards that use triage tools**. Suggestions on other boards have no triage rows or notes.
 
 When triage is off for a suggestion, its values and notes are kept but not shown. Turn it on again and they reappear. Over the API, the triage endpoints return `404` for a suggestion where triage is off, and setting `impact` or `effort` returns `400`.
 
 ## AI assist
 
-If [AI assist](/integrations/ai) is configured, the triage panel can summarize a long thread and suggest tags. Both only fill in text or checkboxes for you to confirm.
+If [AI assist](/integrations/ai) is configured, **Team notes** also has two buttons. You need View team notes to use them.
+
+- **Summarise thread** writes a short summary of the discussion. It is shown to you only and is not saved.
+- **Suggest tags** lists matching tags from your workspace. Staff with Edit posts can select **Apply** to add the ones the suggestion does not have yet.
+
+AI assist works on every board, even where triage tools are off. In the changelog editor, **Draft from linked feedback with AI** drafts an entry from the linked suggestions. See [AI assist](/integrations/ai).
 
 ## What to read next
 

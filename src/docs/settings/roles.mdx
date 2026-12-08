@@ -7,7 +7,9 @@ author: brennanp
 
 ![Roles list in Settings](/images/CleanShot-2026-10-13-at-9.40.47-PM@2x.png "Roles list in Settings")
 
-Roles decide what an account can do. You need Manage roles to create or edit them. You need Manage users and Manage roles to put a role on a person. A person can have more than one role, and their permissions add up.
+Roles is at `/admin/settings/roles`. You need Manage roles to open it.
+
+Roles decide what an account can do. You need Manage users and Manage roles to put a role on a person. A person can have more than one role, and their permissions add up.
 
 A role is a name, an optional icon, and a set of permissions. The icon shows as a small badge next to the name on suggestions and comments when that person is staff.
 
@@ -29,22 +31,22 @@ The role editor groups permissions by area.
 
 | Group | Permission | Allows |
 | --- | --- | --- |
-| General | Dashboard | Open the workspace and the inbox. Without this, `/admin` sends them back to the board. |
+| General | Dashboard | Open the workspace and the inbox, and write and pin notes on the [team board](/workspace#team-board). Without this, `/admin` sends them back to the board. |
 | General | Manage tasks | Delete tasks and task comments that other people wrote. |
 | Posts | Edit posts | Edit, tag, move, and merge posts, pin and archive them, review [reports](/settings/community#reports), and write the changelog. |
-| Posts | Change post status | Change the status, private status, and assignee of posts. |
-| Posts | Delete posts | Delete posts and comments. |
+| Posts | Change post status | Change the status, private status, and assignee of posts, and create a [Linear, Jira, or ClickUp](/integrations/project-management) card from it. |
+| Posts | Delete posts | Delete posts and comments, and send [private messages](/boards/messages). |
 | Posts | Manage boards | Create and rename boards, and set [board access](/settings/board-access), [post forms](/settings/post-forms), and posting guidelines. |
 | Posts | View development | See staff-only GitHub links on a suggestion. Also needs Dashboard. |
 | Posts | View previews | See every preview on a suggestion. Also needs Dashboard. |
 | Posts | View tasks on posts | See the tasks linked to a suggestion. Also needs Dashboard. |
 | Posts | View team notes | Read and add internal notes, and use AI assist. Also needs Dashboard. |
-| Workspace | Workspace settings | General settings, the workflow, notifications, integrations, authentication, and most other settings tabs. |
-| Workspace | Branding | The workspace name, description, icons, logo, and color. See [Branding](/settings/branding). |
+| Workspace | Workspace settings | General settings, the workflow, notifications, integrations, authentication, and most other settings tabs. Also delete anyone's note on the team board. |
+| Workspace | Branding | The workspace name, description, icons, logo, colour, error pages, custom CSS, and seasonal theme. See [Branding](/settings/branding). |
 | Workspace | Staff page | Edit the public [staff page](/settings/staff-page). Also needs Dashboard. |
-| People | Manage users | See accounts, change their roles, suspend, delete, and create [reset links](/settings/security#reset-links-from-settings). |
+| People | Manage users | See accounts, change their roles, suspend, delete, create [reset links](/settings/security#reset-links-from-settings), and send [private messages](/boards/messages). |
 | People | Manage roles | Create roles and edit their permissions. |
-| People | Manage staff | Invite people to the workspace and remove staff. |
+| People | Manage staff | Invite people to the workspace and remove staff. Also delete anyone's note on the team board. |
 
 Edit posts, Change post status, and Delete posts used to be one permission, Manage posts. Roles and API keys that had it kept every ability, so they now have all three. Give a new role only Change post status if it should update statuses without being able to delete anything.
 
@@ -60,11 +62,26 @@ Automatic assignment includes anyone whose role has Dashboard and who is not sus
 
 ![Creating a new role in Settings](/images/CleanShot-2026-10-13-at-9.41.11-PM@2x.png "Creating a new role in Settings")
 
-Name it, optionally pick an icon from your [icon library](/settings/icons), and tick the permissions. Save. Then set that role on the people who should have it, from Users.
+Under **New role**, type a name of up to 40 characters, tick the permissions, and select **Create role**. Two roles cannot share a name. Then set that role on the people who should have it, from Users.
 
 You can only tick permissions you hold yourself. While [owner approval](/settings/security#owner-approval) is on, only an owner can add Dashboard to an existing role.
 
-Deleting a role does not delete those people. Move them to another role first if you still want them to have access.
+## Changing a role
+
+Each role shows how many people have it. Select **Edit** to rename it or change its permissions. A permission you tick or untick is saved straight away.
+
+- **Add icon**, or **Change icon** once a role has one, opens a picker. Choose an icon from your [icon library](/settings/icons), or select **Upload image** to add a PNG, JPEG, or GIF to the library and use it for this role. **Remove icon** in the same picker takes it away.
+- Use the arrows to change the order of roles. A person's roles and badges are listed in this order.
+- You can only edit or delete a role whose permissions you also hold.
+
+You cannot delete a role while anyone has it. Move those people to another role first. Owner cannot be deleted.
+
+## Roles from Discord
+
+[Discord role sync](/integrations/discord-roles) adds and removes linked roles for people who have connected a Discord account. Setting it up needs Workspace settings and Manage roles.
+
+- The Owner role can never be linked, so sync never makes anyone an owner.
+- A linked role with Dashboard takes a [staff seat](/settings/staff#staff-seats) like any other. If the instance has no free seat, sync leaves that person's roles as they are.
 
 ## What to read next
 

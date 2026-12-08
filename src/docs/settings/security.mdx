@@ -64,6 +64,8 @@ Two-factor adds a 6-digit code from an authenticator app after the password. It 
 
 Once it is on, the account page shows how many recovery codes are left. **New recovery codes** replaces all of them after you enter a code. **Turn off** asks for a code from your app or a recovery code.
 
+The account page never loads [custom CSS](/settings/branding#custom-css), and neither does `/admin`, so a style on the public board cannot hide these settings.
+
 ### Signing in
 
 After the password, or after a connected sign-in, people with two-factor see **Two-factor check**. They enter the code from their app or one of their recovery codes.
@@ -83,7 +85,10 @@ Staff who sign in with a password and have not set up two-factor lose their staf
 
 A few actions ask for a fresh code in a **Confirm it's you** dialog, or the password when two-factor is off:
 
+- Setting up two-factor.
 - Changing someone's roles.
+- Inviting staff when the email already has an account, and removing staff.
+- Creating or editing an [API key](/settings/api-keys).
 - Deleting a board.
 - Handing over primary ownership.
 - Approving a staff change that waits for an owner.

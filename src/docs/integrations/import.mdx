@@ -29,9 +29,9 @@ Import brings your existing backlog into UserCue so you do not start with an emp
 
 ## Columns
 
-UserCue recognizes these headers, ignoring case. Any other header can be mapped by hand.
+UserCue recognises these headers, ignoring case. Any other header can be mapped by hand.
 
-| Field | Recognized headers |
+| Field | Recognised headers |
 | --- | --- |
 | Title (required) | `title`, `post title`, `name`, `feature`, `feature name`, `idea`, `subject`, `summary` |
 | Details | `details`, `description`, `body`, `content`, `text`, `post details`, `feature description` |
@@ -91,6 +91,7 @@ Separately, a row with a created date is skipped when a suggestion on the same b
 - No notifications. Imports do not send chat messages, emails, or webhooks, so a large import never spams your team. The exception is an [auto-reply](/settings/auto-replies) with **Also reply to imported posts** turned on, which replies to imported posts with its tag and notifies their authors.
 - No attachments, comments, or changelog entries. Only suggestions come across.
 - No automatic assignment. Imported suggestions start unassigned.
+- No [project management](/integrations/project-management) cards, even when cards are made for every new suggestion. Create them by hand from the Card row.
 
 Each import is recorded in the [audit log](/settings/audit-log) as `import.posts` with the number of suggestions created.
 

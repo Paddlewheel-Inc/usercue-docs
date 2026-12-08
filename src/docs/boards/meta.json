@@ -3,9 +3,12 @@
     "index",
     "suggestions",
     "comments",
+    "formatting",
     "duplicates",
     "tags",
     "following",
-    "profiles"
+    "profiles",
+    "messages",
+    "recap"
   ]
 }

@@ -1,33 +1,67 @@
 ---
 title: Roadmap
-description: What appears on the public roadmap, and what is left off on purpose.
+description: Which statuses get a column on the public roadmap, how to change the heading and column descriptions, and what is left off on purpose.
 sidebarTitle: Roadmap
 author: brennanp
 ---
 
-The roadmap is `/roadmap`. It is public. It has three lanes:
+The roadmap is `/roadmap`. It is public. Each status with **Show on the roadmap** turned on gets its own column. Out of the box, that gives three columns:
 
-| Lane | Status | What it is for |
+| Column | Description under it | What it is for |
 | --- | --- | --- |
-| Planned | Planned | What you intend to do next |
-| In progress | In Progress | What is being built now |
-| Complete | Complete | What recently shipped |
+| Planned | What we're doing next | What you intend to do next |
+| In Progress | In motion right now | What is being built now |
+| Complete | Recently shipped | What recently shipped |
 
-Open suggestions stay on the feedback board. They are not a promise, so they are not on the roadmap. Closed suggestions are off the roadmap too. Closing something is how you say it will not be done, or that it is no longer relevant.
+By default, Open suggestions stay on the feedback board. They are not a promise, so they are not on the roadmap. Closed suggestions are off the roadmap too. Closing something is how you say it will not be done, or that it is no longer relevant.
+
+## Choose the columns
+
+Columns are set per status under Settings, Workflow. You need Workspace settings. Select a public status to edit it:
+
+| Option | What it does |
+| --- | --- |
+| **Show on the roadmap** | Gives the status its own column on the public roadmap |
+| **Column description** | The line under the status name, up to 80 characters. Leave it empty to use the default for its stage |
+
+- Statuses in the Planned, In Progress, and Complete stages stay on the roadmap until you clear **Show on the roadmap**. Statuses in the Open and Closed stages are off until you tick it.
+- Custom statuses can have columns too, such as Under review or Shipped to beta. See [Custom statuses](/workspace/statuses#custom-statuses).
+- [Private statuses](/workspace/statuses#private-statuses) never appear on the roadmap.
+- Columns follow the order of the statuses in Settings, Workflow.
+- Up to three columns sit side by side. With more than three, the roadmap scrolls sideways.
+
+The default description for the Open stage is "Ideas we're thinking about", and for the Closed stage "Not going ahead for now". The other three are in the table above.
+
+If no status is on the roadmap, the page says "Nothing on the roadmap yet". Staff with Workspace settings also see a link to Settings, Workflow.
+
+## Heading and introduction
+
+Under **Roadmap page** in Settings, Workflow, change the text above the columns. Leave a field empty to use the default.
+
+| Field | Default | Limit |
+| --- | --- | --- |
+| Heading | Roadmap | 60 characters |
+| Introduction | See what the community is stepping towards. | 200 characters |
+
+Select **Save roadmap page** to apply them.
 
 ## Cards
 
-Each card shows the board, the title, a short excerpt of the description, the author, the vote count, and up to three tags. The vote button on the card is the same vote as on the board. Changing status in the workspace moves the card to another lane. You do not drag cards on the roadmap.
+Each card shows the board, the title, a short excerpt of the description, the author, the vote count, and up to three tags. The vote button on the card is the same vote as on the board. Changing status in the workspace moves the card to another column.
 
-The lanes include every board. The board name on the card is how you tell them apart. Each lane shows **Load more** when it has more cards, and its count includes the whole lane. Archived suggestions, and suggestions on boards or posts a visitor cannot see, are left out.
+People with the Change post status permission can also drag a card to another column. That sets the suggestion to the column's status, and a message confirms the move. It is the same as changing the status in the workspace, so followers, chat, webhooks, and linked project cards hear about it straight away. To undo a move, drag the card back. Dragging needs a mouse or trackpad, and [embedded roadmaps](/integrations/embeds) never allow it.
+
+The columns include every board. The board name on the card is how you tell them apart. Each column shows **Load more** when it has more cards, and its count includes the whole column. Archived suggestions, and suggestions on boards or posts a visitor cannot see, are left out.
+
+**New**, at the top of the roadmap, opens the form for a new suggestion.
 
 ## When a card appears
 
-Move the suggestion to Planned, In Progress, or Complete in the workspace. The roadmap updates from that status. There is no separate "publish to roadmap" switch.
+Move the suggestion to a status that has a roadmap column. The roadmap updates from that status. There is no separate "publish to roadmap" switch for a suggestion.
 
-If assignment is Automatic, the moment you set Planned also assigns the next staff member. That assignment is not printed on the public card. See [Statuses and assignment](/workspace/statuses).
+If assignment is Automatic, the moment you set a status in the Planned stage also assigns the next staff member. That assignment is not printed on the public card. See [Statuses and assignment](/workspace/statuses#assignment).
 
 ## What to read next
 
-- [Statuses and assignment](/workspace/statuses) explains how suggestions move between lanes.
+- [Statuses and assignment](/workspace/statuses) explains stages, custom statuses, and how suggestions move between columns.
 - [Suggestions](/boards/suggestions) are the items that appear on roadmap cards.

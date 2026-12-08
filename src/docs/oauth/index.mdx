@@ -4,26 +4,45 @@ description: How connected sign-in works, which accounts it matches, and what th
 sidebarTitle: OAuth
 ---
 
-Authentication is a settings tab. You need Workspace settings.
+Authentication is at `/admin/settings/auth`. You need Workspace settings to open it.
 
-UserCue can use GitHub, Discord, Google, Roblox, and Azure (Microsoft accounts). Each one is optional. Email and password still works for the owner and for anyone you invited. OAuth does not replace that.
+UserCue can use GitHub, Discord, Google, Roblox, and Azure (Microsoft accounts). Each one is optional. Email and password still works for the owner and for anyone you invited, unless you tick **Require a connected account. Email and password stay off the login page.** at the top of the tab.
 
 There are two sign-in pages:
 
-- `/signin` is for the public board. The copy is "Use a connected account to post and comment."
+- `/signin` is for the public board. The copy is "Use a connected account to post, vote and comment."
 - `/login` is the workspace login. It has the same providers, plus email and password.
 
-If no provider is enabled, the public sign-in page tells people that sign-in is not configured and points staff at `/login`.
+Each enabled provider shows a **Continue with** button, such as **Continue with GitHub**. If no provider is enabled, the public sign-in page says "Sign-in isn't configured yet." and links staff to `/login`.
+
+## Providers
+
+The consoles differ. The UserCue side is the same: paste the redirect URL into the console, then paste the client ID and secret back into the provider's card.
+
+| Provider | Console | Redirect field in the console | Scopes UserCue asks for | Email UserCue uses |
+| --- | --- | --- | --- | --- |
+| [GitHub](/oauth/github) | [GitHub developer settings](https://github.com/settings/developers) | Authorization callback URL | `read:user`, `user:email` | A verified address, the primary one first |
+| [Discord](/oauth/discord) | [Discord developer portal](https://discord.com/developers/applications) | Redirects | `identify`, `email` | A verified address |
+| [Google](/oauth/google) | [Google Cloud credentials](https://console.cloud.google.com/apis/credentials) | Authorized redirect URIs | `openid`, `email`, `profile` | A verified Gmail or Google Workspace address |
+| Roblox | [Roblox credentials](https://create.roblox.com/dashboard/credentials) | Redirect URLs | `openid`, `profile` | None |
+| Azure | [Azure app registrations](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) | Redirect URI | `openid`, `email`, `profile`, `User.Read` | None |
+
+GitHub, Discord, and Google have their own setup guides. For the other two, the card gives the key detail:
+
+- **Roblox:** "Roblox does not share an email. A new account is created from the Roblox user id."
+- **Azure:** "Use a multitenant app registration. Personal and work Microsoft accounts both sign in through the common endpoint." Like Google, Azure shows an account picker.
+
+The **Console** link on each card opens the provider's console.
 
 ## What you store
 
-For each provider you save a client ID and a client secret. The secret is encrypted at rest. The form never shows it again. After the first save, the field says to leave it blank to keep the current secret, and a short SHA-256 prefix is shown so you can see that one is stored.
+For each provider you save a **Client ID** and a **Client secret**, then select **Add**. The secret is hashed and encrypted at rest, and the form never shows it again. After the first save, the secret field shows "Keep current secret", so leave it blank unless you are replacing the secret. Under the provider's name, the card shows Enabled, Saved, currently off, or Not configured.
 
-Removing a provider deletes the stored secret. People who already signed in with it keep their UserCue account. They just cannot use that button until you connect it again.
+**Remove** asks you to confirm, then deletes the stored secret. People who already signed in with that provider keep their UserCue account. They cannot use that button until you connect it again.
 
 ## The redirect URL
 
-Each provider card shows a URL to paste into that provider's console. It looks like this:
+Each provider card shows a URL to paste into that provider's console, labelled with the console's own name for the field, such as "Paste this into Authorization callback URL". It looks like this:
 
 ```text
 https://your-domain.example/api/auth/oauth/github/callback
@@ -35,16 +54,18 @@ The path is different per provider: `github`, `discord`, `google`, `roblox`, or 
 
 ## The two checkboxes
 
-Enable this method puts the button on both sign-in pages. Off hides the button. Saved credentials stay until you remove the provider.
+**Enable this method** puts the button on both sign-in pages. Off hides the button. Saved credentials stay until you remove the provider.
 
-Allow new team accounts is only about the workspace login.
+**Allow new team accounts** (the label names the provider, such as "Allow new team accounts from GitHub") is only about the workspace login.
 
 - Off, which is the default: someone can use this provider on `/login` only if their email or their provider account is already linked to a UserCue user. Otherwise they see "No team account is linked to this login." Use this when staff are invited, and a random GitHub user should not become staff.
-- On: a brand new person who uses this provider on `/login` is created as Staff and sent to the workspace. Turn this on only if everyone who can pass that provider's login should join the dashboard.
+- On: a brand new person who uses this provider on `/login` is created as Staff and sent to the workspace. Turn this on only if everyone who can pass that provider's login should join the dashboard. New team accounts count towards your plan's staff seats.
 
-Public sign-in is separate. On `/signin`, a new person is created as a Member even when "Allow new team accounts" is off. Members can post and comment as themselves. They do not get Dashboard access.
+Only someone who could invite staff without an owner's approval can turn on Allow new team accounts. That means Manage staff and every permission the Staff role has. While [owner approval](/settings/security#owner-approval) is on, it also means being an owner. Anyone else sees "Only someone who can invite staff without owner approval can allow new team accounts."
 
-GitHub, Discord, and Google are asked for an email. Roblox does not share one, so a new account is created from the Roblox user ID. Other providers can also create a Member account without an email.
+Public sign-in is separate. On `/signin`, a new person is created as a Member even when Allow new team accounts is off. Members can post and comment as themselves. They do not get Dashboard access.
+
+Any provider can create a new account without an email. UserCue then knows the person only by their provider account. Roblox and Azure never share an email with UserCue, so their accounts are always created this way.
 
 ## What a successful login does
 
@@ -53,21 +74,26 @@ UserCue exchanges the code, finds an existing user, or creates one as described 
 - The provider account is already linked to it, or
 - The provider vouches for the email address: GitHub or Discord confirms it, or Google verifies a Gmail or Google Workspace address it controls.
 
-To link Microsoft, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first and connect the provider from your account page. Connect the owner's sign-in method before you turn on sign-in with connected accounts only.
+To link Azure, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first. Then select **Link** next to the provider under **Connected accounts** on your account page. Link the owner's sign-in method before you turn on Require a connected account.
 
-After that, UserCue stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. Then it sends workspace logins to `/admin` and board logins back to the board.
+After that, UserCue stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. A Discord sign-in also runs [Discord role sync](/integrations/discord-roles) when it is on. Then UserCue sends workspace logins to `/admin` and board logins back to the board.
 
 A denied or expired attempt returns to the sign-in page with the error. The state cookie lasts 10 minutes.
 
-## Provider guides
+## Troubleshooting
 
-The consoles differ. The UserCue side is the same: paste the redirect URL, then paste the client ID and secret back.
-
-- [GitHub](/oauth/github)
-- [Discord](/oauth/discord)
-- [Google](/oauth/google)
+| Message | What it means |
+| --- | --- |
+| No team account is linked to this login. | On `/login`, no UserCue user matches this account, and Allow new team accounts is off |
+| This sign-in method needs setting up again. Ask your workspace administrator to save its client secret again. | `SECRET_KEY` or `DATA_DIR/.secret` changed after the client secret was saved, so UserCue can't read it. Paste the client secret into the provider's card and save, or restore the old key. The server log names the key as the cause. |
+| Ask your workspace administrator to set the public address for connected sign-in. | The server runs in production without `PUBLIC_URL` |
+| Sign-in expired. Try again. | More than 10 minutes passed between leaving UserCue and coming back, or the browser lost the sign-in cookie |
+| The provider denied access. | The person cancelled on the provider's consent screen, or the provider refused |
+| That login is already linked to another account. | Linking from the account page, with a provider account that belongs to another UserCue user |
+| Could not complete sign-in. | Another failure, such as a wrong client secret. The server log has the details. |
 
 ## What to read next
 
 - [Settings](/settings) is where authentication is configured.
 - [Environment variables](/getting-started/environment) explains `PUBLIC_URL` and `SECRET_KEY`.
+- [Discord role sync](/integrations/discord-roles) gives Discord users roles that match your server.

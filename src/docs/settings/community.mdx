@@ -1,10 +1,10 @@
 ---
 title: Community
-description: Reports from your community, pinned suggestions, posting guidelines, and archiving finished suggestions.
+description: Reports from your community, pinned suggestions, posting guidelines, archiving finished suggestions, the visitor guide, online indicators, and the yearly recap.
 sidebarTitle: Community
 ---
 
-Community is at `/admin/settings/community`. You need Workspace settings or Manage boards to open it. Posting guidelines need Manage boards. Reports and Auto-archive need Workspace settings.
+Community is at `/admin/settings/community`. You need Workspace settings or Manage boards to open it. Posting guidelines need Manage boards. Everything else on the page needs Workspace settings.
 
 ## Reports
 
@@ -70,9 +70,44 @@ Pinned suggestions are skipped. The check runs every 15 minutes.
 
 Staff with Edit posts can also archive or restore a suggestion by hand from **More actions**, with **Archive** and **Unarchive**. Changing the status of an archived suggestion restores it. A suggestion restored by hand is not archived again until it reaches a finished status again.
 
+## Visitor guide
+
+The visitor guide is a card at the top of the board, above the posting guidelines and the new suggestion form. It is titled "How it works" and has three short steps:
+
+- **Share an idea:** write a new post, and vote on a similar one if it shows up while you type.
+- **Vote:** the suggestions with the most votes are listed first.
+- **Follow along:** follow a suggestion to hear when its status changes. While the [changelog](/changelog) is published, this step links to it.
+
+Select **Show first-time visitors how it works** to turn it on. It is on in a workspace created through setup, and the [welcome after setup](/getting-started#welcome) offers the same switch. Workspaces set up before the guide was added have it off.
+
+The card shows to everyone without Dashboard, whether they are signed in or not. A visitor closes it with **Got it** or the close button. The browser remembers this, so the card comes back in another browser or after the site's data is cleared.
+
+## Online indicators
+
+Online indicators show a green dot on the picture of people who are using the site. Select **Let people show when they're online** to allow them. It is on by default.
+
+Nobody shows as online until they choose to. Each person turns on **Show when I'm online** in the Profile section of their account page. It is off for everyone at first, and the option only appears while the workspace switch is on.
+
+The dot shows:
+
+- On a suggestion page, next to the author of the suggestion and the authors of its comments. It refreshes every minute.
+- On the person's [profile](/boards/profiles), next to their picture, with "Online now" after the date they joined.
+
+A person counts as online for five minutes after they last used the site while signed in. The dot never shows for a [hidden profile](/boards/profiles#hide-your-profile) or a suspended account. While a person's profile is hidden, their **Show when I'm online** option shows as cleared and cannot be changed. Their choice comes back when they show their profile again.
+
+Turning the workspace switch off hides every dot and the account option. Each person's choice is kept for when you turn it back on.
+
+## Yearly recap
+
+The yearly recap is a private page for each signed-in person, with what they suggested, the votes they got, and what shipped that year. Under **Year in review**, select **Offer a yearly recap** to turn it on. It is on by default.
+
+While it is on, people open it with **Open your recap** on their account page. The account menu also links to this year's recap in December, and to last year's in January. Turn the switch off to remove both links. The recap page then says "Recaps are turned off".
+
+See [Yearly recap](/boards/recap) for what the recap shows.
+
 ## Audit log
 
-Pins, archiving, dismissed reports, and guideline changes are written to the [audit log](/settings/audit-log).
+Pins, archiving, dismissed reports, guideline changes, and changes to the other settings on this page are written to the [audit log](/settings/audit-log).
 
 ## What to read next
 

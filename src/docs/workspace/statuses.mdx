@@ -1,6 +1,6 @@
 ---
 title: Statuses and assignment
-description: What each status means, how the activity log works, and the three assignment modes.
+description: What each status means, stages and custom statuses, how the activity log works, and the three assignment modes.
 sidebarTitle: Statuses
 author: brennanp
 ---
@@ -9,24 +9,24 @@ Every suggestion has one status.
 
 | Status | Meaning |
 | --- | --- |
-| Open | New, or not yet committed. This is the default. It stays on the feedback board and off the roadmap. |
-| Planned | You intend to do it. It appears on the roadmap. If assignment is Automatic, this is the moment someone is assigned. |
-| In Progress | Work has started. It appears on the roadmap and under On stage on Overview. |
-| Complete | Shipped. It stays on the roadmap in the Complete lane. |
-| Closed | It will not be done, or it no longer applies. It leaves the roadmap. On the suggestion, the status road shows Closed in place of Complete. |
+| Open | New, or not yet committed. This is the default. It stays on the feedback board and, by default, off the roadmap. |
+| Planned | You intend to do it. It has a roadmap column by default. If assignment is Automatic, this is the moment someone is assigned. |
+| In Progress | Work has started. It has a roadmap column by default, and shows under On stage on Overview. |
+| Complete | Shipped. It has a roadmap column by default. |
+| Closed | It will not be done, or it no longer applies. It is off the roadmap by default. On the suggestion, the status road shows Closed in place of Complete. |
 
 Staff with Change post status change the status from the suggestion. Customers cannot.
 
 ## Custom statuses
 
-The five statuses above are the built-in set. Under Settings, Workflow, you can rename each one, change its color and icon, and add your own, such as Under review or Shipped to beta. Names can be up to 40 characters. The icon can be a built-in one or one from your [icon library](/settings/icons).
+The five statuses above are the built-in set. Under Settings, Workflow, you can rename each one, change its colour and icon, and select **Add status** to add your own, such as Under review or Shipped to beta. Names can be up to 40 characters. The icon can be a built-in one or one from your [icon library](/settings/icons). You need Workspace settings.
 
-Every custom status belongs to one of the five categories: Open, Planned, In Progress, Complete, or Closed. The category decides how UserCue treats it.
+Every status belongs to one of five stages: Open, Planned, In Progress, Complete, or Closed. You pick the **Stage** when you add a status, and it cannot be changed afterwards. The list in Settings shows each status's stage, and "On the roadmap" for statuses with a roadmap column. The stage decides how UserCue treats the status.
 
-- The roadmap shows suggestions whose category is Planned, In Progress, or Complete.
-- Automatic assignment runs when a suggestion moves into a Planned category.
-- [Shipped notices](/settings/notifications#follower-alerts) go out when a suggestion reaches a Complete category.
-- The [vote limit](/settings/general#voting) counts suggestions in Open, Planned, and In Progress categories.
+- Statuses in the Planned, In Progress, and Complete stages get a roadmap column until you clear **Show on the roadmap**. Any public status can have one. See [Roadmap](/workspace/roadmap#choose-the-columns).
+- Automatic assignment runs when a suggestion moves into a status in the Planned stage.
+- [Shipped notices](/settings/notifications#follower-alerts) go out when a suggestion reaches a status in the Complete stage.
+- The [vote limit](/settings/general#voting) counts suggestions in the Open, Planned, and In Progress stages.
 
 Status IDs for custom statuses look like `custom_` followed by a random string. The REST API and [webhooks](/integrations/webhooks) use the ID, so read the status list from `GET /api/v1/workflow` instead of hard-coding it. See [Workflow in the API](/api#workflow).
 
@@ -44,7 +44,7 @@ A private status is for steps only your team should see, such as Investigating o
 
 The hearts beside a suggestion are only the status. They show how far it has moved: Open, Planned, In Progress, then Complete or Closed. They do not name a person.
 
-The activity log under the suggestion is the record. Each line is a staff avatar, their name, and the status they set, in order. The first Open, created with the suggestion itself, is left out of that list so the log starts at the first real change.
+The Activity list under the suggestion is the record. Status changes sit between the comments in time order. Each line shows the status icon, who made the change, the status they set, and how long ago, such as "Sam moved this to Planned". The first Open, created with the suggestion itself, is left out so the list starts at the first real change.
 
 ## Assignment
 
@@ -55,14 +55,14 @@ Assignment is a workspace setting, not a per-board setting. It lives in General 
     Nobody can be assigned. The assignee control is hidden on every suggestion, including for staff. Existing assignees are left as they are, but you cannot set or change one while the mode is off.
   </Accordion>
   <Accordion title="Manual">
-    Staff with Change post status pick a person, or clear the assignee. The list is dashboard staff who are not suspended. Customers still do not see a picker. They can see who is assigned when someone is set.
+    Staff with Change post status pick a person from the **Assignee** row, or choose **Unassigned**. The list is dashboard staff who are not suspended. Customers do not see the Assignee row.
   </Accordion>
   <Accordion title="Automatic">
-    UserCue assigns on its own when a suggestion becomes Planned. It walks the eligible staff in a fixed order, remembers the last person it used, and gives the next Planned suggestion to the next person. After the last person, it starts over.
+    UserCue assigns on its own when a suggestion moves into a status in the Planned stage. It walks the eligible staff in a fixed order, remembers the last person it used, and gives the next Planned suggestion to the next person. After the last person, it starts over.
 
     Eligible means: not suspended, and their role includes Dashboard. Changing the status to Planned again later assigns again. Other status changes do not.
 
-    You cannot override the assignee by hand in this mode. The control shows the current person and does not open a menu. To pick people yourself, switch the workspace to Manual.
+    Staff with Change post status can still change the assignee by hand from the **Assignee** row, as in Manual. The next automatic pick carries on from the last person UserCue chose.
   </Accordion>
 </AccordionGroup>
 

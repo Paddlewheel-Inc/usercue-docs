@@ -8,7 +8,7 @@ Backups is at `/admin/settings/backups`. Anyone with Workspace settings can open
 
 ## Download a backup
 
-**Download backup** saves one file with your boards, requests, comments, votes, tags, workflow, changelog, tasks, roles, people, staff page, saved views, GitHub links, validation answers, the audit log, and settings.
+**Download backup** saves the workspace as one file, apart from what is listed under [What is never included](#what-is-never-included).
 
 Select **Include uploaded images and videos** to add your uploads. The tab shows how many files there are and how large they are. With uploads, the backup is a zip that holds `backup.json` and an `uploads/` folder. Without them, it is a JSON file.
 
@@ -19,11 +19,24 @@ Select **Include uploaded images and videos** to add your uploads. The tab shows
 
 The zip is streamed as it is built, so a large download starts straight away.
 
+### What a backup includes
+
+| Area | Included |
+| --- | --- |
+| Boards and posts | Boards, board access, post forms, tags, posting rules, requests, comments, votes, followers, reports, team notes, status changes, merged post links, previews, test invites, and validation answers |
+| Planning | The workflow, tasks, and the changelog |
+| People | Accounts, roles, connected sign-in links, Discord role links, saved views, the staff page, [private messages](/boards/messages), and [team board](/workspace#team-board) notes |
+| Settings | General, branding, community, and security settings, icons, links, auto-replies, [email templates](/settings/notifications#email-templates), and [Discord messages](/settings/notifications#discord-messages) |
+| Links to other tools | GitHub links, and the cards linked in Linear, Jira, or ClickUp |
+| History | The audit log |
+
 ### What is never included
 
-- Passwords, sessions, and two-factor secrets.
-- API keys, invitations, and webhooks.
-- Integration secrets: email, captcha, AI, chat channel, email in, and GitHub keys.
+- Passwords, sessions, two-factor secrets, and recovery codes.
+- API keys, invitations, and webhooks with their signing secrets.
+- Integration settings and their secrets: email, captcha, AI, Slack, Discord, and Teams channels, email in, and GitHub.
+- The [Discord role sync](/integrations/discord-roles) settings, including the bot token. The role links are included.
+- The connection to [Linear, Jira, or ClickUp](/integrations/project-management), including its credentials. The card links are included.
 
 Connected sign-in links are included, so people who sign in with GitHub, Discord, Google, or another provider keep doing so after a restore.
 
@@ -41,8 +54,18 @@ Restoring replaces everything the backup covers. It cannot be undone, so downloa
 What stays as it was:
 
 - You stay signed in as an owner, with your password, sessions, and API keys.
-- Integration settings on this server, such as email and GitHub, are not touched.
+- Integration settings on this server, such as email, GitHub, webhooks, Discord role sync, and the project management connection, are not touched.
 - Upload files already on the server are kept.
+
+What a restore clears on this server:
+
+- Everyone else's sessions and API keys.
+- Pending invites, approval requests, notifications, and unused password reset links.
+- Emails held back by the [email limits](/settings/notifications#email-limits), and follower emails and webhook deliveries still waiting to go out.
+- The links to messages already posted in Discord. The next change to a restored suggestion posts a new Discord message instead of editing the old one, and editing a restored changelog update leaves its Discord message as it was.
+- The record of which suggestions have sent a shipped notice, so voters can hear a second time that a restored suggestion shipped.
+
+Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff).
 
 A server refuses a backup made by a newer version of UserCue. Update first, then restore.
 

@@ -12,10 +12,10 @@ A task has these fields.
 | Field | Options |
 | --- | --- |
 | Status | To do, In progress, Blocked, Done, or Cancelled |
-| Priority | None, Low, Medium, High, or Urgent |
+| Priority | No priority, Low, Medium, High, or Urgent |
 | Manager | The staff member who owns the outcome, or no one |
 | Members | Any number of staff who are working on it |
-| Health | None, On track, At risk, or Delayed. Set it from the properties card. It clears when the task is done or cancelled |
+| Health | No health, On track, At risk, or Delayed. Set it from the properties card. It clears when the task is done or cancelled |
 | Due date | Optional, picked from a calendar. Open tasks past their date show in red |
 | Requests | Link any number of requests the task is about |
 
@@ -55,8 +55,13 @@ You are never notified about your own actions.
 
 ## Permissions
 
-Every staff member can view, create, and edit tasks, and comment. Deleting a task is limited to the person who created it and anyone with the **Manage tasks** permission, which also lets them delete other people's task comments. It is included in new Staff roles, and existing roles that can manage posts receive it when you upgrade. Change it any time under **Settings → Roles**.
+Every staff member can view, create, and edit tasks, and comment. Deleting a task is limited to the person who created it and anyone with the **Manage tasks** permission, which also lets them delete other people's task comments. It is included in new Staff roles, and existing roles that can manage posts receive it when you upgrade. Change it any time under Settings, Roles.
 
 ## Use it from the API
 
 Tasks are available at `/api/v1/tasks` with the same key permissions as the app. See [the API reference](/api#tasks).
+
+## What to read next
+
+- [Workspace](/workspace) shows where your tasks appear on Overview.
+- [Roles](/settings/roles#permissions) covers Manage tasks and the other permissions.
