@@ -243,6 +243,7 @@ function ThumbTrack({
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
         viewBox={`0 0 ${computed.width} ${computed.height}`}
         className="absolute transition-[clip-path]"
         style={{
@@ -299,6 +300,7 @@ export function TOCItem({
       svg: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
           className={cn(
             "absolute -top-1.5 inset-s-0 bottom-0 h-[calc(100%+--spacing(1.5))] -z-1 rtl:-scale-x-100",
             l1 !== l2 && "h-full bottom-1.5",

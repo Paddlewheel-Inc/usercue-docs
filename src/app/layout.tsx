@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { Banner } from "@/components/banner";
 import { DocsLayout } from "@/layouts/spacious";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";

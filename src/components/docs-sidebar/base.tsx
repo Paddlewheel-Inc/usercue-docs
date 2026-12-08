@@ -144,6 +144,13 @@ export function useFolder() {
   return use(FolderContext);
 }
 
+function useParentFolder() {
+  const folder = use(FolderContext);
+  if (!folder)
+    throw new Error("Folder triggers and links must be inside SidebarFolder");
+  return folder;
+}
+
 export function useFolderDepth() {
   return use(FolderContext)?.depth ?? 0;
 }
@@ -212,7 +219,10 @@ export function SidebarDrawerOverlay(props: ComponentProps<"div">) {
   if (open && hidden) setHidden(false);
   if (mode !== "drawer" || hidden) return;
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a backdrop for pointers; the drawer's own trigger closes it from the keyboard
+    // biome-ignore lint/a11y/useKeyWithClickEvents: as above
     <div
+      aria-hidden="true"
       data-state={open ? "open" : "closed"}
       onClick={() => setOpen(false)}
       onAnimationEnd={() => {
@@ -364,7 +374,7 @@ export function SidebarFolderTrigger({
   children,
   ...props
 }: CollapsibleTriggerProps) {
-  const { open, collapsible } = use(FolderContext)!;
+  const { open, collapsible } = useParentFolder();
 
   if (collapsible) {
     return (
@@ -392,7 +402,7 @@ export function SidebarFolderLink({
   active?: boolean;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const { open, setOpen, collapsible } = use(FolderContext)!;
+  const { open, setOpen, collapsible } = useParentFolder();
   const { prefetch } = useSidebar();
 
   useAutoScroll(active, ref);

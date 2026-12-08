@@ -85,6 +85,7 @@ export function Banner({
       ) : null}
       {globalKey ? (
         <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: hides a dismissed banner before first paint; globalKey comes from the id prop, not from visitors
           dangerouslySetInnerHTML={{
             __html: `if (localStorage.getItem('${globalKey}') === 'true') document.documentElement.classList.add('${globalKey}');`,
           }}

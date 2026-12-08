@@ -37,6 +37,7 @@ function IconLinks({ className }: { className?: string }) {
     (item, i) =>
       item.type === "icon" && (
         <LinkItem
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
           key={i}
           item={item}
           aria-label={item.label}
@@ -157,6 +158,7 @@ function OptionsMenu() {
               <div className="flex flex-col p-1 lg:hidden">
                 {iconLinks.map((item, i) => (
                   <Menu.LinkItem
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
                     key={i}
                     closeOnClick
                     render={<Link href={item.url} external={item.external} />}

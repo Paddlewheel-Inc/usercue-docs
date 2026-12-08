@@ -73,6 +73,7 @@ export function FullSearchTrigger({
       {t("Search")}
       <div className="ms-auto inline-flex gap-0.5">
         {hotKey.map((k, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
           <kbd key={i} className="rounded-md bg-fd-background px-1.5">
             {k.display}
           </kbd>

@@ -268,10 +268,11 @@ function ActiveHeading({
   const items = Base.useTOCItems();
   const active = useTOCSelector(selectTopmost);
   const [shown, setShown] = useState({ item: active, roll: 1 });
+  const position = (item: typeof active) => (item ? items.indexOf(item) : -1);
   if (shown.item !== active) {
     setShown({
       item: active,
-      roll: items.indexOf(active!) >= items.indexOf(shown.item!) ? 1 : -1,
+      roll: position(active) >= position(shown.item) ? 1 : -1,
     });
   }
 

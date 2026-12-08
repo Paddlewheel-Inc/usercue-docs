@@ -65,22 +65,21 @@ export function ThemeSwitch({
 
     return (
       <button
+        type="button"
         className={container}
         aria-label={t("Toggle Theme", { note: "aria-label" })}
         onClick={() => handleThemeChange(value === "light" ? "dark" : "light")}
         data-theme-toggle=""
       >
-        {themes.map(([key, Icon]) => {
-          if (key === "system") return;
-
-          return (
+        {themes
+          .filter(([key]) => key !== "system")
+          .map(([key, Icon]) => (
             <Icon
               key={key}
               fill="currentColor"
               className={cn(itemVariants({ active: value === key }))}
             />
-          );
-        })}
+          ))}
       </button>
     );
   }
@@ -90,6 +89,7 @@ export function ThemeSwitch({
   return (
     <div className={container} data-theme-toggle="" {...props}>
       <button
+        type="button"
         aria-label={themeAriaLabels.light}
         className={cn(itemVariants({ active: value === "light" }))}
         onClick={() => handleThemeChange("light")}
@@ -97,6 +97,7 @@ export function ThemeSwitch({
         <Sun className="size-full" fill="currentColor" />
       </button>
       <button
+        type="button"
         aria-label={themeAriaLabels.dark}
         className={cn(itemVariants({ active: value === "dark" }))}
         onClick={() => handleThemeChange("dark")}
@@ -104,6 +105,7 @@ export function ThemeSwitch({
         <Moon className="size-full" fill="currentColor" />
       </button>
       <button
+        type="button"
         aria-label={themeAriaLabels.system}
         className={cn(itemVariants({ active: value === "system" }))}
         onClick={() => handleThemeChange("system")}

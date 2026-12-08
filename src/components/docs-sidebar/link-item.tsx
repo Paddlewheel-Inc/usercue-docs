@@ -56,6 +56,7 @@ export function createLinkItemRenderer({
           )}
           <SidebarFolderContent>
             {item.items.map((child, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
               <SidebarLinkItem key={i} item={child} />
             ))}
           </SidebarFolderContent>

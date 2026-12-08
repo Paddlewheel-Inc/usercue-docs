@@ -32,45 +32,43 @@ async function PageContent({
     : undefined;
 
   return (
-    <>
-      <DocsPage toc={page.data.toc} full={page.data.full}>
-        <DocsTitle>{page.data.title}</DocsTitle>
-        <DocsDescription>{page.data.description}</DocsDescription>
-        {author && (
-          <div className="not-prose flex items-center gap-3">
-            <Image
-              src={author.avatar}
-              alt={author.name}
-              width={36}
-              height={36}
-              className="rounded-full ring-1 ring-fd-border"
-              unoptimized
-            />
-            <div className="flex flex-col leading-tight">
-              <span className="text-xs text-fd-muted-foreground">
-                Authored by
-              </span>
-              <a
-                href={author.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-medium text-fd-foreground underline-offset-4 hover:underline"
-              >
-                {author.name}
-              </a>
-            </div>
-          </div>
-        )}
-        <InlineTOC items={page.data.toc}>Table of Contents</InlineTOC>
-        <DocsBody>
-          <MDX
-            components={getMDXComponents({
-              a: createRelativeLink(source, page),
-            })}
+    <DocsPage toc={page.data.toc} full={page.data.full}>
+      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsDescription>{page.data.description}</DocsDescription>
+      {author && (
+        <div className="not-prose flex items-center gap-3">
+          <Image
+            src={author.avatar}
+            alt={author.name}
+            width={36}
+            height={36}
+            className="rounded-full ring-1 ring-fd-border"
+            unoptimized
           />
-        </DocsBody>
-      </DocsPage>
-    </>
+          <div className="flex flex-col leading-tight">
+            <span className="text-xs text-fd-muted-foreground">
+              Authored by
+            </span>
+            <a
+              href={author.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-medium text-fd-foreground underline-offset-4 hover:underline"
+            >
+              {author.name}
+            </a>
+          </div>
+        </div>
+      )}
+      <InlineTOC items={page.data.toc}>Table of Contents</InlineTOC>
+      <DocsBody>
+        <MDX
+          components={getMDXComponents({
+            a: createRelativeLink(source, page),
+          })}
+        />
+      </DocsBody>
+    </DocsPage>
   );
 }
 

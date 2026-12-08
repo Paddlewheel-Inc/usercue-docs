@@ -124,6 +124,7 @@ export function SidebarDrawer() {
               (item, i) =>
                 item.type === "icon" && (
                   <LinkItem
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
                     key={i}
                     item={item}
                     aria-label={item.label}
@@ -218,34 +219,34 @@ function TabsMenu() {
           className="z-50"
         >
           <Menu.Popup className="flex flex-col w-[calc(var(--anchor-width)+--spacing(2))] max-h-(--available-height) overflow-y-auto p-1 rounded-2xl border bg-fd-popover text-sm text-fd-popover-foreground shadow-lg outline-none origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-97 data-ending-style:duration-100 motion-reduce:transition-none">
-            {options.map((tab, i) => {
-              if (tab.unlisted && tab !== selected) return;
-
-              return (
-                <Menu.LinkItem
-                  key={i}
-                  closeOnClick
-                  render={<Link href={tab.url} {...tab.props} />}
-                  className={cn(
-                    "flex w-full min-h-9 items-start gap-3 rounded-lg px-[calc(--spacing(2.5)-1px)] py-2 text-start outline-none transition-colors duration-100 data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0",
-                    tab.props?.className,
-                  )}
-                >
-                  <TabIcon tab={tab} className="mt-0.5" />
-                  <span className="flex flex-col flex-1 min-w-0">
-                    <span className="truncate font-medium">{tab.title}</span>
-                    {tab.description && (
-                      <span className="truncate text-xs text-fd-muted-foreground">
-                        {tab.description}
-                      </span>
+            {options
+              .filter((tab) => !tab.unlisted || tab === selected)
+              .map((tab) => {
+                return (
+                  <Menu.LinkItem
+                    key={tab.url}
+                    closeOnClick
+                    render={<Link href={tab.url} {...tab.props} />}
+                    className={cn(
+                      "flex w-full min-h-9 items-start gap-3 rounded-lg px-[calc(--spacing(2.5)-1px)] py-2 text-start outline-none transition-colors duration-100 data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0",
+                      tab.props?.className,
                     )}
-                  </span>
-                  {tab === selected && (
-                    <CheckIcon className="mt-0.5 text-fd-primary" />
-                  )}
-                </Menu.LinkItem>
-              );
-            })}
+                  >
+                    <TabIcon tab={tab} className="mt-0.5" />
+                    <span className="flex flex-col flex-1 min-w-0">
+                      <span className="truncate font-medium">{tab.title}</span>
+                      {tab.description && (
+                        <span className="truncate text-xs text-fd-muted-foreground">
+                          {tab.description}
+                        </span>
+                      )}
+                    </span>
+                    {tab === selected && (
+                      <CheckIcon className="mt-0.5 text-fd-primary" />
+                    )}
+                  </Menu.LinkItem>
+                );
+              })}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -300,6 +301,7 @@ function SidebarItems() {
       />
       {links.map((item, i) => (
         <SidebarLinkItem
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
           key={i}
           item={item}
           className={cn(i === links.length - 1 && "mb-6")}

@@ -44,11 +44,16 @@ export function createPageTreeRenderer({
   SidebarItem,
 }: InternalComponents) {
   function renderList(nodes: PageTree.Node[]) {
+    // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
     return nodes.map((node, i) => <PageTreeNode key={i} node={node} />);
   }
 
   function PageTreeNode({ node }: { node: PageTree.Node }) {
-    const { Separator, Item, Folder, pathname } = use(RendererContext)!;
+    const renderer = use(RendererContext);
+    if (!renderer)
+      throw new Error("PageTreeNode must be used inside its renderer");
+    const { Separator, Item, Folder, pathname } = renderer;
+    const path = useTreePath();
 
     if (node.type === "separator") {
       if (Separator) return <Separator item={node} />;
@@ -61,8 +66,6 @@ export function createPageTreeRenderer({
     }
 
     if (node.type === "folder") {
-      // eslint-disable-next-line react-hooks/rules-of-hooks -- assume node type unchanged
-      const path = useTreePath();
       if (Folder)
         return <Folder item={node}>{renderList(node.children)}</Folder>;
 

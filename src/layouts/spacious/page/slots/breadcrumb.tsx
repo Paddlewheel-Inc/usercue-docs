@@ -55,6 +55,7 @@ export function Breadcrumb({
       {...props}
     >
       {items.map((item, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed for the page and never reordered
         <Fragment key={i}>
           {i > 0 && (
             <span className="shrink-0 text-fd-muted-foreground/50">/</span>
