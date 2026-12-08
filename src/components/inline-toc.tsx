@@ -1,31 +1,35 @@
-'use client';
+"use client";
 
-import { ChevronDown } from 'lucide-react';
-import type { TOCItemType } from 'fumadocs-core/toc';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import type { ComponentProps } from 'react';
-import { cn } from '../lib/cn';
-import { useTranslations } from '@fuma-translate/react';
+import { useTranslations } from "@fuma-translate/react";
+import type { TOCItemType } from "fumadocs-core/toc";
+import { ChevronDown } from "lucide-react";
+import type { ComponentProps } from "react";
+import { cn } from "../lib/cn";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./ui/collapsible";
 
 export interface InlineTocProps extends ComponentProps<typeof Collapsible> {
   items: TOCItemType[];
 }
 
 export function InlineTOC({ items, className, ...props }: InlineTocProps) {
-  const t = useTranslations({ note: 'inline table of contents' });
+  const t = useTranslations({ note: "inline table of contents" });
 
   return (
     <Collapsible
       {...props}
       className={(s) =>
         cn(
-          'not-prose rounded-lg border bg-fd-card text-fd-card-foreground',
-          typeof className === 'function' ? className(s) : className,
+          "not-prose rounded-lg border bg-fd-card text-fd-card-foreground",
+          typeof className === "function" ? className(s) : className,
         )
       }
     >
       <CollapsibleTrigger className="group inline-flex w-full items-center justify-between px-4 py-2.5 font-medium">
-        {props.children ?? t('Table of Contents')}
+        {props.children ?? t("Table of Contents")}
         <ChevronDown className="size-4 transition-transform duration-200 group-data-open:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent>

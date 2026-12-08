@@ -1,7 +1,7 @@
-import { defineDocs } from 'fumadocs-mdx/macro';
-import { loader } from 'fumadocs-core/source';
-import { frontmatterSchema } from 'fumadocs-mdx/config';
-import z from 'zod';
+import { loader } from "fumadocs-core/source";
+import { frontmatterSchema } from "fumadocs-mdx/config";
+import { defineDocs } from "fumadocs-mdx/macro";
+import z from "zod";
 
 export const docs = defineDocs({
   dir: "src/docs",
@@ -14,6 +14,6 @@ export const docs = defineDocs({
 });
 
 export const source = loader({
-  baseUrl: '/',
+  baseUrl: "/",
   source: docs.toFumadocsSource(),
 });

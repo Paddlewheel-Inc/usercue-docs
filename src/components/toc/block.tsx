@@ -1,14 +1,19 @@
-'use client';
-import * as Primitive from 'fumadocs-core/toc';
-import { type ComponentProps, useEffect, useRef } from 'react';
-import { cn } from '../../lib/cn';
-import { mergeRefs } from '../../lib/merge-refs';
+"use client";
+import * as Primitive from "fumadocs-core/toc";
+import { type ComponentProps, useEffect, useRef } from "react";
+import { cn } from "../../lib/cn";
+import { mergeRefs } from "../../lib/merge-refs";
 
-export { TOCEmpty } from './default';
+export { TOCEmpty } from "./default";
 
-export type TOCItemsProps = ComponentProps<'div'>;
+export type TOCItemsProps = ComponentProps<"div">;
 
-export function TOCItems({ ref, className, children, ...props }: TOCItemsProps) {
+export function TOCItems({
+  ref,
+  className,
+  children,
+  ...props
+}: TOCItemsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
   const tocInfo = Primitive.useTOC();
@@ -35,15 +40,19 @@ export function TOCItems({ ref, className, children, ...props }: TOCItemsProps) 
       if (top === -1) return;
       block.style.clipPath = `inset(${top}px 0 ${height - bottom}px round 8px)`;
       // place the block instantly at first, only animate the changes after
-      if (!block.hasAttribute('data-ready'))
-        requestAnimationFrame(() => block.setAttribute('data-ready', ''));
+      if (!block.hasAttribute("data-ready"))
+        requestAnimationFrame(() => block.setAttribute("data-ready", ""));
     };
 
     const observer = new ResizeObserver(() => {
       positions.clear();
-      for (const anchor of container.getElementsByTagName('a')) {
-        const href = anchor.getAttribute('href');
-        if (href) positions.set(href, [anchor.offsetTop, anchor.offsetTop + anchor.offsetHeight]);
+      for (const anchor of container.getElementsByTagName("a")) {
+        const href = anchor.getAttribute("href");
+        if (href)
+          positions.set(href, [
+            anchor.offsetTop,
+            anchor.offsetTop + anchor.offsetHeight,
+          ]);
       }
       height = container.clientHeight;
       update(tocInfo.get());
@@ -60,7 +69,7 @@ export function TOCItems({ ref, className, children, ...props }: TOCItemsProps) 
   return (
     <div
       ref={mergeRefs(containerRef, ref)}
-      className={cn('relative flex flex-col', className)}
+      className={cn("relative flex flex-col", className)}
       {...props}
     >
       <div
@@ -87,7 +96,7 @@ export function TOCItem({
       href={item.url}
       {...props}
       className={cn(
-        'group prose relative py-1 pe-2 text-[0.8125rem]/5 scroll-m-4 text-fd-muted-foreground hover:text-fd-accent-foreground transition-colors wrap-anywhere data-[active=true]:text-fd-primary',
+        "group prose relative py-1 pe-2 text-[0.8125rem]/5 scroll-m-4 text-fd-muted-foreground hover:text-fd-accent-foreground transition-colors wrap-anywhere data-[active=true]:text-fd-primary",
         props.className,
       )}
       style={{

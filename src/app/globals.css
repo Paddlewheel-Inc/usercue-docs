@@ -4,8 +4,11 @@
 @import "fumadocs-ui/css/preset.css";
 
 @theme {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans:
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-fd-background: #fffaf3;
   --color-fd-foreground: #2a241d;
@@ -26,7 +29,8 @@
 
   --usercue-accent: #ff2b87;
   --usercue-accent-soft: #ffe0ee;
-  --usercue-shadow: 0 1px 2px rgb(42 36 29 / 0.04), 0 10px 28px -14px rgb(42 36 29 / 0.14);
+  --usercue-shadow:
+    0 1px 2px rgb(42 36 29 / 0.04), 0 10px 28px -14px rgb(42 36 29 / 0.14);
   --usercue-shadow-lg: 0 18px 50px -24px rgb(42 36 29 / 0.22);
 }
 
@@ -48,8 +52,10 @@
   --color-fd-ring: #ff2b87;
 
   --usercue-accent-soft: rgb(255 43 135 / 0.16);
-  --usercue-shadow: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -16px rgb(0 0 0 / 0.7);
-  --usercue-shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.05), 0 22px 56px -24px rgb(0 0 0 / 0.8);
+  --usercue-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --usercue-shadow-lg:
+    0 0 0 1px rgb(255 255 255 / 0.05), 0 22px 56px -24px rgb(0 0 0 / 0.8);
 }
 
 * {
@@ -85,7 +91,11 @@ body {
 }
 
 .prose :where(a:not([data-card])) {
-  text-decoration-color: color-mix(in srgb, var(--color-fd-primary) 40%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-fd-primary) 40%,
+    transparent
+  );
   text-underline-offset: 3px;
 }
 
@@ -137,8 +147,10 @@ summary {
   *,
   *::before,
   *::after {
+    /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion has to win over every animation and transition */
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    /* biome-ignore-end lint/complexity/noImportantStyles: see above */
   }
 }
