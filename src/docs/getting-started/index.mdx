@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Create the owner account, add a board, invite staff, and share the public board."
+description: "Create the owner account, go through the welcome, add a board, invite staff, and share the public board."
 sidebarTitle: "Quickstart"
 ---
 
@@ -8,16 +8,19 @@ A new database has no accounts. The first visit sends you to `/setup`.
 
 <Steps>
   <Step title="Create the owner">
-    Enter a name, email, and password of at least 8 characters. This account owns the workspace. The Owner role is locked and includes every permission, so you can reach Settings, users, and roles from the start.
+    Enter a name, email, and password of at least 8 characters. This account owns the workspace. The Owner role is locked and includes every permission, so you can reach Settings, users, and roles from the start. Setup also creates a first board called Feature requests.
+  </Step>
+  <Step title="Go through the welcome">
+    UserCue opens a short [welcome](#welcome) at `/admin/welcome`. It names the workspace, asks whether guests can post, and turns the visitor guide and the changelog on or off. Every step can be skipped.
   </Step>
   <Step title="Open the workspace">
-    After setup you land on `/admin`. The sidebar lists statuses, boards, the roadmap, and Settings. Overview is the page with the status hearts and the newest suggestions.
+    When you finish or skip the welcome, you land on `/admin`. The sidebar lists Overview, your tasks, statuses, saved views, boards, the roadmap, and Settings. Overview shows requests by status, the [team board](/workspace#team-board), and the newest suggestions.
   </Step>
-  <Step title="Name the first board">
-    Under Boards, choose New board and type a name, up to 40 characters. UserCue builds a slug from that name and uses it in the public URL, for example `/board/feature-requests`. Renaming the board later changes the label only. The slug, and any links that use it, stay the same.
+  <Step title="Add boards">
+    Feature requests is at `/board/feature-requests`. To add another board, choose **New board** under Boards and type a name, up to 40 characters. UserCue builds a slug from that name and uses it in the public URL. Renaming the board later changes the label only. The slug, and any links that use it, stay the same.
   </Step>
   <Step title="Invite staff">
-    Settings, then Team. Enter their email and choose Invite. You always get a registration link. If invite email is set up, UserCue sends the link as well. They pick their own password from that link and then sign in at `/login`.
+    Settings, then Team. The welcome's **Invite your team** link opens the same page. Enter their email and choose Invite. You always get a registration link. If invite email is set up, UserCue sends the link as well. They pick their own password from that link and then sign in at `/login`.
 
     A new invite joins as Staff. That role can open the workspace, manage suggestions, and manage boards. It cannot change settings, users, or roles until you give those permissions.
   </Step>
@@ -26,13 +29,25 @@ A new database has no accounts. The first visit sends you to `/setup`.
   </Step>
 </Steps>
 
+## Welcome
+
+The welcome is a short setup that opens at `/admin/welcome` once the owner account is created. Until you finish or skip it, opening any workspace page brings you back to it. Only the owner who set up the workspace sees it. Other staff never do, and neither do workspaces that were set up before you upgraded.
+
+| Screen | What it does |
+| --- | --- |
+| Welcome to UserCue | Sets the **Workspace name**, up to 60 characters, and a **Short description**, up to 200. |
+| How people take part | **Let guests post and vote** starts ticked. **Show first-time visitors how it works** turns on the [visitor guide](/settings/community#visitor-guide), a card on the board that explains posting, voting, and following, and also starts ticked. **Publish a changelog** turns on the [changelog](/changelog) and starts unticked. |
+| You’re ready | Links to **Invite your team**, **Choose how people sign in**, **Connect email**, and **Brand your board**, then **View the board** or **Go to the dashboard**. |
+
+On the first two screens, **Continue** saves your choices and **Skip** moves on without saving. **Skip setup** at the top ends the welcome and opens the dashboard. Following any link on the last screen ends it too. Everything the welcome sets can be changed later in Settings.
+
 ## Before you send it to customers
 
 A few settings are worth deciding up front. Each one is explained on its own page.
 
-- [Guests](/settings/general#feedback). Guests can post with only a name until you turn that off. Colour and the logo are under Branding.
+- [Guests](/settings/general#feedback). Guests can post with only a name until you turn that off, in the welcome or in General settings. Colour and the logo are under [Branding](/settings/branding).
 - [Assignment](/settings/general#assignment). Off, manual, or automatic when a suggestion becomes Planned.
-- [Sign-in](/oauth). GitHub, Discord, and Google. Leave them off and the board still works with guest names, or with email and password for staff.
+- [Sign-in](/oauth). GitHub, Discord, Google, Roblox, and Azure (Microsoft accounts). Leave them off and the board still works with guest names, or with email and password for staff.
 - [Tags](/boards/tags). Optional labels you apply to suggestions so a list is easier to scan.
 - [Triage tools](/workspace/triage). Impact and effort scoring is on by default. Turn it off in General if your team does not use it.
 - [Email](/settings/notifications#email-delivery). Needed for invite links by email, password resets, follower alerts, and the weekly digest.
@@ -40,14 +55,14 @@ A few settings are worth deciding up front. Each one is explained on its own pag
 
 ## Local install
 
-You need [Bun](https://bun.com) and PostgreSQL. On first boot the app creates the `usercue` role and database if they are missing.
+You need [Bun](https://bun.com) and PostgreSQL 17. On first boot the app creates the `usercue` role and database if they are missing.
 
 ```bash
 bun install
 bun run dev
 ```
 
-The site is at `http://localhost:5173`. The API is at `http://localhost:3000`. Vite proxies `/api` and `/uploads` to the API.
+The site is at `http://localhost:5173`. The API is at `http://localhost:3000`. Vite proxies `/api`, `/uploads`, and post `.json` addresses to the API.
 
 Set `PUBLIC_URL` to the origin customers use, including `https://`, before you turn on OAuth. The redirect URL UserCue shows in Authentication is built from that origin. If it does not match the provider console, sign-in fails.
 
