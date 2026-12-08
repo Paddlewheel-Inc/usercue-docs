@@ -60,7 +60,10 @@ What stays as it was:
 What a restore clears on this server:
 
 - Everyone else's sessions and API keys.
-- Pending invites, approval requests, and notifications.
+- Pending invites, approval requests, notifications, and unused password reset links.
+- Emails held back by the [email limits](/settings/notifications#email-limits), and follower emails and webhook deliveries still waiting to go out.
+- The links to messages already posted in Discord. The next change to a restored suggestion posts a new Discord message instead of editing the old one, and editing a restored changelog update leaves its Discord message as it was.
+- The record of which suggestions have sent a shipped notice, so voters can hear a second time that a restored suggestion shipped.
 
 Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff).
 
