@@ -1,0 +1,42 @@
+---
+title: Linear and Jira
+description: Link suggestions to Linear or Jira issues, see their live status, and mark them as shipped when the work is done.
+sidebarTitle: Linear and Jira
+---
+
+Linked issues show their live title and status next to any [GitHub](/integrations/github) links in the Development section of a suggestion. When an issue is done, staff can mark the suggestion as shipped in one click. Nothing ships on its own.
+
+## Connect Linear
+
+1. In Linear, open Settings, Account, Security & access, and create a personal API key.
+2. In UserCue, open Settings, Integrations, and paste the key under Linear.
+3. Press **Test connection**.
+
+## Connect Jira Cloud
+
+1. Create an API token at id.atlassian.com, under Security, API tokens.
+2. In UserCue, open Settings, Integrations, and under Jira enter your site address (like `https://your-team.atlassian.net`), the email address of the account, and the token.
+3. Press **Test connection**.
+
+Only Jira Cloud addresses ending in `atlassian.net` are accepted. Keys and tokens are stored encrypted and are never included in backups.
+
+If you already connected Linear or Jira under [Project management](/integrations/project-management), issue links use the same credentials until you add separate ones, and cards it creates are linked automatically.
+
+## Link an issue
+
+Open a suggestion, expand Development, and paste the issue link or its key, like `ABC-123`. If both are connected and you paste a key, choose which one it belongs to. Links are staff only unless you tick **Show this link to everyone**.
+
+Adding, changing, or removing links needs the Edit posts and View development permissions. People who can't see a suggestion never see its links.
+
+## Mark as shipped
+
+When a linked Linear issue is completed, or a Jira issue reaches the Done status category, staff see **Mark as shipped** on the suggestion. Voters get a notice and are asked whether it solved their problem. The Progress timeline lists when each issue was linked and when it was done.
+
+## Instant updates (optional)
+
+Without a webhook, UserCue checks linked issues when someone views them, at most every ten minutes.
+
+- **Linear:** in Linear, open Settings, API, Webhooks, and add a webhook pointing at `https://<your site>/api/linear/webhook` with the Issues event. Paste its signing secret into UserCue.
+- **Jira:** in UserCue, press **Create secret** and copy it. A Jira admin then opens Settings, System, WebHooks, adds a webhook pointing at `https://<your site>/api/jira/webhook` with that secret, and ticks Issue updated and Issue deleted.
+
+UserCue checks each webhook's signature, then reads the issue again from Linear or Jira.

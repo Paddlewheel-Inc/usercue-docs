@@ -74,6 +74,23 @@ After a change:
 
 Restore the old key, or enter each secret again in Settings. If `DATA_DIR/.secret` holds anything other than a 64-character hex key, the server does not start, and the log asks you to restore the key from backup.
 
+When the server starts, it also checks every saved secret and logs one warning naming what it can't read, for example:
+
+```text
+Warning: can't read these saved settings: Google sign-in secret, SMTP password, Two-factor for 3 accounts.
+```
+
+[Settings, Health](/settings/health) shows the same list, with a link to the page that fixes each one.
+
+### Changing the key
+
+1. Keep the current key in place. Stop UserCue if you can.
+2. Generate a new key with `openssl rand -hex 32`.
+3. Run `NEW_SECRET_KEY=<new key> bun run rotate-key` from the app folder. With Docker, run `docker compose run --rm -e NEW_SECRET_KEY=<new key> app bun run rotate-key`.
+4. Set `SECRET_KEY` to the new key and restart.
+
+The command re-encrypts every saved secret in one transaction. If any of them can't be read with the current key, it lists them and changes nothing. Links signed with the old key stop working: unsubscribe links in emails already sent, sign-ins in progress, and captcha challenges already on screen.
+
 ## Outgoing email
 
 Email sends staff invites, the weekly digest, and shipped alerts. You can configure it here or in [Settings](/settings/notifications#email-delivery). Settings saved in the app win over these variables. If both Postbound and SMTP are on, Postbound is used.

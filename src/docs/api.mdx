@@ -200,8 +200,9 @@ Error responses generally include an `error` string. Validation responses may in
 | Sign-in providers | `GET /auth/providers`, `PUT /auth/providers/:provider`, `DELETE /auth/providers/:provider` | `manage_settings` |
 | Integrations | `GET/POST /integrations/webhooks`, `PATCH/DELETE /integrations/webhooks/:id`, `POST /integrations/webhooks/:id/test`, `POST /integrations/import/posts`, `POST /integrations/import/done`, `GET /integrations/audit` | `manage_settings` |
 | Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; people: `dashboard`; write: `manage_posts`; comment/reaction: authenticated key owner |
+| Uploads | `POST /uploads` | Any API key |
 
-Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, uploads, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings you change in Settings for Security, email in, email types and limits, email templates, Discord messages and roles, project management, GitHub, auto-replies, rules, icons, links, branding visibility, error pages, custom CSS, seasonal themes, and the Community options such as online indicators and the yearly recap.
+Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings you change in Settings for Security, email in, email types and limits, email templates, Discord messages and roles, project management, GitHub, auto-replies, rules, icons, links, branding visibility, error pages, custom CSS, seasonal themes, and the Community options such as online indicators and the yearly recap.
 
 A few endpoints sit outside `/api/v1` and need no key. See [Post JSON](#post-json) and [Live updates](#live-updates).
 
@@ -1300,6 +1301,22 @@ Returns the entry fields above, plus `enabled`, `commentsEnabled`, `reactionsEna
 `POST /changelog/:id/reactions`: **Authenticated key owner**
 
 Body: `{ "reaction": "heart" }`. Reaction IDs are `up`, `party`, `heart`, and `rocket`. This toggles that reaction for the key owner and returns `{ "reactions": [...] }`. Reactions must be enabled in workspace settings, otherwise `403`.
+
+## Uploads
+
+### Upload a file
+
+`POST /uploads`: **API key**
+
+Send `multipart/form-data` with the file in a field named `file`. Images can be JPEG, PNG, GIF, or SVG, and videos can be MP4, WebM, or MOV. The size limits are the ones set for the workspace.
+
+```bash
+curl -X POST "$USERCUE_URL/api/v1/uploads" \
+  -H "Authorization: Bearer $USERCUE_API_KEY" \
+  -F "file=@banner.png"
+```
+
+Returns `{ "url": "/api/uploads/..." }` with HTTP `201`. Use the `url` as a changelog `imageUrl`, or in an `<img>` tag in a post or changelog body. Uploads share the limit of 10 requests a minute, and videos are limited to 8 an hour.
 
 ## Integrations
 

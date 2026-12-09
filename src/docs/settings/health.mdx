@@ -1,0 +1,23 @@
+---
+title: Health
+description: Check that email, sign-in, integrations, and saved secrets are working, in one place.
+sidebarTitle: Health
+---
+
+Health is at Settings, Data, Health. You need Workspace settings to open it.
+
+Each connection shows as **OK**, **Not set up**, or **Problem** with a short reason:
+
+- Encryption key: whether saved secrets can be read. See [If the key changes](/getting-started/environment#if-the-key-changes).
+- Outgoing email, through Postbound or SMTP.
+- Email in, through Postbound or IMAP.
+- Each sign-in provider that is turned on.
+- GitHub.
+- Webhooks, with the result of the last delivery.
+- Slack, Discord, and Teams.
+- AI assist.
+- Captcha.
+
+Each problem links to the page that fixes it. Outgoing email, IMAP, and webhooks have a **Test** button that runs the same test as their own settings page.
+
+Health never shows secret values. API keys with Workspace settings can read it at `GET /api/v1/settings/health`.

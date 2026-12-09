@@ -17,6 +17,7 @@
     "roles",
     "security",
     "audit-log",
-    "backups"
+    "backups",
+    "health"
   ]
 }

@@ -1,0 +1,86 @@
+---
+title: Sign in from your app
+description: Let people who are signed in to your product vote and comment without making a separate account.
+sidebarTitle: Sign in from your app
+---
+
+Your server signs a short token that says who the person is. UserCue checks it and signs them in, making an ordinary member account the first time.
+
+## Turn it on
+
+1. Go to Settings, Authentication, Sign in from your app.
+2. Click **Make a signing secret** and store it on your server, for example as `USERCUE_SIGNING_SECRET`. Never put it in browser code.
+3. Tick **Let people sign in from your app**.
+
+## Make a token
+
+Tokens are JSON Web Tokens signed with HS256 using your signing secret. Make a fresh one each time you show a page.
+
+| Claim | Required | Notes |
+| --- | --- | --- |
+| `sub` | Yes | The person's id in your app, up to 200 characters |
+| `name` | Yes | Shown on posts and comments |
+| `iat`, `exp` | Yes | Seconds since 1970. A token can last up to 10 minutes |
+| `jti` | Yes | A unique id. Each token works once |
+| `email` | No | Used to match an existing account and for notifications |
+| `avatarUrl` | No | An https link to their picture |
+| `aud` | No | If set, it must be your board's address, such as `https://feedback.example.com` |
+
+In Node:
+
+```js
+import { createHmac, randomUUID } from "node:crypto";
+
+export function usercueToken(user) {
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const header = encode({ alg: "HS256", typ: "JWT" });
+  const payload = encode({
+    sub: String(user.id),
+    name: user.name,
+    email: user.email,
+    iat: now,
+    exp: now + 300,
+    jti: randomUUID(),
+  });
+  const signature = createHmac("sha256", process.env.USERCUE_SIGNING_SECRET)
+    .update(`${header}.${payload}`)
+    .digest("base64url");
+  return `${header}.${payload}.${signature}`;
+}
+```
+
+## Send people to the board
+
+Link to `https://feedback.example.com/sso?token=TOKEN&next=/`. `next` must be a page on your board, and defaults to `/`.
+
+## Use it in the widget
+
+Add the token to the [embed](/integrations/embeds) script:
+
+```html
+<script src="https://feedback.example.com/api/embed.js" data-sso-token="TOKEN" defer></script>
+```
+
+The widget signs the person in inside the frame, and works when the browser blocks third-party cookies. Leave the attribute out when nobody is signed in, and the widget signs out.
+
+## From your own code
+
+`POST /api/auth/sso` with `{ "token": "..." }` from a page on your board signs the person in and returns JSON.
+
+## People who already have an account
+
+If a board account already uses the token's email, UserCue won't take it over. The person is asked to sign in to that account once, and it is linked from then on.
+
+If your app checks that people own their email address, you can turn on **Trust email addresses from your app** to link them straight away. Team accounts, owners, and accounts with two-factor are never linked this way.
+
+## Limits
+
+- Team accounts and owners can't sign in this way, and sessions made this way never get team permissions, even if the person is made staff later.
+- Suspended accounts are refused.
+- Accounts with two-factor enter their code on the board, and can't sign in inside the widget.
+- People can remove the link under Connected accounts on their Account page. If it is their only way in, they set a password first.
+
+## Changing the secret
+
+Click **Replace secret**. Tokens signed with the old secret stop working straight away. Showing or replacing the secret asks you to confirm it's you.
