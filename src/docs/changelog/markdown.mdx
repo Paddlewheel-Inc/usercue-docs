@@ -48,11 +48,14 @@ A tag on a bullet wins over the section it sits in.
 | `__underline__` | underlined text |
 | `~~strikethrough~~` | ~~strikethrough~~ |
 | `==highlight==` | highlighted text |
+| `` `code` `` | `code` |
 | `[label](https://example.com)` | a link |
 | `[label](example.com/docs)` | a link, with `https://` added |
 | `![alt](https://example.com/shot.png)` | an image |
 
 Links accept `http`, `https`, and `mailto` addresses, plus links to other suggestions such as `/post/12`. Images accept `http` and `https` URLs and files uploaded to your workspace. Anything else, including `javascript:` links, is left as text.
+
+Text between backticks stays exactly as you typed it, so `` `**not bold**` `` shows the asterisks. Inline code works inside bold, italics, and link labels, as in `` **Run `bun test`** ``. A link or image address that contains backticks stays as text.
 
 ## Subtext
 
@@ -78,6 +81,23 @@ Start a line with `> ` to quote it. Lines in a row that start with `> ` join int
 
 Text styles work inside a quote. Lists, headings, and section tags do not, so they stay as text. A `>` with no space after it, as in `>_<`, stays as text too.
 
+## Code blocks
+
+A line of three backticks starts a code block, and the next line of three backticks ends it. Every line in between keeps its spacing and blank lines, and Markdown inside it stays as text.
+
+````md
+## Changed
+- The config file moved:
+```
+mv usercue.json config/usercue.json
+```
+````
+
+- Text after the opening backticks, such as a language name in ```` ```ts ````, is ignored.
+- A block with no closing line runs to the end of the entry.
+- A block with nothing in it is left out.
+- A code block ends a list. Inside a section, the bullets after it keep the section's chip.
+
 ## Lists
 
 Bullets start with `-`, `*`, or `+`. Numbered lists start with a number and `.` or `)`, such as `1.` or `1)`. Inside a section, bullets become chip lines instead of list items.
@@ -98,7 +118,7 @@ Each line becomes its own line in the entry, so you do not need two spaces at th
 
 ## Not supported
 
-Code spans, code blocks, tables, and nested lists are not part of the dialect. Code and tables stay as the text you typed, and indented bullets join the same list instead of nesting. Raw HTML is escaped.
+Tables and nested lists are not part of the dialect. Tables stay as the text you typed, and indented bullets join the same list instead of nesting. Raw HTML is escaped.
 
 ## A full example
 
@@ -116,7 +136,7 @@ Code spans, code blocks, tables, and nested lists are not part of the dialect. C
 - [Removed] The old CSV import screen
 
 ### Upgrading
-Pull the new image and restart the app.
+Pull the new image with `docker compose pull` and restart the app.
 > There are no breaking changes in this release.
 ```
 
