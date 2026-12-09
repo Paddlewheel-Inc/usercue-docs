@@ -35,17 +35,18 @@ The welcome is a short setup that opens at `/admin/welcome` once the owner accou
 
 | Screen | What it does |
 | --- | --- |
-| Welcome to UserCue | Sets the **Workspace name**, up to 60 characters, and a **Short description**, up to 200. |
-| How people take part | **Let guests post and vote** starts ticked. **Show first-time visitors how it works** turns on the [visitor guide](/settings/community#visitor-guide), a card on the board that explains posting, voting, and following, and also starts ticked. **Publish a changelog** turns on the [changelog](/changelog) and starts unticked. |
-| You’re ready | Links to **Invite your team**, **Choose how people sign in**, **Connect email**, and **Brand your board**, then **View the board** or **Go to the dashboard**. |
+| Welcome to UserCue | Sets the **Workspace name**, up to 60 characters, a **Short description**, up to 200, a **Logo** in PNG, JPEG, or SVG, and a **Colour** from the [workspace palettes](/settings/branding#workspace-palette). Picking a colour shows it straight away. |
+| How people take part | **Who can see the board** is **Everyone** or **Signed-in members**, and applies to every board. See [Board access](/settings/board-access#hide-a-board). With **Signed-in members**, guests cannot post, so **Let guests post and vote** turns off. Otherwise it starts ticked. **Protect against spam** asks for a captcha before posts, comments, and sign-in. It uses the built-in ALTCHA unless another provider is set up, so it needs no keys. **Show first-time visitors how it works** turns on the [visitor guide](/settings/community#visitor-guide), a card on the board that explains posting, voting, and following, and also starts ticked. **Publish a changelog** turns on the [changelog](/changelog) and starts unticked. |
+| Invite your team | Type an email address and select **Invite** to [invite staff](/settings/staff#send-an-invite). Each invite shows its registration link to copy, and is also emailed if email is set up. Invite as many people as you like, or none. |
+| You’re ready | Links to **Choose how people sign in**, **Connect email**, and **Brand your board**, then **View the board** or **Go to the dashboard**. |
 
-On the first two screens, **Continue** saves your choices and **Skip** moves on without saving. **Skip setup** at the top ends the welcome and opens the dashboard. Following any link on the last screen ends it too. Everything the welcome sets can be changed later in Settings.
+On the first two screens, **Continue** saves your choices and **Skip** moves on without saving. On **Invite your team**, each invite is sent as soon as you select **Invite**, and **Continue** also sends an address you typed but did not invite yet. **Skip setup** at the top ends the welcome and opens the dashboard. Following any link on the last screen ends it too. Everything the welcome sets can be changed later in Settings.
 
 ## Before you send it to customers
 
 A few settings are worth deciding up front. Each one is explained on its own page.
 
-- [Guests](/settings/general#feedback). Guests can post with only a name until you turn that off, in the welcome or in General settings. Colour and the logo are under [Branding](/settings/branding).
+- [Guests](/settings/general#feedback). Guests can post with only a name until you turn that off, in the welcome or in General settings. Colour and the logo are set in the welcome too, and under [Branding](/settings/branding).
 - [Assignment](/settings/general#assignment). Off, manual, or automatic when a suggestion becomes Planned.
 - [Sign-in](/oauth). GitHub, Discord, Google, Roblox, and Azure (Microsoft accounts). Leave them off and the board still works with guest names, or with email and password for staff.
 - [Tags](/boards/tags). Optional labels you apply to suggestions so a list is easier to scan.
