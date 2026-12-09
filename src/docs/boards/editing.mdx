@@ -1,0 +1,31 @@
+---
+title: Editing and edit history
+description: Edit your own suggestions and comments, and see every earlier version.
+sidebarTitle: Editing
+---
+
+## Editing your own posts and comments
+
+When you're signed in, you can edit the title and description of a suggestion you posted. Select the pencil next to the title, make your changes, and select **Save**. To edit a comment you wrote, select **Edit** under it.
+
+You can't edit a suggestion after the team archives it. If your workspace asks for a captcha when you post or comment, it asks again when you edit. Guests without an account can't edit what they posted.
+
+## What staff can edit
+
+Team members with the Edit posts permission can edit any suggestion or comment, including archived ones. When they change someone else's content, the change is recorded in the [audit log](/settings/audit-log).
+
+## Seeing the history
+
+Once something has been edited, **Edited** appears next to its time. Select it to see every version, newest first, with who wrote each one and when. Anyone who can see the suggestion can see its history.
+
+## Removing an old version
+
+If an earlier version contains something that shouldn't be public, such as a phone number someone later removed, a team member with Edit posts can open the history and select **Delete** on that version. This can't be undone, and it is recorded in the audit log.
+
+## Notifications
+
+Editing doesn't send notifications or emails again. If you mention someone in a comment for the first time while editing, they are notified once.
+
+## Webhooks and API
+
+[Webhooks](/integrations/webhooks) can subscribe to `post.updated` and `comment.updated`. Existing webhooks only get them once you tick them. The [API](/api) can edit comments and read or delete old versions.

@@ -172,7 +172,7 @@ Validation errors and malformed JSON return HTTP `400`. Other common responses i
 | `429` | The endpoint rate limit was exceeded. The `Retry-After` header gives the seconds to wait |
 | `500` | Unexpected server error |
 
-Error responses generally include an `error` string. Validation responses may include structured issue details.
+Error responses include an `error` string with a readable message, such as "Search is too long. Use at most 100 characters." Validation errors no longer include an `issues` list.
 
 ## Endpoint overview
 
@@ -184,6 +184,10 @@ Error responses generally include an `error` string. Validation responses may in
 | Posts | `GET /posts`, `GET /posts/authors`, `GET /posts/counts`, `GET /posts/similar`, `GET /posts/budget`, `POST /posts`, `GET /posts/:id`, `POST /posts/:id/vote`, `GET /posts/:id/voters`, `POST /posts/:id/comments`, `DELETE /posts/:id/comments/:commentId`, `PATCH /posts/:id`, `POST /posts/:id/merge`, `DELETE /posts/:id` | Read and public interactions: API key; status and assignee: `change_post_status`; other updates and merging: `manage_posts`; deletion: `delete_posts` |
 | Post visibility, pins, archive | `GET/PUT /posts/:id/visibility`, `POST /posts/:id/pin`, `POST /posts/:id/archive` | `manage_posts` |
 | Following | `GET/POST/DELETE /posts/:id/follow` | API key |
+| Editing and history | `PATCH /posts/:id` (title and description, by the author or `manage_posts`), `PATCH /posts/:id/comments/:commentId`, `GET /posts/:id/revisions`, `GET /posts/:id/comments/:commentId/revisions`, `DELETE /posts/:id/revisions/:revisionId`, `DELETE /posts/:id/comments/:commentId/revisions/:revisionId` | Edit: the author or `manage_posts`; history: anyone who can see the post; delete a version: `manage_posts` |
+| Linear and Jira links | `POST /posts/:id/issues`, `PATCH/DELETE /posts/:id/issues/:linkId`, `POST /posts/:id/issues/refresh` | `manage_posts` and `view_development` |
+| Health | `GET /settings/health` | `manage_settings` |
+| Sign in from your app | `GET/PUT /settings/app-sign-in` | `manage_settings` |
 | GitHub and previews | `GET /posts/:id/github`, `POST /posts/:id/github`, `PATCH/DELETE /posts/:id/github/:linkId`, `POST /posts/:id/github/refresh`, `PUT /posts/:id/validation`, `GET /posts/:id/previews`, `POST /posts/:id/previews`, `PATCH/DELETE /posts/:id/previews/:previewId`, `POST /posts/:id/previews/invite`, `GET /posts/:id/progress` | Read and answers: API key; GitHub changes: `manage_posts` and `view_development`; preview changes: `manage_posts` and `view_previews` |
 | Reports | `POST /reports`, `GET /reports`, `GET /reports/count`, `POST /reports/resolve` | Report: API key; review: `dashboard` and `manage_posts` |
 | Triage | `GET /posts/:id/triage`, `POST /posts/:id/notes`, `DELETE /posts/:id/notes/:noteId` | `dashboard`; notes also need `view_team_notes` |
