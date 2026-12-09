@@ -191,7 +191,7 @@ Chat channels send suggestion activity only until you choose where [changelog](/
 
 The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time.
 
-The text keeps some formatting. The New, Changed, Fixed, and Removed chips become bold words, and list items start with a bullet. The text stops at 1,500 characters.
+The text keeps some formatting. The New, Changed, Fixed, and Removed chips become bold words, and list items start with a bullet. In Discord and Slack, inline code and code blocks show in a monospaced font. Teams shows them as plain text. The text stops at 1,500 characters, and a code block cut off there is closed so the rest of the message does not show as code.
 
 In Discord, the message uses your workspace palette colour unless you choose another under [Discord messages](#discord-messages), and editing the update edits the message. Slack and Teams messages stay as they were sent. Deleting or unpublishing an update leaves the message in the channel. A scheduled update has no link unless `PUBLIC_URL` is set.
 
