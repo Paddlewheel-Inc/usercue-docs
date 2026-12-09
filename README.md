@@ -79,7 +79,7 @@ Before opening a pull request:
 2. Keep changes small and focused.
 3. Add a new page as an `.mdx` file in the right folder of `src/docs/`, and add its name to that folder's `meta.json`. A page missing from `meta.json` is still built at its address, but it doesn't show in the sidebar.
 
-Found a bug or have an idea? [Open an issue](https://github.com/Paddlewheel-Inc/usercue-docs/issues), or chat with us on [Discord](https://discord.gg/7e4jd9Mcaa).
+Found a bug or have an idea? [Open an issue](https://github.com/Paddlewheel-Inc/usercue-docs/issues), or chat with us on [Discord](https://discord.gg/paddlewheel).
 
 ---
 
