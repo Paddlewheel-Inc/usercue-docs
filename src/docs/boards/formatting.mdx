@@ -1,6 +1,6 @@
 ---
 title: Formatting
-description: The editor toolbar, keyboard shortcuts, Markdown as you type, subtext, quotes, mentions, images, and videos.
+description: The editor toolbar, keyboard shortcuts, Markdown as you type, subtext, quotes, code, mentions, images, and videos.
 sidebarTitle: Formatting
 ---
 
@@ -18,10 +18,12 @@ Hover a button to see its name and shortcut, such as "Bold (⌘B)". Select a but
 | **Underline** | Underlined text | ⌘U |
 | **Strikethrough** | Crossed-out text | ⌘⇧X |
 | **Highlight** | Highlighted text | |
+| **Code** | Inline code. See [Code](#code) | ⌘E |
 | **Subtext** | A smaller, quieter line. See [Subtext](#subtext) | |
 | **Bulleted list** | A bulleted list | ⌘⇧8 |
 | **Numbered list** | A numbered list | ⌘⇧7 |
 | **Quote** | A quote. See [Quotes](#quotes) | |
+| **Code block** | A code block. See [Code](#code) | |
 | **Link** | Opens a box for the address | ⌘K |
 | **Reference a suggestion** | Links another suggestion. See [Mentions](#mentions-and-suggestion-links) | |
 | **Mention someone** | Mentions a person in a comment | |
@@ -39,6 +41,7 @@ On Windows and Linux, use Ctrl where the shortcut says ⌘.
 | ⌘I | Italic |
 | ⌘U | Underline |
 | ⌘⇧X | Strikethrough |
+| ⌘E | Inline code |
 | ⌘⇧8 | Bulleted list |
 | ⌘⇧7 | Numbered list |
 | ⌘K | Link |
@@ -55,6 +58,7 @@ Type Markdown and the editor formats it as soon as you type the closing characte
 | `__underline__` | Underline |
 | `~~strikethrough~~` | Strikethrough |
 | `==highlight==` | Highlight |
+| `` `code` `` | Inline code |
 | `[label](https://example.com)` | A link |
 | `![alt](https://example.com/image.png)` | An image |
 
@@ -66,11 +70,12 @@ At the start of a line, these turn into a block when you type the space:
 | `1. ` or `1) ` | A numbered list |
 | `> ` | A quote |
 | `-# ` | Subtext |
+| ```` ``` ```` | A code block. A language name after the backticks, such as ```` ```ts ````, is ignored |
 | `# `, `## `, or `### ` | A heading, in changelog entries only. `###` is the smaller size |
 
 ## Pasted Markdown
 
-When you paste text that contains Markdown, the editor keeps its formatting. Lists, quotes, subtext lines, links, and the text styles above all carry over. Headings carry over in changelog entries only.
+When you paste text that contains Markdown, the editor keeps its formatting. Lists, quotes, subtext lines, code blocks between ```` ``` ```` lines, links, and the text styles above, inline code included, all carry over. Headings carry over in changelog entries only.
 
 Pasting an image or a video uploads it.
 
@@ -91,6 +96,19 @@ Press Enter at the end of a subtext line to start a normal line. Choose **Subtex
 ## Quotes
 
 Choose **Quote**, or start a line with `> `. Press Enter on an empty last line to leave the quote. Choose **Quote** again inside a quote to turn it back into normal text.
+
+## Code
+
+Inline code shows text in a monospaced font, for things such as commands, file names, and settings. Select the text and choose **Code** or press ⌘E, or type it between backticks, as in `` `bun test` ``. With nothing selected, **Code** inserts the word "code", selected so you can type over it. Choose **Code** again inside inline code to remove it.
+
+A code block keeps its line breaks and spacing, for longer snippets. Choose **Code block**, start a line with ```` ``` ```` and a space, or select several lines and choose **Code**. Enter adds a line inside the block. Press Enter on an empty last line to leave it. Choose **Code block** again to turn it back into normal text.
+
+- Markdown you type inside code stays as text.
+- Pasting into code pastes plain text, without its formatting.
+- Web addresses inside code show as text, not links.
+- Text loses its other formatting, such as bold, when it becomes inline code.
+
+In changelog posts to Discord and Slack, code shows in a monospaced font. See [Chat channels](/settings/notifications#changelog-updates).
 
 ## Mentions and suggestion links
 
