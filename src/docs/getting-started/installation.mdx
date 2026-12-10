@@ -58,9 +58,28 @@ Connect to your server and run:
 curl -fsSL https://usercue.app/install.sh | sudo bash -s -- --domain feedback.example.com
 ```
 
-Replace `feedback.example.com` with your own domain. If you leave out `--domain`, the script asks for one. Press Enter at the prompt to run on `http://<server-ip>:3000` instead.
+Replace `feedback.example.com` with your own domain.
 
-The script downloads the published UserCue image. If you choose a branch with `--branch`, it builds the app on your server instead, which takes a few minutes.
+Run from a terminal, the installer asks a few questions with menus. Use ↑ and ↓ (or j and k) to choose, Enter to confirm, and q to quit. In a menu opened from another one, such as **Advanced**, Esc goes back. Nothing is written until you choose **Install**.
+
+<Steps>
+  <Step>
+    The installer checks the server. If Docker is missing, choose **Install Docker** to set it up with the official script from get.docker.com.
+  </Step>
+  <Step>
+    **How will people reach UserCue?** Choose **At a domain, with HTTPS**, or **At this server's address** to run on `http://<server-ip>:3000` or another port. If the domain doesn't point at the server yet, you can **Check again**, **Continue anyway**, or **Change domain**.
+  </Step>
+  <Step>
+    **Update UserCue automatically?** Automatic updates are on by default, between 02:00 and 03:00 in the server's time zone. To pick another time, choose **Yes, at another time**. Use ← and → to change the hours and Tab to switch between the start and the end, then enter the time zone. See [Updates](/settings/updates).
+  </Step>
+  <Step>
+    **Ready to install UserCue** shows a summary. Choose **Install**. You can also **Change an answer**, or open **Advanced** to pick the install folder, stricter HTTPS, or an older release.
+  </Step>
+</Steps>
+
+Each step then shows a spinner and a tick. Docker's output goes to `install.log` in the install folder, and a step that fails shows its last 20 lines. With `--yes`, or without a terminal, such as in a provisioning script, nothing is asked and the [options](#options) are used.
+
+The installer runs the newest stable release, such as `v1.4.3`, from its published image. With `--branch` you can choose an older release, or a branch such as `main`, which is built on your server and takes a few minutes.
 
 ### 3. Create the owner account
 
@@ -73,11 +92,12 @@ When the script finishes, it prints the URL. Open it. The first visit sends you 
 ### What the script does
 
 - Installs Docker, git, and curl if they are missing.
-- Downloads UserCue to `/opt/usercue`.
+- Downloads the release to `/opt/usercue`.
 - Creates a `.env` file with random values for `POSTGRES_PASSWORD` and `SECRET_KEY`, and sets `PUBLIC_URL` and `COOKIE_SECURE` for your domain.
 - With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of UserCue to get and renew your HTTPS certificate automatically. Caddy gets a fixed address on a private network, and only that address is trusted as a reverse proxy through `TRUSTED_PROXY_IPS`.
 - Publishes Caddy on ports 80 and 443, and opens them if `ufw` is active. UDP on port 443 enables HTTP/3. The app's own port then listens on the server itself only, so visitors go through Caddy. Without a domain, the script opens the app's port in `ufw` instead.
-- Pulls the published image, a release image for a tag, or builds the app for a branch.
+- Pulls the release's published image, or builds the app for a branch. `.env` names the exact image, such as `ghcr.io/paddlewheel-inc/usercue:v1.4.3`, rather than `latest`.
+- Sets up the update service, which checks for new releases once a day. With automatic updates on, it installs them in your window, with a backup first. It needs systemd. See [Updates](/settings/updates).
 - Starts everything and waits until UserCue responds. With a domain, it also checks the certificate and the reverse proxy before it reports that the site is ready. If something fails, the script prints the logs.
 
 Because the script sets `PUBLIC_URL`, `COOKIE_SECURE`, `SECRET_KEY`, and `POSTGRES_PASSWORD` for you, you can skip those settings in [Before you show it to customers](#before-you-show-it-to-customers).
@@ -95,13 +115,16 @@ Pass these after `bash -s --`:
 | `--domain <host>` | Your public domain. Turns on automatic HTTPS. |
 | `--tls-key-exchange <mode>` | `auto` (default) or `hybrid-only`. `hybrid-only` makes Caddy require TLS 1.3 with X25519MLKEM768, so older browsers lose access. Needs `--domain`. |
 | `--port <number>` | Port for plain-HTTP mode. Default `3000`. |
-| `--dir <path>` | Install directory. Default `/opt/usercue`. |
-| `--branch <name>` | A release tag, such as `v1.3.9`, runs that release image. A branch, such as `main`, is built on your server. Without this option, the script runs the published `latest` image. |
+| `--dir <path>` | Install directory. Default `/opt/usercue`. Use letters, numbers, `.`, `_`, `-` and `/` only. |
+| `--branch <name>` | A release tag, such as `v1.3.9`, runs that release image. A branch, such as `main`, is built on your server. Without this option, the script runs the newest stable release. |
+| `--auto-updates <on or off>` | Install new stable releases automatically. Default `on` for new installs. Installs from an older installer keep them off until you turn them on. |
+| `--update-window <start-end>` | When automatic updates may run, such as `02:00-03:00`, the default. The window is 1 to 12 whole hours long and can cross midnight. |
+| `--update-timezone <name>` | Time zone of the window, such as `Europe/London`. Default: the server's time zone. |
 | `--yes`, `-y` | Never ask questions. Use defaults. |
 | `--force`, `-f` | Continue even if the domain does not point at this server yet. |
 | `--help`, `-h` | Show the options. |
 
-Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_TLS_KEY_EXCHANGE`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`.
+Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_TLS_KEY_EXCHANGE`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`. The three update options are flags only.
 
 Because of how pipes work, set environment variables on the `bash` side of the command, not in front of `curl`:
 
@@ -113,10 +136,25 @@ curl -fsSL https://usercue.app/install.sh | sudo env NO_COLOR=1 bash -s -- --dom
 
 ### Upgrade
 
-Run the same install command again, including `--dir` if you chose another directory. The script updates the code, pulls the new image (or rebuilds, if you chose a branch), and restarts UserCue. It keeps your existing `.env`, so your secrets and data are not touched.
+Run the same install command again, including `--dir` if you chose another directory. On a server that already has UserCue, the installer opens a menu and shows how the last update went:
 
+| Option | What it does |
+| --- | --- |
+| **Update to v1.4.3** | Shown when a newer release of the running major version is out. A backup is taken first, and if the new version doesn't start, the backup is restored. |
+| **Update to v2.0.0** | Shown when a new major version is out, and marked so you read what's changed first. |
+| **Update from main** | Shown for installs that follow a branch. Fetches and builds the newest code. |
+| **Automatic updates** | Turn them on or off, and change the window and time zone. |
+| **Change address or port** | Move to a domain with HTTPS, or to the server's address and another port. |
+| **Restore the backup from 1 December 2026 (v1.4.1)** | Puts back the database, uploads, and version from the newest backup an update took. Anything that changed since is lost. Automatic updates then skip the version you left until a newer one comes out. |
+| **Show recent logs** | The end of the update log and the app's log. |
+
+Updates keep your existing `.env`, so your secrets and data are not touched. You can also update from [Settings, Data, Updates](/settings/updates).
+
+- A rerun with `--yes` updates to the newest stable release of the running major version, with a backup first. To move to a new major version without the menu, pass its tag, such as `--branch v2.0.0`.
+- If the server can't reach GitHub, the menu still opens, without the update.
+- An install made by an older installer, which followed `main` and the `latest` image, moves to the newest stable release the first time you rerun it, with a backup first. If that release doesn't start, the backup is restored and the installer stops.
 - A plain rerun remembers the tag or branch you chose last time, your port, and your `--tls-key-exchange` choice.
-- If you set `USERCUE_IMAGE` to your own image, the upgrade keeps it.
+- If you set `USERCUE_IMAGE` to your own image, the upgrade keeps it. Installs that follow a branch or your own image aren't updated automatically.
 - If `PUBLIC_URL` is missing from an older install, the script restores it from the Caddy hostname.
 
 ### Manage your install
@@ -159,7 +197,7 @@ Let's Encrypt must be able to reach your server on ports 80 and 443 from the int
 - You are not on a home or mobile connection behind CGNAT. In that case nobody can connect to your server from the internet, whatever you forward. Use a VPS, or a tunnel such as Cloudflare Tunnel.
 
 **"Found a Postgres volume from a previous install"**
-An earlier install left a database behind, and its password does not match the new `.env`. The script asks before deleting it. Answer `y` for a fresh start. Answer `n` to keep the old data, then restore the original `.env` and run the script again.
+An earlier install left a database behind, and its password does not match the new `.env`. The script asks before deleting it. Choose **Delete it**, or answer `y`, for a fresh start. Choose **Keep it and stop**, or answer `n`, to keep the old data, then restore the original `.env` and run the script again.
 
 ## Option 2: Run on your own machine (without Docker)
 

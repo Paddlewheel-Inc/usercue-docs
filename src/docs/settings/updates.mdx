@@ -1,0 +1,75 @@
+---
+title: Updates
+description: See which version a server runs, update it with a backup first, and choose when automatic updates run.
+sidebarTitle: Updates
+---
+
+Updates is at Settings, Data, Updates (`/admin/settings/updates`). Anyone with Workspace settings can open the tab and see the status, but only owners can press **Update now** or change when updates run. Everyone else sees a note that says so.
+
+Updating from here needs a server set up with the [one-command installer](/getting-started/installation#option-1-one-command-install-on-a-vps). On a server run another way, such as your own Docker Compose stack, the tab shows the running version and the commands to update it by hand. On a hosted workspace, your host keeps UserCue up to date.
+
+## Version
+
+The tab shows the version the server runs and the newest stable release, with its release date and a **What's new** link to the release notes. If the server already runs the newest release, it says so and shows when it last checked.
+
+Updates only install stable releases, such as `v1.4.3`, never release candidates. The server checks for new releases once a day, so the tab shows when one is out even with automatic updates off. The last line on the tab says how the most recent update went.
+
+If the server hasn't been able to check for 2 days, the tab says when it last could. Check that the server can reach `github.com`.
+
+### Update now
+
+Press **Update now** to install the newest stable release. It takes about 2 minutes. Keep the page open while it runs. A progress bar follows three steps:
+
+| Step | What happens |
+| --- | --- |
+| Download | The new image is downloaded while the current version keeps running. If the download fails, nothing changes. |
+| Back up and install | UserCue stops while the database, uploads, `.env` and the running image are backed up, then the new version is installed. The page can't reach the server during this step, so the bar is an estimate. |
+| Start | The new version starts. The page reloads once it answers. |
+
+Before the backup, the server checks it has room for one: the size of the database and uploads, plus a fifth, plus 500 MB. If there isn't room, nothing changes.
+
+If the new version hasn't answered within 3 minutes, the server restores the backup and starts the previous version again. That release is then skipped until a newer one comes out. The page tells you what happened.
+
+If the server can't carry out the request, for example because another owner has already installed that release, the page says the update didn't start.
+
+If the server restarts in the middle of an update, it finishes the job once Docker is running again. It starts UserCue as it was, or restores the backup if the new version had already been switched in.
+
+**Update now** isn't shown when the server can't update itself, for example when it runs a branch or its own image. To update those, run the install command again on the server.
+
+### New major versions
+
+Updates from this tab and automatic updates stay within the major version the server runs, for example from `v1.4.2` to `v1.5.0` but not to `v2.0.0`. When a new major version is out, the tab links to what's changed. A major version can need changes on the server, so you move to it by running the installer again. See [Upgrade](/getting-started/installation#upgrade).
+
+## Automatic updates
+
+| Setting | What it does |
+| --- | --- |
+| **Update automatically** | Installs new stable releases without anyone pressing **Update now** |
+| **From** and **Until** | The window updates may start in, in whole hours. It can be 1 to 12 hours long and can cross midnight. The default is 02:00 to 03:00 |
+| **Time zone** | The time zone of the window. Zones are listed by their offset and the places in them, such as (GMT+00:00) Greenwich Mean Time, Dublin, Edinburgh, Lisbon, London |
+
+Press **Save**. The server applies the change within a minute, and the tab shows it is waiting until then. If the server can't use the schedule, the tab says so and the previous schedule stays in place.
+
+Each update runs at a random moment inside the window, and takes the same steps as **Update now**, with a backup first. Automatic updates are on for new installs. Installs moved over from an older installer keep them off until you turn them on.
+
+The tab explains when a server can't update itself on a schedule:
+
+- The server doesn't use systemd. Update from the installer instead.
+- The server runs a branch or its own image.
+- The server installs UserCue from a fork or a mirror.
+
+You can also change automatic updates from the installer menu. See [Upgrade](/getting-started/installation#upgrade).
+
+## Dashboard notice
+
+Owners see a notice on the dashboard when a new release is out, and for 14 days after an update that didn't finish. It links to this tab.
+
+## Backups and logs
+
+The newest 3 update backups are kept in `backups` in the install folder, `/opt/usercue` by default. Only root can read them. They are separate from the workspace backups you download in [Backups](/settings/backups). To put the newest one back, run the install command again and choose **Restore the backup from** in the menu.
+
+The update log is `logs/update.log` in the install folder. **Show recent logs** in the installer menu shows its last 40 lines, followed by the app's.
+
+## How it works
+
+The web app never controls Docker. **Update now** and **Save** leave a small request file in the install folder, and an update service on the server carries it out. The service runs as root from systemd timers that the installer sets up. Update requests and schedule changes are recorded in the [audit log](/settings/audit-log).
