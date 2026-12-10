@@ -30,6 +30,10 @@ Before the backup, the server checks it has room for one: the size of the databa
 
 If the new version hasn't answered within 3 minutes, the server restores the backup and starts the previous version again. That release is then skipped until a newer one comes out. The page tells you what happened.
 
+If the server can't carry out the request, for example because another owner has already installed that release, the page says the update didn't start.
+
+If the server restarts in the middle of an update, it finishes the job once Docker is running again. It starts UserCue as it was, or restores the backup if the new version had already been switched in.
+
 **Update now** isn't shown when the server can't update itself, for example when it runs a branch or its own image. To update those, run the install command again on the server.
 
 ### New major versions
