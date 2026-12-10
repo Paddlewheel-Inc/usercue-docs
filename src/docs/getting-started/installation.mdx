@@ -55,7 +55,7 @@ The output should be your server's IP address.
 Connect to your server and run:
 
 ```bash
-curl -fsSL https://usercue.app/install.sh | sudo bash -s -- --domain feedback.example.com
+sudo bash -c "$(curl -fsSL https://usercue.app/install.sh)" _ --domain feedback.example.com
 ```
 
 Replace `feedback.example.com` with your own domain.
