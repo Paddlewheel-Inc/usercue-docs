@@ -34,6 +34,30 @@ The image shown when someone shares a link to the board. 1200 by 630 pixels work
 
 To start from a layout, select **Download template**. It is an SVG with a background, a logo space, a title, a description, and an accent bar. Edit it in a design tool such as Figma or Inkscape, export it as PNG or JPEG, then add it with the button beside the preview. With UserCue branding hidden, set your own image here, because the default one carries the UserCue logo.
 
+### Design the card for posts
+
+You can replace the card that posts get with your own design.
+
+<Steps>
+<Step>
+
+Under **Link preview**, select **Download SVG**.
+
+</Step>
+<Step>
+
+Edit it. Name a rectangle `title`, `description`, `status`, `board`, `author`, or `site`, and the post's text is drawn in that spot in the rectangle's colour. Long text wraps inside the rectangle. You can also type `{title}` and the other names as text, which does not wrap.
+
+</Step>
+<Step>
+
+Select **Upload SVG**. The sample card shows the result. **Use the default card** removes your design.
+
+</Step>
+</Steps>
+
+If your design tool names layers, export with element ids turned on. In Figma this is **Include "id" attribute**. The file can be up to 2 MB, text is drawn in the Geist font, and images must be embedded in the file. A post with its [own preview image](/boards/suggestions#link-preview) uses that image instead.
+
 ## Workspace palette
 
 Pick a palette: Pink, Rose, Coral, Amber, Green, Teal, Blue, or Violet. Pink is the default. For your own colour, use the colour picker or type a hex value such as `#ff2b87`, then select **Custom**. Each palette adapts to light and dark mode.
