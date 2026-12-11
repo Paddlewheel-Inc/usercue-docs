@@ -116,7 +116,7 @@ Other owner rules still apply to everyone:
 
 Co-owners are owners that other owners can't remove. Only the primary owner can change a co-owner's roles, suspend them, delete them, remove them from the staff, clear their bio, create a reset link for them, or approve a role change for them. Co-owners can still manage ordinary owners.
 
-The primary owner ticks the owners they want under **Co-owners**. Each change asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.co_owner`. Other owners see who the co-owners are, but can't change the list.
+The primary owner ticks the owners they want under **Co-owners**. Each change asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.co_owner`. Other owners see who the co-owners are, but can't change the list. A suspended co-owner stays on the list with a **Suspended** label, so you can still untick them. You can't tick an owner who is suspended.
 
 Someone stops being a co-owner when the primary owner unticks them, when they lose the Owner role, or when they become the primary owner. Giving them the Owner role again doesn't make them a co-owner again. In Users, a co-owner's row has a **Co-owner** badge, and for everyone except the primary owner it has no role picker and no actions menu.
 
