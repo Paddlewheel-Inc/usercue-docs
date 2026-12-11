@@ -1,12 +1,12 @@
 ---
 title: Security
-description: Password resets, two-factor sign-in, the primary owner, and owner approval for staff changes.
+description: Password resets, two-factor sign-in, the primary owner, co-owners, and owner approval for staff changes.
 sidebarTitle: Security
 ---
 
 Security is at `/admin/settings/security`. Anyone with Dashboard can open it and see how the workspace is set up, but only owners can change anything. Everyone else sees the switches turned off with the note "Only an owner can change this."
 
-The tab has four sections: Owner approval, Two-factor sign-in, Password resets, and Primary owner.
+The tab has five sections: Owner approval, Two-factor sign-in, Password resets, Primary owner, and Co-owners.
 
 ## Password resets
 
@@ -91,6 +91,7 @@ A few actions ask for a fresh code in a **Confirm it's you** dialog, or the pass
 - Creating or editing an [API key](/settings/api-keys).
 - Deleting a board.
 - Handing over primary ownership.
+- Choosing co-owners.
 - Approving a staff change that waits for an owner.
 
 A confirmation lasts 10 minutes, and signing in counts as one. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
@@ -110,6 +111,14 @@ Other owner rules still apply to everyone:
 - Only an owner who holds every permission can change another owner.
 - You can only manage accounts whose permissions you also hold.
 - The workspace always keeps at least one active owner.
+
+## Co-owners
+
+Co-owners are owners that other owners can't remove. Only the primary owner can change a co-owner's roles, suspend them, delete them, remove them from the staff, clear their bio, create a reset link for them, or approve a role change for them. Co-owners can still manage ordinary owners.
+
+The primary owner ticks the owners they want under **Co-owners**. Each change asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.co_owner`. Other owners see who the co-owners are, but can't change the list.
+
+Someone stops being a co-owner when the primary owner unticks them, when they lose the Owner role, or when they become the primary owner. Giving them the Owner role again doesn't make them a co-owner again. In Users, a co-owner's row has a **Co-owner** badge, and for everyone except the primary owner it has no role picker and no actions menu.
 
 ## Owner approval
 

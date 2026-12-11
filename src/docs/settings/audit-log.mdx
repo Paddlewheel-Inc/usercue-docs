@@ -40,7 +40,7 @@ It answers "who changed that?". It lists the sensitive things staff do, newest f
 | `settings.security`, `settings.github` | [Security](/settings/security) or [GitHub](/integrations/github) settings changed. |
 | `settings.maintenance_on`, `settings.maintenance_off`, `settings.maintenance_reason` | [Maintenance mode](/settings/maintenance) was turned on or off, or its message changed while it was on. Turning it on records the message. |
 | `staff.approval_requested`, `staff.approval_approved`, `staff.approval_rejected` | A staff change waited for [owner approval](/settings/security#owner-approval), or an owner decided. |
-| `user.reset_link`, `user.two_factor`, `user.primary_owner` | Someone created a reset link, turned two-factor on or off, or handed over primary ownership. |
+| `user.reset_link`, `user.two_factor`, `user.primary_owner`, `user.co_owner` | Someone created a reset link, turned two-factor on or off, handed over primary ownership, or made someone a co-owner or removed them as one. |
 | `backup.downloaded`, `backup.restored`, `backup.password_links_emailed`, `backup.password_links_created` | A [backup](/settings/backups) was downloaded or restored, or reset links were sent. |
 | `email.test_sent` | Someone sent a test email from [Notifications](/settings/notifications#test-email). |
 | `import.posts` | A [feedback import](/integrations/import) finished. The entry has the post count. |
