@@ -108,7 +108,7 @@ Because the script sets `PUBLIC_URL`, `COOKIE_SECURE`, `SECRET_KEY`, and `POSTGR
 
 ### Options
 
-Pass these after `bash -s --`:
+Pass these after the `_` at the end of the install command:
 
 | Option | Description |
 | --- | --- |
@@ -126,13 +126,13 @@ Pass these after `bash -s --`:
 
 Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_TLS_KEY_EXCHANGE`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`. The three update options are flags only.
 
-Because of how pipes work, set environment variables on the `bash` side of the command, not in front of `curl`:
+`sudo` clears most environment variables, so set them after `sudo` with `env`, not in front of the command:
 
 ```bash
-curl -fsSL https://usercue.app/install.sh | sudo env NO_COLOR=1 bash -s -- --domain feedback.example.com
+sudo env NO_COLOR=1 bash -c "$(curl -fsSL https://usercue.app/install.sh)" _ --domain feedback.example.com
 ```
 
-`NO_COLOR=1` turns off coloured output. Setting `USERCUE_DOMAIN=...` in front of `curl` has no effect, so use the flags if you are not sure.
+`NO_COLOR=1` turns off coloured output. Setting `USERCUE_DOMAIN=...` in front of `sudo` has no effect, so use the flags if you are not sure.
 
 ### Upgrade
 
