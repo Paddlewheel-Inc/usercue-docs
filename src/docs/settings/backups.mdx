@@ -37,6 +37,7 @@ The zip is streamed as it is built, so a large download starts straight away.
 - Integration settings and their secrets: email, captcha, AI, Slack, Discord, and Teams channels, email in, and GitHub.
 - The [Discord role sync](/integrations/discord-roles) settings, including the bot token. The role links are included.
 - The connection to [Linear, Jira, or ClickUp](/integrations/project-management), including its credentials. The card links are included.
+- Whether [maintenance mode](/settings/maintenance) is on, and its message. Restoring a backup never turns maintenance mode on.
 
 Connected sign-in links are included, so people who sign in with GitHub, Discord, Google, or another provider keep doing so after a restore.
 
@@ -64,6 +65,8 @@ What a restore clears on this server:
 - Emails held back by the [email limits](/settings/notifications#email-limits), and follower emails and webhook deliveries still waiting to go out.
 - The links to messages already posted in Discord. The next change to a restored suggestion posts a new Discord message instead of editing the old one, and editing a restored changelog update leaves its Discord message as it was.
 - The record of which suggestions have sent a shipped notice, so voters can hear a second time that a restored suggestion shipped.
+
+If the backup has more than one vote from the same account on a suggestion, the extra votes are removed and the vote count is corrected. The server does the same each time it starts.
 
 Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff).
 

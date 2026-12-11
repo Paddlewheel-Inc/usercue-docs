@@ -18,6 +18,8 @@ UserCue sends staff invites, password resets, the weekly digest, and updates to 
 
 If both are on, Postbound is used.
 
+Saving a provider with its switch cleared, when it was on, asks you to confirm first, because invites, password reset links, digests, and alerts stop going out through it.
+
 ### Postbound
 
 Save a from address and a Postbound API key, then select **Send email with Postbound**. Keys start with `pb_`. Use a key with full access, because [email in](/integrations/email-in) uses the same key to read incoming messages. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Postbound or sends fail.

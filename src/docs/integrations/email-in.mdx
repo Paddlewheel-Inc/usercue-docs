@@ -101,6 +101,13 @@ Email feedback is always guest feedback. It shows the sender's name, but it is n
 
 If Postbound cannot be reached to fetch a message, UserCue answers with an error so Postbound retries later.
 
+## Maintenance mode
+
+While [maintenance mode](/settings/maintenance) is on, no suggestions are created from email.
+
+- **Postbound:** each delivery is refused with `503`, and the card shows "Maintenance mode is on, so the email was refused for now."
+- **IMAP:** scheduled checks are skipped. Mail waits unread in the mailbox and is read at the first check after maintenance mode is turned off.
+
 <Callout type="warn" title="Anyone can email an address">
 
 Without an accepted addresses list, email in is as open as your board with guest posting on. Turn off Accept feedback by email if you start receiving spam, use a subdomain that you do not publish widely, or limit the accepted addresses.

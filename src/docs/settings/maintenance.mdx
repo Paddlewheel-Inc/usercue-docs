@@ -1,0 +1,74 @@
+---
+title: Maintenance mode
+description: Close the site with a message while you make changes, and keep using it yourself.
+sidebarTitle: Maintenance
+---
+
+Maintenance is at `/admin/settings/maintenance`, under Settings, Workspace. You need Dashboard and the Maintenance mode permission to open it. Owners have the permission automatically. Give it to other people on the [Roles](/settings/roles) tab.
+
+While maintenance mode is on, only people with the Maintenance mode permission can use the site. Everyone else sees a maintenance page with your message.
+
+## Turn it on
+
+<Steps>
+<Step>
+
+Under **Message for visitors**, write what people should see, up to 500 characters of plain text. Leave it empty to use the default: "This site is down for maintenance. Please check back soon."
+
+</Step>
+<Step>
+
+Select **Turn on maintenance mode**.
+
+</Step>
+<Step>
+
+The dialog shows the message people will see. Select **Turn on** to close the site, or **Cancel** to leave it open.
+
+</Step>
+</Steps>
+
+While it is on, the page says when it was turned on and by whom. Change the message and select **Save message** to update it without turning maintenance mode off. Select **Turn off maintenance mode** to open the site again.
+
+## Who can still use the site
+
+People with the Maintenance mode permission use the site as normal, including the boards and the workspace. A suspended account cannot, even if one of its roles has the permission.
+
+They see a banner at the top of the site and the workspace: "Maintenance mode is on." Staff also get a **Turn it off** link in the banner, which opens this tab.
+
+Everyone else loses access straight away. That includes signed-in members, staff without the permission, embeds, and API keys.
+
+## What everyone else sees
+
+Instead of the boards, roadmap, changelog, posts, and profiles, they see a page with your logo, a heading such as "Acme is down for maintenance" with your workspace name, and your message. It uses your accent colour and [custom CSS](/settings/branding#custom-css), and the browser tab starts with "Down for maintenance".
+
+- Sign-in stays open. The page has a **Staff sign in** link, and the sign-in, forgot password, reset password, and staff invite pages still work. Someone who signs in without the permission sees the maintenance page with **Sign out**.
+- Staff who must set up [two-factor](/settings/security#require-two-factor-for-staff) can still open their account page to do it.
+- [Embeds](/integrations/embeds) show "Down for maintenance" and your message. The changelog widget shows no updates.
+- Link previews for posts and changelog updates no longer show their titles.
+
+The maintenance page checks every minute and shows the site again once you turn maintenance mode off.
+
+## The API
+
+Requests without the permission get `503` with the message in `error` and `maintenance: true`. See [Maintenance mode in the API reference](/api#maintenance-mode).
+
+An [API key](/settings/api-keys) keeps working only if it has the `manage_maintenance` permission and its owner still holds it. `GET /api/v1/me` keeps working for every key.
+
+## Email in
+
+No suggestions are created from [email in](/integrations/email-in) while maintenance mode is on.
+
+- **Postbound:** UserCue refuses each delivery with `503`. The Email in card shows "Maintenance mode is on, so the email was refused for now."
+- **IMAP:** UserCue skips its scheduled checks. Mail waits unread in the mailbox and is picked up at the first check after you turn maintenance mode off.
+
+## Backups and the audit log
+
+Maintenance mode is never in a [backup](/settings/backups), so restoring one never turns it on.
+
+Turning it on or off, and changing the message while it is on, is written to the [audit log](/settings/audit-log) as `settings.maintenance_on`, `settings.maintenance_off`, and `settings.maintenance_reason`.
+
+## What to read next
+
+- [Roles](/settings/roles) controls who has the Maintenance mode permission.
+- [Branding](/settings/branding) sets the logo and colours on the maintenance page.

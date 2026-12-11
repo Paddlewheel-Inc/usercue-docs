@@ -38,7 +38,7 @@ The **Console** link on each card opens the provider's console.
 
 For each provider you save a **Client ID** and a **Client secret**, then select **Add**. The secret is hashed and encrypted at rest, and the form never shows it again. After the first save, the secret field shows "Keep current secret", so leave it blank unless you are replacing the secret. Under the provider's name, the card shows Enabled, Saved, currently off, or Not configured.
 
-**Remove** asks you to confirm, then deletes the stored secret. People who already signed in with that provider keep their UserCue account. They cannot use that button until you connect it again.
+**Remove** asks you to confirm, then deletes the stored secret. Saving a provider that was on with **Enable this method** cleared asks you to confirm too. If password sign-in is off and it is the last enabled provider, the dialog warns that nobody, including you, will be able to sign in. People who already signed in with that provider keep their UserCue account. They cannot use that button until you connect it again.
 
 ## The redirect URL
 
@@ -74,7 +74,7 @@ UserCue exchanges the code, finds an existing user, or creates one as described 
 - The provider account is already linked to it, or
 - The provider vouches for the email address: GitHub or Discord confirms it, or Google verifies a Gmail or Google Workspace address it controls.
 
-To link Azure, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first. Then select **Link** next to the provider under **Connected accounts** on your account page. Link the owner's sign-in method before you turn on Require a connected account.
+To link Azure, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first. Then select **Link** next to the provider under **Connected accounts** on your account page. Link the owner's sign-in method before you turn on Require a connected account. Turning it on asks you to confirm first, because password sign-in stops for everyone, including staff and you.
 
 After that, UserCue stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. A Discord sign-in also runs [Discord role sync](/integrations/discord-roles) when it is on. Then UserCue sends workspace logins to `/admin` and board logins back to the board.
 

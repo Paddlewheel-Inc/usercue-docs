@@ -9,7 +9,7 @@ Users is at `/admin/settings/users`. You need Manage users to open it.
 
 It lists every registered account, newest first. Guests who posted with only a name are not in this list, because they never created an account.
 
-Each row shows the person's avatar, name, and email, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, and anyone **Suspended**. Your own row and the primary owner's row have no role menu or actions menu. **New faces** on Overview shows the latest few people and when they joined, and links back here.
+Each row shows the person's avatar, name, and email, the start of their [bio](/boards/profiles#bio) if they wrote one, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, and anyone **Suspended**. Your own row and the primary owner's row have no role menu or actions menu. **New faces** on Overview shows the latest few people and when they joined, and links back here.
 
 Search by name or email with the box at the top of the list.
 
@@ -22,7 +22,7 @@ The roles on the row are what they can do. A person can have several roles, and 
 - Member is the default for someone who signed in on the public board. Members have no workspace permissions.
 - Any other role you created on [Roles](/settings/roles) shows up in the same menu.
 
-Everyone keeps at least one role, so you cannot untick the last one.
+Everyone keeps at least one role, so you cannot untick the last one. Taking a role away from someone asks you to confirm first.
 
 Changing the role takes effect the next time their session is checked. They do not need a new password.
 
@@ -34,9 +34,15 @@ If [Discord role sync](/integrations/discord-roles) is on, roles linked to Disco
 
 Choose **Reset password** from the person's actions menu to create a one-time link that works for one hour. The option is hidden while the account is suspended. If email is on, UserCue sends it to them. Otherwise the page shows the link for you to send privately. See [Security](/settings/security#reset-links-from-settings).
 
+## Clear a bio
+
+Choose **Clear bio** from the person's actions menu to remove a [bio](/boards/profiles#bio) you don't want shown, then confirm. The option only appears when they have one. The same **Clear bio** button is on their profile for staff with Manage users.
+
+They can write a new bio later. The usual limits apply: you can only clear the bio of someone whose permissions you also have, only an owner can clear another owner's, and nobody else can clear the primary owner's. Each clear is written to the [audit log](/settings/audit-log) as `user.bio_cleared`.
+
 ## Suspend
 
-**Suspend** stops that account from posting, commenting, voting, and using staff actions. It also signs them out on every device, and they cannot start a new session until you restore them. A suspended person is also skipped by automatic assignment, and they disappear from the manual assignee list.
+**Suspend** asks you to confirm, then stops that account from posting, commenting, voting, and using staff actions. It also signs them out on every device, and they cannot start a new session until you restore them. A suspended person is also skipped by automatic assignment, and they disappear from the manual assignee list.
 
 **Restore**, in the same menu, lifts the suspension. It does not replay anything they tried to do while suspended.
 
