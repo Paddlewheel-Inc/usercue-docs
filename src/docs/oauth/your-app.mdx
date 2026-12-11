@@ -10,7 +10,7 @@ Your server signs a short token that says who the person is. UserCue checks it a
 
 1. Go to Settings, Authentication, Sign in from your app.
 2. Click **Make a signing secret** and store it on your server, for example as `USERCUE_SIGNING_SECRET`. Never put it in browser code.
-3. Tick **Let people sign in from your app**.
+3. Tick **Let people sign in from your app**. Clearing it later asks you to confirm first.
 
 ## Make a token
 
@@ -72,7 +72,7 @@ The widget signs the person in inside the frame, and works when the browser bloc
 
 If a board account already uses the token's email, UserCue won't take it over. The person is asked to sign in to that account once, and it is linked from then on.
 
-If your app checks that people own their email address, you can turn on **Trust email addresses from your app** to link them straight away. Team accounts, owners, and accounts with two-factor are never linked this way.
+If your app checks that people own their email address, you can turn on **Trust email addresses from your app** to link them straight away. Team accounts, owners, and accounts with two-factor are never linked this way. Turning it on asks you to confirm first.
 
 ## Limits
 
@@ -83,4 +83,4 @@ If your app checks that people own their email address, you can turn on **Trust 
 
 ## Changing the secret
 
-Click **Replace secret**. Tokens signed with the old secret stop working straight away. Showing or replacing the secret asks you to confirm it's you.
+Click **Replace secret** and confirm. Tokens signed with the old secret stop working straight away. Showing or replacing the secret asks you to confirm it's you.

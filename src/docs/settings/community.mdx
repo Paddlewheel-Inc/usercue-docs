@@ -1,6 +1,6 @@
 ---
 title: Community
-description: Reports from your community, pinned suggestions, posting guidelines, archiving finished suggestions, the visitor guide, online indicators, and the yearly recap.
+description: Reports from your community, pinned suggestions, posting guidelines, cooldowns, archiving finished suggestions, the visitor guide, online indicators, and the yearly recap.
 sidebarTitle: Community
 ---
 
@@ -56,9 +56,30 @@ Guidelines are shown above the new suggestion form on a board, in a block people
 
 Pick the board, write the guidelines in Markdown, up to 4000 characters, and select **Save guidelines**. Leave the box empty to hide them.
 
+## Cooldowns
+
+Cooldowns make people wait before they post another suggestion or comment. Under **Cooldowns**, pick a wait in **Between suggestions** and **Between comments**. Each saves as soon as you pick it.
+
+| Choice | Wait |
+| --- | --- |
+| Off | No wait. This is the default |
+| 10 seconds, 30 seconds, 1 minute, 5 minutes, 10 minutes, 30 minutes, 1 hour, 1 day | That long after the person's last suggestion or comment |
+
+Someone who posts too soon is told how long is left, for example "You can post another suggestion in 5 minutes."
+
+- Signed-in people are counted by account, so the wait follows them across devices.
+- Guests are counted by network address, so clearing cookies or changing browser does not reset the wait. People who share a network share the wait. Behind a reverse proxy, list it in `TRUSTED_PROXY_IPS`, or every guest seems to come from the proxy and they all share one wait. See [Reverse proxies](/getting-started/environment#reverse-proxies).
+- [API keys](/settings/api-keys) count toward their owner's wait.
+- The comment cooldown also covers comments on [changelog](/changelog) updates. They share one wait with comments on suggestions.
+- Imports, [email in](/integrations/email-in), and [auto-replies](/settings/auto-replies) are not limited.
+
+Roles with the **Skip cooldowns** permission never wait. Owners always have it, the built-in Staff role has it by default, and roles and API keys that had Dashboard when you updated got it too. See [Roles](/settings/roles).
+
 ## Auto-archive
 
 Select **Archive finished suggestions automatically** and set how many days to wait, from 1 to 3650. It is off by default.
+
+Turning it on, or making the wait shorter, asks you to confirm first, because suggestions that already qualify leave the boards and roadmap within the hour.
 
 Once a suggestion has been in a Complete or Closed status for that many days, it is archived:
 

@@ -18,10 +18,10 @@ A role is a name, an optional icon, and a set of permissions. The icon shows as 
 | Role | Permissions | Notes |
 | --- | --- | --- |
 | Owner | All of them | Locked. Created with the workspace. |
-| Staff | Dashboard, Edit posts, Change post status, Delete posts, Manage boards, Manage tasks, View development, View previews, View tasks on posts, View team notes | Given to people you invite. |
+| Staff | Dashboard, Edit posts, Change post status, Delete posts, Manage boards, Manage tasks, View development, View previews, View tasks on posts, View team notes, Skip cooldowns | Given to people you invite. |
 | Member | None | Given to people who sign in on the public board. |
 
-Owners get new permissions, such as Staff page, automatically. Other roles only have them once you tick them.
+Owners get new permissions, such as Staff page and Maintenance mode, automatically. Other roles only have them once you tick them.
 
 Owner cannot be edited into a weaker role. Staff and Member can be edited, but changing Staff changes every person who has that role. If you want a narrower teammate, make a new role instead of stripping Staff.
 
@@ -41,9 +41,11 @@ The role editor groups permissions by area.
 | Posts | View previews | See every preview on a suggestion. Also needs Dashboard. |
 | Posts | View tasks on posts | See the tasks linked to a suggestion. Also needs Dashboard. |
 | Posts | View team notes | Read and add internal notes, and use AI assist. Also needs Dashboard. |
+| Posts | Skip cooldowns | Post suggestions and comments without waiting for the [cooldown](/settings/community#cooldowns). |
 | Workspace | Workspace settings | General settings, the workflow, notifications, integrations, authentication, and most other settings tabs. Also delete anyone's note on the team board. |
 | Workspace | Branding | The workspace name, description, icons, logo, colour, error pages, custom CSS, and seasonal theme. See [Branding](/settings/branding). |
 | Workspace | Staff page | Edit the public [staff page](/settings/staff-page). Also needs Dashboard. |
+| Workspace | Maintenance mode | Turn [maintenance mode](/settings/maintenance) on and off, and keep using the site while it is on. Also needs Dashboard to open Settings. |
 | People | Manage users | See accounts, change their roles, suspend, delete, create [reset links](/settings/security#reset-links-from-settings), and send [private messages](/boards/messages). |
 | People | Manage roles | Create roles and edit their permissions. |
 | People | Manage staff | Invite people to the workspace and remove staff. Also delete anyone's note on the team board. |
@@ -53,6 +55,8 @@ Edit posts, Change post status, and Delete posts used to be one permission, Mana
 The API calls these `manage_posts`, `change_post_status`, and `delete_posts`. See [API-key permissions](/api#api-key-permissions).
 
 Without a view permission, a person sees only what is public in that part of a suggestion. View tasks on posts covers the tasks shown on a suggestion, not the Tasks page. Roles and API keys that had Dashboard got all four view permissions, so nothing changes until you turn one off.
+
+Skip cooldowns was added the same way. Roles and API keys that had Dashboard when you updated got it once, and Owner always has it. Untick it on a role if its people should wait like everyone else.
 
 Permissions combine. A person needs Dashboard before the rest of the workspace is useful, even if they have Edit posts. Settings tabs check their own permission, so Edit posts alone can still open the Tags tab.
 
@@ -68,7 +72,7 @@ You can only tick permissions you hold yourself. While [owner approval](/setting
 
 ## Changing a role
 
-Each role shows how many people have it. Select **Edit** to rename it or change its permissions. A permission you tick or untick is saved straight away.
+Each role shows how many people have it. Select **Edit** to rename it or change its permissions. A permission you tick or untick is saved straight away. Unticking one on a role that people have asks you to confirm first, and says how many people lose it.
 
 - **Add icon**, or **Change icon** once a role has one, opens a picker. Choose an icon from your [icon library](/settings/icons), or select **Upload image** to add a PNG, JPEG, or GIF to the library and use it for this role. **Remove icon** in the same picker takes it away.
 - Use the arrows to change the order of roles. A person's roles and badges are listed in this order.

@@ -18,6 +18,7 @@ It answers "who changed that?". It lists the sensitive things staff do, newest f
 | `api_key.created`, `api_key.updated`, `api_key.deleted` | An [API key](/settings/api-keys) was created, edited, or revoked. |
 | `staff.invited`, `staff.promoted`, `staff.removed` | A [staff invite](/settings/staff) was sent, an existing account was promoted, or someone lost staff access. |
 | `user.updated`, `user.deleted` | An account was changed, suspended, or deleted. |
+| `user.bio_cleared` | Someone cleared another person's [bio](/boards/profiles#bio). |
 | `role.created`, `role.updated`, `role.deleted` | A [role](/settings/roles) changed. |
 | `staff_page.updated` | The [staff page](/settings/staff-page) was turned on or off. |
 | `staff_page.group_created`, `staff_page.group_updated`, `staff_page.group_deleted` | A staff page group was added, renamed, or removed. |
@@ -37,6 +38,7 @@ It answers "who changed that?". It lists the sensitive things staff do, newest f
 | `icons.created`, `icons.deleted` | An [icon](/settings/icons) was added or removed. |
 | `links.created`, `links.updated`, `links.deleted` | A [link](/settings/links) changed. |
 | `settings.security`, `settings.github` | [Security](/settings/security) or [GitHub](/integrations/github) settings changed. |
+| `settings.maintenance_on`, `settings.maintenance_off`, `settings.maintenance_reason` | [Maintenance mode](/settings/maintenance) was turned on or off, or its message changed while it was on. Turning it on records the message. |
 | `staff.approval_requested`, `staff.approval_approved`, `staff.approval_rejected` | A staff change waited for [owner approval](/settings/security#owner-approval), or an owner decided. |
 | `user.reset_link`, `user.two_factor`, `user.primary_owner` | Someone created a reset link, turned two-factor on or off, or handed over primary ownership. |
 | `backup.downloaded`, `backup.restored`, `backup.password_links_emailed`, `backup.password_links_created` | A [backup](/settings/backups) was downloaded or restored, or reset links were sent. |

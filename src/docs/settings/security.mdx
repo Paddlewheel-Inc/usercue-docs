@@ -75,7 +75,7 @@ After the password, or after a connected sign-in, people with two-factor see **T
 
 ### Require two-factor for staff
 
-Select **Require two-factor for staff** to make it compulsory for everyone with Dashboard. Turn it on for your own account first, or the switch refuses.
+Select **Require two-factor for staff** to make it compulsory for everyone with Dashboard. Turn it on for your own account first, or the switch refuses. Turning it on asks you to confirm first.
 
 Staff who sign in with a password and have not set up two-factor lose their staff access until they do. They can still sign in, and their account page tells them to turn two-factor on before they can open the dashboard. Staff who only use a connected provider are not affected. They also cannot turn two-factor off while the requirement is on.
 
@@ -103,7 +103,7 @@ The account that set up the workspace is its primary owner. On a workspace creat
 
 Other owners cannot change the primary owner's roles, suspend them, delete them, or create a reset link for them. In Users, the primary owner's row has no role picker and no actions menu.
 
-To hand the role over, the primary owner picks another active owner under **New primary owner** and selects **Transfer**. They stay an owner. Give someone the Owner role first if nobody else has it. The handover asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.primary_owner`.
+To hand the role over, the primary owner picks another active owner under **New primary owner** and selects **Transfer**, then confirms in the dialog. They stay an owner. Give someone the Owner role first if nobody else has it. The handover asks you to [confirm it's you](#confirm-its-you) and is written to the audit log as `user.primary_owner`.
 
 Other owner rules still apply to everyone:
 

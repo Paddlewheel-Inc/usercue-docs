@@ -1,6 +1,6 @@
 ---
 title: Profiles
-description: Public profiles that list a person's suggestions and comments, how to hide yours, and how to show when you're online.
+description: Public profiles that list a person's suggestions and comments, how to add a bio, how to hide yours, and how to show when you're online.
 sidebarTitle: Profiles
 ---
 
@@ -9,6 +9,7 @@ Names on suggestions and comments open that person's public profile at `/profile
 ## What a profile shows
 
 - Their avatar, name, and the date they joined.
+- Their [bio](#bio), if they wrote one.
 - Their roles, if they are on the team.
 - Three numbers: Suggestions, Comments, and Votes received. Votes received adds up the votes on their suggestions.
 - Their 20 most recent suggestions and 20 most recent comments.
@@ -17,9 +18,23 @@ A profile only lists what the visitor can see. Posts on [hidden boards](/setting
 
 Email addresses are never shown, on a profile or anywhere else in public. If a name contains an email address, only the part before the @ is shown.
 
+## Bio
+
+A bio is a line or two about yourself, shown on your profile under your name. Write it in **Bio** on your account page, up to 190 characters, and select **Save**. The counter next to the label shows how many you have used.
+
+- Bios are plain text. Links and formatting show as typed.
+- Line breaks are kept, but more than one blank line in a row becomes one, and spaces at the ends of lines are removed.
+- Empty the box and save to remove your bio.
+
+Hidden profiles and suspended accounts never show a bio, on the page or in the data the site loads.
+
+Staff with Manage users can clear someone else's bio with **Clear bio** on that person's profile, or from Settings, [Users](/settings/users#clear-a-bio). They can write a new one later. Each clear is written to the [audit log](/settings/audit-log) as `user.bio_cleared`.
+
+The bio on the [staff page](/settings/staff-page) is separate. It is written in Settings, or with **Edit bio** on the staff page.
+
 ## Hide your profile
 
-On your account page, under **Profile**, clear **Show my profile to everyone**. People then see only your name and "This profile is private." Your suggestions and comments stay on the boards under your name.
+On your account page, under **Profile**, clear **Show my profile to everyone**. People then see only your name and "This profile is private." Your bio is not shown. Your suggestions and comments stay on the boards under your name.
 
 **View my profile** opens your own profile, where **Edit** brings you back to your account page. While your profile is hidden, you see a note with a link back to your account settings.
 

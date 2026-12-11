@@ -142,14 +142,18 @@ Permission IDs:
 | `manage_roles` | Create, change, reorder, and delete roles; also read roles |
 | `manage_staff` | Invite people and remove staff access |
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
+| `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. Turning maintenance mode on and off is only in Settings |
 | `view_development` | See staff-only GitHub links on posts; also needs `dashboard`. Changing GitHub links needs it as well as `manage_posts` |
 | `view_previews` | See every preview on posts; also needs `dashboard`. Changing previews needs it as well as `manage_posts` |
 | `view_tasks` | Read the tasks linked to a post; also needs `dashboard` |
 | `view_team_notes` | Read, add, and delete internal notes, and use AI summaries and tag suggestions; also needs `dashboard` |
+| `skip_cooldowns` | Create posts and comments without waiting for the [cooldowns](#cooldowns) |
 
 An endpoint marked **API key** requires authentication but no additional permission. An endpoint marked with permissions joined by "or" needs any one of them, and one marked with permissions joined by "and" needs all of them. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
 
 Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
+
+Keys and roles that had `dashboard` when `skip_cooldowns` was added were given it once. Owners always have `skip_cooldowns` and `manage_maintenance`.
 
 A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
@@ -169,8 +173,9 @@ Validation errors and malformed JSON return HTTP `400`. Other common responses i
 | `403` | The key is missing a required permission, the request comes from an address the key does not allow, the owner is suspended, a role change exceeds the caller's authority, or a workspace feature is disabled |
 | `404` | The requested resource does not exist, or the key's owner cannot see it |
 | `409` | A resource conflicts with an existing value, such as a duplicate board or tag name, or a vote is refused because the owner is out of votes (`code` is `vote_limit`) |
-| `429` | The endpoint rate limit was exceeded. The `Retry-After` header gives the seconds to wait |
+| `429` | The endpoint rate limit was exceeded, or a post or comment came too soon after the last one (`code` is `cooldown`). The `Retry-After` header gives the seconds to wait |
 | `500` | Unexpected server error |
+| `503` | [Maintenance mode](#maintenance-mode) is on and the key does not have `manage_maintenance` |
 
 Error responses include an `error` string with a readable message, such as "Search is too long. Use at most 100 characters." Validation errors no longer include an `issues` list.
 
@@ -197,7 +202,7 @@ Error responses include an `error` string with a readable message, such as "Sear
 | Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/branding`, `POST /settings/email/test` | `dashboard`, `manage_settings`, `manage_branding`, and `manage_settings` respectively |
 | Backups | `GET /backup/status`, `GET /backup`, `POST /backup/restore`, `POST /backup/password-setup/email`, `POST /backup/password-setup/links` | Status: `manage_settings`; everything else: Owner with `manage_settings` |
 | API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
-| Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id` | `manage_users`; changing a role additionally requires `manage_roles` |
+| Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id`, `DELETE /settings/users/:id/bio` | `manage_users`; changing a role additionally requires `manage_roles` |
 | Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
 | Staff | `POST /settings/invites`, `DELETE /settings/invites/:id`, `DELETE /settings/staff/:id` | `manage_staff` |
 | Staff page | `GET /staff-page`, `GET /staff-page/manage`, `PUT /staff-page/settings`, `POST /staff-page/groups`, `PATCH/DELETE /staff-page/groups/:id`, `PATCH /staff-page/groups/order`, `POST /staff-page/entries`, `PATCH/DELETE /staff-page/entries/:id`, `PATCH /staff-page/entries/order`, `PATCH /staff-page/entries/:id/bio` | Read: API key; own bio: `dashboard`; everything else: `dashboard` and `manage_staff_page` |
@@ -206,7 +211,7 @@ Error responses include an `error` string with a readable message, such as "Sear
 | Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; people: `dashboard`; write: `manage_posts`; comment/reaction: authenticated key owner |
 | Uploads | `POST /uploads` | Any API key |
 
-Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings you change in Settings for Security, email in, email types and limits, email templates, Discord messages and roles, project management, GitHub, auto-replies, rules, icons, links, branding visibility, error pages, custom CSS, seasonal themes, and the Community options such as online indicators and the yearly recap.
+Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings you change in Settings for Security, email in, email types and limits, email templates, Discord messages and roles, project management, GitHub, auto-replies, rules, icons, links, branding visibility, error pages, custom CSS, seasonal themes, the Community options such as cooldowns, online indicators, and the yearly recap, and turning maintenance mode on or off.
 
 A few endpoints sit outside `/api/v1` and need no key. See [Post JSON](#post-json) and [Live updates](#live-updates).
 
@@ -524,6 +529,8 @@ The server sanitizes HTML in `body`. A newly created post starts with status `op
 
 [Auto-replies](/settings/auto-replies) for the post's tags run as usual.
 
+If the workspace has a suggestion [cooldown](#cooldowns) and the key does not have `skip_cooldowns`, a post that comes too soon after the owner's last one returns `429`.
+
 ### Get a post
 
 `GET /posts/:id`: **API key**
@@ -577,7 +584,7 @@ Returns vote totals and up to 12 named voters:
 { "body": "This would help our team.", "parentId": 15 }
 ```
 
-The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected.
+The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected. A comment that comes too soon under the comment [cooldown](#cooldowns) returns `429`.
 
 ### Delete a comment
 
@@ -1200,9 +1207,10 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Users
 
-- `GET /settings/users`: **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, creation time, suspension, roles, and whether it is staff.
+- `GET /settings/users`: **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, `bio`, creation time, suspension, roles, and whether it is staff.
 - `PATCH /settings/users/:id`: **`manage_users`**. Send optional `suspended` (boolean) and/or `roleIds` (1 to 50 role IDs). Changing roles additionally requires `manage_roles`; the assigned roles may contain only permissions in the caller's effective scope. Only an Owner whose effective scope includes every permission can assign the Owner role or change another owner. Nobody else can change the [primary owner](/settings/security#primary-owner). You cannot change your own account here. The last active owner cannot be suspended or reassigned. Suspending ends the person's sessions. While [owner approval](/settings/security#owner-approval) is on, a change by a non-owner that adds a role with `dashboard` returns `202` and waits for an owner.
 - `DELETE /settings/users/:id`: **`manage_users`**. Returns `{ "ok": true }`. You cannot delete yourself, the primary owner, or the last owner.
+- `DELETE /settings/users/:id/bio`: **`manage_users`**. Clears the person's [bio](/boards/profiles#bio) and returns `{ "user": {...} }` with `bio` set to `""`. The same owner rules apply as for changing an account. Each clear is written to the audit log as `user.bio_cleared`.
 
 ### Roles
 
@@ -1297,7 +1305,7 @@ Returns the entry fields above, plus `enabled`, `commentsEnabled`, `reactionsEna
 
 ### Changelog comments
 
-- `POST /changelog/:id/comments`: **Authenticated key owner**. Body: `{ "body": "..." }`; body is trimmed, required, and 1 to 2000 characters. Requires changelog comments to be enabled, otherwise `403`. Returns the comment with HTTP `201`.
+- `POST /changelog/:id/comments`: **Authenticated key owner**. Body: `{ "body": "..." }`; body is trimmed, required, and 1 to 2000 characters. Requires changelog comments to be enabled, otherwise `403`. Returns the comment with HTTP `201`. Follows the comment [cooldown](#cooldowns).
 - `DELETE /changelog/:id/comments/:commentId`: **Authenticated key owner**. Deletes your own comment; a key with `delete_posts` can delete any comment. Returns `{ "ok": true }`.
 
 ### Changelog reactions
@@ -1556,6 +1564,35 @@ Limits count requests per account, for each endpoint, in each running server pro
 
 When a limit is exceeded, the API returns `429` with `{ "error": "Too many requests" }` and a `Retry-After` header.
 
+## Cooldowns
+
+A workspace can make people wait between suggestions and between comments, from 10 seconds to 1 day. See [Cooldowns](/settings/community#cooldowns). Cooldowns cover `POST /posts`, `POST /posts/:id/comments`, and `POST /changelog/:id/comments`. Both comment endpoints share one wait.
+
+A key counts toward its owner's wait, shared with the owner's own posts in the browser. Keys with `skip_cooldowns` never wait. A refused request returns `429` with a `Retry-After` header:
+
+```json
+{
+  "error": "You can post another comment in 30 seconds.",
+  "code": "cooldown",
+  "retryAfter": 30
+}
+```
+
+`retryAfter` is the number of seconds left. The cooldown settings are changed in Settings and are not part of `/api/v1`.
+
+## Maintenance mode
+
+While [maintenance mode](/settings/maintenance) is on, every `/api/v1` request from a key without `manage_maintenance` returns `503` with a `Retry-After: 300` header. `error` holds the maintenance message:
+
+```json
+{
+  "error": "This site is down for maintenance. Please check back soon.",
+  "maintenance": true
+}
+```
+
+`GET /me` still works, so you can check that a key is valid. A key keeps full access only when it has `manage_maintenance` and its owner still holds it. Maintenance mode is turned on and off in Settings and is not part of `/api/v1`.
+
 ## Recipes
 
 Replace the host, key, and slugs with values from your workspace.
@@ -1637,7 +1674,7 @@ The key needs `change_post_status`. Look up status IDs with `GET /workflow` if y
 
 ### Handle errors and limits
 
-Every error has an `error` string. On `429`, wait for the seconds in the `Retry-After` header, then retry. On `409` from a vote, read `code`:
+Every error has an `error` string. On `429`, wait for the seconds in the `Retry-After` header, then retry. On `503` with `maintenance: true`, the workspace is in [maintenance mode](#maintenance-mode), so try again later. On `409` from a vote, read `code`:
 
 ```js
 const response = await fetch(`${base}/posts/42/vote`, { method: "POST", headers });
