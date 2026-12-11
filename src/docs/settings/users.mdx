@@ -9,7 +9,7 @@ Users is at `/admin/settings/users`. You need Manage users to open it.
 
 It lists every registered account, newest first. Guests who posted with only a name are not in this list, because they never created an account.
 
-Each row shows the person's avatar, name, and email, the start of their [bio](/boards/profiles#bio) if they wrote one, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, and anyone **Suspended**. Your own row and the primary owner's row have no role menu or actions menu. **New faces** on Overview shows the latest few people and when they joined, and links back here.
+Each row shows the person's avatar, name, and email, the start of their [bio](/boards/profiles#bio) if they wrote one, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, any **Co-owner**, and anyone **Suspended**. Your own row and the primary owner's row have no role menu or actions menu, and neither does a co-owner's row unless you are the primary owner. **New faces** on Overview shows the latest few people and when they joined, and links back here.
 
 Search by name or email with the box at the top of the list.
 
@@ -17,7 +17,7 @@ Search by name or email with the box at the top of the list.
 
 The roles on the row are what they can do. A person can have several roles, and their permissions add up. Changing roles needs Manage users and Manage roles, and asks you to [confirm it's you](/settings/security#confirm-its-you).
 
-- Owner has every permission. The role is locked. The last active owner cannot be suspended, moved to another role, or deleted. Only an owner can change another owner, and nobody else can change the [primary owner](/settings/security#primary-owner).
+- Owner has every permission. The role is locked. The last active owner cannot be suspended, moved to another role, or deleted. Only an owner can change another owner, and only the primary owner can change the [primary owner](/settings/security#primary-owner) or a [co-owner](/settings/security#co-owners).
 - Staff can open the workspace, manage suggestions, and manage boards.
 - Member is the default for someone who signed in on the public board. Members have no workspace permissions.
 - Any other role you created on [Roles](/settings/roles) shows up in the same menu.
@@ -59,5 +59,5 @@ To send someone a private message, open their profile or one of their posts. See
 ## What to read next
 
 - [Roles](/settings/roles) explains what each role can do.
-- [Security](/settings/security) covers password resets, two-factor, and the primary owner.
+- [Security](/settings/security) covers password resets, two-factor, the primary owner, and co-owners.
 - [Staff invites](/settings/staff) explains how to invite people to the workspace.
