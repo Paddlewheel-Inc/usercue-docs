@@ -24,10 +24,11 @@ Set options as `data-` attributes on the script tag.
 | Attribute | Default | What it does |
 | --- | --- | --- |
 | `data-board` | First board | Slug of the board the button opens, for example `ideas` |
-| `data-label` | `Feedback` | Text on the button |
+| `data-label` | `Feedback`, or `What's new` for the changelog | Text on the button |
 | `data-position` | `right` | `left` or `right` |
 | `data-color` | UserCue pink | Button colour as `#RRGGBB` |
-| `data-widget` | On | Set to `off` to hide the button and use inline blocks only |
+| `data-widget` | On | `changelog` shows your changelog. `off` hides the button and leaves inline blocks only |
+| `data-feedback` | Off | `on` adds a Feedback tab to the changelog button |
 
 ```html
 <script
@@ -41,6 +42,30 @@ Set options as `data-` attributes on the script tag.
 ```
 
 An invalid `data-color` falls back to the default pink.
+
+## Show the changelog in the button
+
+The same button can show your changelog with an unread count, on its own or next to feedback. In Settings, Integrations, Embed, choose **Feedback**, **Changelog**, or **Feedback and changelog**, then copy the line.
+
+```html
+<script src="https://feedback.example.com/api/embed.js" data-widget="changelog" defer></script>
+```
+
+The button is labelled What's new and has a bell. The number on it counts updates published since the visitor last opened it, out of the latest 10, and shows `9+` above nine. On a first visit it counts the last 30 days. The browser remembers this in local storage on your site.
+
+Add `data-feedback="on"` to get two tabs, **What's new** and **Feedback**. `data-board` picks the board for the Feedback tab.
+
+```html
+<script
+  src="https://feedback.example.com/api/embed.js"
+  data-widget="changelog"
+  data-feedback="on"
+  data-board="ideas"
+  defer
+></script>
+```
+
+Panels slide open and closed. Visitors who ask their device for less motion see them appear without it.
 
 ## Add an inline block
 
