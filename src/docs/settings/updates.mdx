@@ -4,7 +4,7 @@ description: See which version a server runs, update it with a backup first, and
 sidebarTitle: Updates
 ---
 
-Updates is at Settings, Data, Updates (`/admin/settings/updates`). Anyone with Workspace settings can open the tab and see the status, but only owners can press **Update now** or change when updates run. Everyone else sees a note that says so.
+Updates is at Settings, Data, Updates (`/admin/settings/updates`). Anyone with Workspace settings can open the tab and see the status, but only owners can press **Check now** or **Update now**, or change when updates run. Everyone else sees a note that says so.
 
 Updating from here needs a server set up with the [one-command installer](/getting-started/installation#option-1-one-command-install-on-a-vps). On a server run another way, such as your own Docker Compose stack, the tab shows the running version and the commands to update it by hand. On a hosted workspace, your host keeps UserCue up to date.
 
@@ -13,6 +13,8 @@ Updating from here needs a server set up with the [one-command installer](/getti
 The tab shows the version the server runs and the newest stable release, with its release date and a **What's new** link to the release notes. If the server already runs the newest release, it says so and shows when it last checked.
 
 Updates only install stable releases, such as `v1.4.3`, never release candidates. The server checks for new releases once a day, so the tab shows when one is out even with automatic updates off. The last line on the tab says how the most recent update went.
+
+To check straight away, press **Check now** at the top of the section. The button shows **Checking…** until the server answers, usually within a minute. The tab then shows the newest release, or says the server couldn't reach GitHub. **Check now** isn't shown when the server can't update itself.
 
 If the server hasn't been able to check for 2 days, the tab says when it last could. Check that the server can reach `github.com`.
 
@@ -72,4 +74,4 @@ The update log is `logs/update.log` in the install folder. **Show recent logs** 
 
 ## How it works
 
-The web app never controls Docker. **Update now** and **Save** leave a small request file in the install folder, and an update service on the server carries it out. The service runs as root from systemd timers that the installer sets up. Update requests and schedule changes are recorded in the [audit log](/settings/audit-log).
+The web app never controls Docker. **Check now**, **Update now** and **Save** leave a small request file in the install folder, and an update service on the server carries it out. The service runs as root from systemd timers that the installer sets up. Update requests and schedule changes are recorded in the [audit log](/settings/audit-log).
