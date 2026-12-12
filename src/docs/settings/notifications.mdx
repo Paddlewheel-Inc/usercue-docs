@@ -17,7 +17,7 @@ UserCue sends staff invites, password resets, the weekly digest, and updates to 
 | An SMTP service from the list | You use SendGrid, Mailgun, Amazon SES, Postmark, Brevo, Resend, Mailjet, SMTP2GO, Gmail or Google Workspace, or Zoho Mail |
 | Other SMTP server | You run your own mail server, or use a provider that isn't in the list |
 
-Saving a provider with its send switch selected turns the other one off. If the other one is sending, you're asked first. Its settings stay saved, so you can switch back, and a Postbound key used for [email in](/integrations/email-in) keeps working while SMTP sends. On a server upgraded with both turned on, Postbound sends until you save one of them.
+Saving a provider with its send switch selected turns the other one off. If the other one is sending, you're asked first. Postbound and SMTP settings are kept apart, so you can switch back, and a Postbound key used for [email in](/integrations/email-in) keeps working while SMTP sends. The SMTP services share one set of details, so saving one replaces the host, login and password saved for another. You're asked first, even when that service isn't sending. On a server upgraded with both turned on, Postbound sends until you save one of them.
 
 Saving a provider with its switch cleared, when it was on, asks you to confirm first, because invites, password reset links, digests, and alerts stop going out through it.
 
@@ -40,7 +40,7 @@ Picking a service fills in its host and port, and the username for services that
 | Mailjet | `in-v3.mailjet.com` | API key | Secret key |
 | SMTP2GO | `mail.smtp2go.com` | An SMTP user from Sending, SMTP Users | That user's password |
 | Gmail or Google Workspace | `smtp.gmail.com` | Your full email address | An app password, which needs 2-Step Verification |
-| Zoho Mail | `smtp.zoho.com`, or `smtppro.zoho.com` for paid organisations | Your full email address | Your password, or an app-specific password if two-factor sign-in is on |
+| Zoho Mail | `smtp.zoho.com`, or `smtppro.zoho.com` for paid organisations. | Your full email address | Your password, or an app-specific password if two-factor sign-in is on |
 
 They all use port 587 and upgrade the connection with STARTTLS, so leave **Use a secure connection** cleared. Most services only send from an address or domain you have verified with them.
 
