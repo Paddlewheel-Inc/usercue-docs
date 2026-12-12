@@ -40,7 +40,7 @@ Picking a service fills in its host and port, and the username for services that
 | Mailjet | `in-v3.mailjet.com` | API key | Secret key |
 | SMTP2GO | `mail.smtp2go.com` | An SMTP user from Sending, SMTP Users | That user's password |
 | Gmail or Google Workspace | `smtp.gmail.com` | Your full email address | An app password, which needs 2-Step Verification |
-| Zoho Mail | `smtp.zoho.com`, or `smtppro.zoho.com` for paid organisations. | Your full email address | Your password, or an app-specific password if two-factor sign-in is on |
+| Zoho Mail | `smtp.zoho.com`, or `smtppro.zoho.com` for paid organisations. Accounts outside the US use their region's host, such as `smtp.zoho.eu`. Zoho shows yours under Settings, Mail Accounts | Your full email address | Your password, or an app-specific password if two-factor sign-in is on |
 
 They all use port 587 and upgrade the connection with STARTTLS, so leave **Use a secure connection** cleared. Most services only send from an address or domain you have verified with them.
 
