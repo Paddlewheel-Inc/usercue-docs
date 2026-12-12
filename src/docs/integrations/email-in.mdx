@@ -54,7 +54,7 @@ Fill in the **Email in with IMAP** card:
 
 Select **Test connection** to check the login. It tells you how many unread messages are waiting. Then select **Check this mailbox for feedback** and save.
 
-On each check, UserCue reads up to 25 unread messages of up to 1 MB each. It turns each one into a suggestion and marks it as read, including messages it ignores. A message that fails to process stays unread and is tried again next time. The card shows the result of the last check.
+On each check, UserCue reads up to 25 unread messages of up to 1 MB each. It turns each one into a suggestion and marks it as read, including messages it ignores. A message that fails to import stays unread and is tried again on the next check, and the messages after it still come in. A message UserCue can't read at all, such as one with an oversized header, is marked as read and skipped. The card shows the result of the last check.
 
 With `INTEGRATION_TLS_KEY_EXCHANGE=hybrid-only`, the IMAP connection must be encrypted and uses the same [hybrid TLS settings](/getting-started/environment#post-quantum-tls) as other integrations.
 
