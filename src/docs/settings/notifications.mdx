@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: Outgoing email with Postbound or SMTP, email types, limits and templates, follower alerts, the weekly digest, and Slack, Discord, and Teams channels.
+description: Outgoing email with Postbound or an SMTP service, email types, limits and templates, follower alerts, the weekly digest, and Slack, Discord, and Teams channels.
 sidebarTitle: Notifications
 author: brennanp
 ---
@@ -9,14 +9,15 @@ Notifications is at `/admin/settings/notifications`. You need Workspace settings
 
 ## Email delivery
 
-UserCue sends staff invites, password resets, the weekly digest, and updates to followers by email. Choose one provider.
+UserCue sends staff invites, password resets, the weekly digest, and updates to followers by email. Pick who sends it from the **Email provider** list. Only one provider sends at a time.
 
 | Provider | Choose it when |
 | --- | --- |
 | Postbound | You already use Postbound, or want [email in](/integrations/email-in) through Postbound, which needs it |
-| SMTP | You have a mail server or a provider such as Postmark, Mailgun, SES, or your own host |
+| An SMTP service from the list | You use SendGrid, Mailgun, Amazon SES, Postmark, Brevo, Resend, Mailjet, SMTP2GO, Gmail or Google Workspace, or Zoho Mail |
+| Other SMTP server | You run your own mail server, or use a provider that isn't in the list |
 
-If both are on, Postbound is used.
+Saving a provider with its send switch selected turns the other one off. If the other one is sending, you're asked first. Its settings stay saved, so you can switch back, and a Postbound key used for [email in](/integrations/email-in) keeps working while SMTP sends. On a server upgraded with both turned on, Postbound sends until you save one of them.
 
 Saving a provider with its switch cleared, when it was on, asks you to confirm first, because invites, password reset links, digests, and alerts stop going out through it.
 
@@ -24,9 +25,30 @@ Saving a provider with its switch cleared, when it was on, asks you to confirm f
 
 Save a from address and a Postbound API key, then select **Send email with Postbound**. Keys start with `pb_`. Use a key with full access, because [email in](/integrations/email-in) uses the same key to read incoming messages. The from address looks like `UserCue <noreply@yourdomain.com>`, and its domain must be verified in Postbound or sends fail.
 
-### SMTP
+### SMTP services
 
-Enter the host, port, username, password, and from address, then select **Send email with SMTP**. Host and from address go together: you cannot save one without the other. Select **Use a secure connection** for implicit TLS, which is usually port 465. Changing the host or username clears the saved password, so enter it again. A send stops after 60 seconds if the mail server has not accepted the message.
+Picking a service fills in its host and port, and the username for services that use a fixed one. A note under the list says which password to use. Add the password and a from address, then select **Send email with** and the service's name.
+
+| Service | Host | Username | Password |
+| --- | --- | --- | --- |
+| SendGrid | `smtp.sendgrid.net` | `apikey` | An API key with Mail Send access |
+| Mailgun | `smtp.mailgun.org`, or `smtp.eu.mailgun.org` in the EU region | The domain's SMTP login | The domain's SMTP password |
+| Amazon SES | `email-smtp.us-east-1.amazonaws.com`, with your region in place of `us-east-1` | SES SMTP username | SES SMTP password, not your AWS access keys |
+| Postmark | `smtp.postmarkapp.com` | Server API token | Server API token |
+| Brevo | `smtp-relay.brevo.com` | The SMTP login from SMTP & API | An SMTP key, not an API key |
+| Resend | `smtp.resend.com` | `resend` | An API key |
+| Mailjet | `in-v3.mailjet.com` | API key | Secret key |
+| SMTP2GO | `mail.smtp2go.com` | An SMTP user from Sending, SMTP Users | That user's password |
+| Gmail or Google Workspace | `smtp.gmail.com` | Your full email address | An app password, which needs 2-Step Verification |
+| Zoho Mail | `smtp.zoho.com`, or `smtppro.zoho.com` for paid organisations | Your full email address | Your password, or an app-specific password if two-factor sign-in is on |
+
+They all use port 587 and upgrade the connection with STARTTLS, so leave **Use a secure connection** cleared. Most services only send from an address or domain you have verified with them.
+
+Microsoft 365 isn't in the list, because Microsoft is turning off password sign-in for SMTP by default. While your tenant still allows it, you can enter `smtp.office365.com` under **Other SMTP server**.
+
+### Other SMTP server
+
+Enter the host, port, username, password, and from address, then select **Send email with SMTP**. Host and from address go together: you cannot save one without the other. Select **Use a secure connection** for implicit TLS, which is usually port 465. Changing the host or username clears the saved password, so the form asks for it again. A send stops after 60 seconds if the mail server has not accepted the message.
 
 ### Test email
 
