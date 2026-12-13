@@ -1,0 +1,103 @@
+---
+title: Bots
+description: Accounts for tools like a Discord bot, with their own name, picture, roles, and API keys.
+sidebarTitle: Bots
+---
+
+A bot is an account for a tool, such as a Discord bot or a script. It posts and comments under its own name and picture, so its work doesn't come from a person's account. Bots are at `/admin/settings/bots`. You need Dashboard and the Manage bots permission. Owners have Manage bots automatically. Give it to other people on the [Roles](/settings/roles) tab.
+
+## Create a bot
+
+1. Select **New bot**.
+2. Select **Add picture** to upload one, such as your company logo.
+3. Fill in **Name**, such as your company name, up to 60 characters. It can't match the name of a staff member or another bot.
+4. Optionally fill in **What it's for**, up to 190 characters. It shows on the bot's profile.
+5. Tick the **Roles** the bot should have. They decide what it can do.
+6. Select **Create bot**. This asks you to [confirm it's you](/settings/security#confirm-its-you).
+
+New bots are listed under **Workspace bots**, with their roles, who created them, and how many keys they have.
+
+## Roles a bot can have
+
+A bot can do whatever its roles allow, the same as a person with those roles.
+
+- A bot can never have the Owner role.
+- You can only give a bot roles whose permissions you hold yourself. Roles you can't give show "Has permissions you don't".
+- While [owner approval](/settings/security) is on, only an owner can give a bot a role with Dashboard.
+- If a bot has permissions you don't, its row shows "Has permissions you don't", and you can't edit, suspend, or delete it.
+
+Changing a bot's roles asks you to confirm it's you.
+
+## Keys
+
+Select **Keys** on a bot's row to make an API key for it.
+
+1. Fill in the key name, such as `Discord bot`.
+2. Choose an **Expiration**: Never expires, 7 days, 30 days, 90 days, or 1 year.
+3. Optionally list **Allowed IP addresses**, the same way as for [API keys](/settings/api-keys#allowed-ip-addresses).
+4. Select **Create key**. This asks you to confirm it's you.
+
+The full key is shown once. Copy it into your tool's settings, then select **Done**. A bot can have up to 20 keys. Select **Revoke** to stop a key straight away.
+
+A bot's keys have no permission list of their own. Each key can do what the bot's roles allow, so changing the roles changes every key the bot has.
+
+## What a bot can't do
+
+- Sign in. Bots have no email address or password, and can't use a connected provider or app sign-in.
+- Change its own name, picture, or password through its key.
+- Create API keys or other bots, even with Manage bots.
+
+## Where bots show
+
+Posts and comments from a bot show a robot icon next to its name, and so does its profile. Discord, Slack, and Teams messages add "(bot)" after its name.
+
+Bots are left out of everything meant for people:
+
+- They don't take a staff seat.
+- They aren't listed on [Team](/settings/staff), [Users](/settings/users), or the [staff page](/settings/staff-page).
+- You can't assign, mention, or credit them in the changelog.
+- They get no notifications, emails, or digests, and never show as online.
+
+## Suspend and delete
+
+Select **Suspend** to stop all of a bot's keys until you select **Unsuspend**. **Delete** removes the bot and its keys, and asks you to confirm it's you. Its posts and comments stay, under its name.
+
+Creating, changing, and deleting bots and their keys is written to the [audit log](/settings/audit-log).
+
+## Limits
+
+| Where | Bots |
+| --- | --- |
+| usercue.app Free | 1 |
+| usercue.app Pro | No limit |
+| Self-hosted | No limit |
+
+When a Free workspace has its bot, the page says so and **New bot** is turned off. Upgrade to Pro, or delete a bot you no longer use.
+
+## Example: a Discord bot
+
+A Discord bot can send suggestions from your server to a board. Make a bot with a role that can post, create a key, and keep the key in the bot's environment, such as `USERCUE_KEY`. Then call the [REST API](/api#create-a-post) from the bot's server:
+
+```js
+const response = await fetch("https://your-usercue-host.example/api/v1/posts", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.USERCUE_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    board: "ideas",
+    title: "Dark mode for the widget",
+    body: "<p>Suggested by Alex in #feedback.</p>",
+  }),
+});
+const post = await response.json();
+```
+
+The post shows under the bot's name and picture, with the robot icon. `post.authorKind` is `bot`. To reply on a post, send `{ "body": "..." }` to `POST /api/v1/posts/:id/comments` with the same key.
+
+## What to read next
+
+- [REST API](/api) lists every endpoint a bot's key can use.
+- [Roles](/settings/roles) explains each permission.
+- [API keys](/settings/api-keys) covers keys that act as a person.
