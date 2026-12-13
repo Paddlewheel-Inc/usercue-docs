@@ -114,7 +114,7 @@ Content-Type: application/json
 
 Do not put a key in a URL, query string, browser bundle, source repository, or client-side application. Use it from a trusted server and keep it in a secret manager or environment variable. Revoke a key immediately if it may have been exposed.
 
-Every `/api/v1` route requires a valid API key, including endpoints whose data is otherwise public. Keys are workspace-specific and act as their owner. Creating feedback, comments, votes, and reactions through a key is attributed to that account; a `name` supplied in a request does not override the key owner.
+Every `/api/v1` route requires a valid API key, including endpoints whose data is otherwise public. Keys are workspace-specific and act as their owner. Creating feedback, comments, votes, and reactions through a key is attributed to that account; a `name` supplied in a request does not override the key owner. To post as a tool rather than a person, use a key made for a [bot](/settings/bots).
 
 ## API-key permissions
 
@@ -141,6 +141,7 @@ Permission IDs:
 | `manage_users` | View, change, and delete accounts; also read roles |
 | `manage_roles` | Create, change, reorder, and delete roles; also read roles |
 | `manage_staff` | Invite people and remove staff access |
+| `manage_bots` | Create [bots](/settings/bots), change their roles, and make and revoke their keys. Bot keys can't use it |
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
 | `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. Turning maintenance mode on and off is only in Settings |
 | `view_development` | See staff-only GitHub links on posts; also needs `dashboard`. Changing GitHub links needs it as well as `manage_posts` |
@@ -234,13 +235,14 @@ Returns the account the key acts as. Use it to confirm a key works and to see it
   "permissions": ["dashboard", "manage_posts"],
   "staff": true,
   "suspended": false,
+  "bot": false,
   "hasPassword": true,
   "emailUpdates": true,
   "emailDigest": true
 }
 ```
 
-`permissions` lists what the key can use: the permissions chosen for the key that its owner's roles still grant. `staff` is `true` when they include `dashboard`. `roles` lists every role the owner holds.
+`permissions` lists what the key can use: the permissions chosen for the key that its owner's roles still grant. `staff` is `true` when they include `dashboard`. `roles` lists every role the owner holds. `bot` is `true` when the key belongs to a [bot](/settings/bots).
 
 ## Workflow
 
@@ -441,6 +443,7 @@ Returns an array of post objects. Each object includes:
 | `boardVisibility` | string | `public`, `members`, or `roles` |
 | `authorName` | string | Display name of the author |
 | `authorId` | integer or `null` | The author's user ID, or `null` for guests |
+| `authorKind` | string | `person`, `bot`, or `guest`. See [Bots](/settings/bots) |
 | `authorAvatar` | string or `null` | Author avatar URL |
 | `authorRoles` | array | Staff roles `{ "id", "name", "iconUrl" }`. Empty for people without Dashboard |
 | `pinned`, `archived` | boolean | Whether the post is pinned to its board or archived |
@@ -537,7 +540,7 @@ If the workspace has a suggestion [cooldown](#cooldowns) and the key does not ha
 
 Returns the post object described in **List posts**, with these additional fields:
 
-- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorId`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, and `createdAt`.
+- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorId`, `authorKind`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, and `createdAt`.
 - `history`: status-change objects with `id`, `status`, `actorName`, `actorAvatar`, and `createdAt`. Changes to private statuses are left out for keys without `dashboard`.
 - `shippedIn`: the most recent published changelog entry that links to the post, as `{ "id", "title", "publishedAt" }`, or `null`. It is always `null` while the changelog is off.
 - `plannedIn`: a linked changelog entry that is still a draft or scheduled, as `{ "id", "title", "scheduledFor" }`, or `null`. `scheduledFor` is the Unix timestamp in seconds it is scheduled for, or `null` for a draft. When several match, the soonest scheduled entry wins, then the oldest draft. It is always `null` while the changelog is off. See [Planned versions](/changelog#planned-versions).
