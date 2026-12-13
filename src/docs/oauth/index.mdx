@@ -76,7 +76,7 @@ UserCue exchanges the code, finds an existing user, or creates one as described 
 
 To link Azure, Roblox, or a Google account with another address to an existing UserCue account, sign in to UserCue first. Then select **Link** next to the provider under **Connected accounts** on your account page. Link the owner's sign-in method before you turn on Require a connected account. Turning it on asks you to confirm first, because password sign-in stops for everyone, including staff and you.
 
-After that, UserCue stores the link between that provider account and the user, starts a session cookie, and updates the name and avatar from the provider. A Discord sign-in also runs [Discord role sync](/integrations/discord-roles) when it is on. Then UserCue sends workspace logins to `/admin` and board logins back to the board.
+After that, UserCue stores the link between that provider account and the user and starts a session cookie. If the account uses two-factor sign-in, the session starts once the code is accepted. UserCue then takes the name from the provider, unless the person saved their own name on their account page, and uses the provider's avatar if the account has none. A Discord sign-in also runs [Discord role sync](/integrations/discord-roles) when it is on. Then UserCue sends workspace logins to `/admin` and board logins back to the board.
 
 A denied or expired attempt returns to the sign-in page with the error. The state cookie lasts 10 minutes.
 
