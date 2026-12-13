@@ -1,6 +1,6 @@
 ---
 title: Yearly recap
-description: A private look back at each person's year on your site, and when the link to it appears.
+description: A private look back at each person's year on your site, when it opens, and where the link to it appears.
 sidebarTitle: Yearly recap
 ---
 
@@ -30,7 +30,7 @@ The lists, and the community's counts of suggestions and shipped work, leave out
 
 ## The story
 
-When the page opens, the recap plays as a story, one highlight at a time, in your workspace's accent colour. Parts with nothing to show are skipped, and a year with no activity has no story.
+When the page opens, the recap plays as a story, one highlight at a time, in your workspace's palette colour. It starts with your logo, the dark mode one if you have uploaded one. Parts with nothing to show are skipped, and a year with no activity has no story.
 
 | To | Do this |
 | --- | --- |
@@ -43,16 +43,25 @@ Each part moves on by itself after about five seconds, and the story pauses whil
 
 ## Earlier years
 
-When there is more than one year, a **Year** menu switches between them. It goes back to the year of the person's first suggestion, comment, or vote, for up to 10 years.
+While the recap is open, and when there is more than one year, a **Year** menu switches between them. It goes back to the year of the person's first suggestion, comment, or vote, for up to 10 years.
+
+## When it opens
+
+The recap opens on 1 November and closes at the end of 31 December, in UTC. It always covers the year it is opened in, so on 1 November 2027 it moves on to 2027 by itself. From 1 January to 31 October the links below are hidden, and `/recap` says "Year in review opens on 1 November".
+
+A recap is only offered to people who shared a suggestion, voted, or commented that year before 1 November. Someone who signed up on or after 1 November, or did nothing before then, does not see the links, and `/recap` tells them there is no recap for them this year. They cannot open earlier years either.
 
 ## Where the link appears
 
-| Place | When |
-| --- | --- |
-| Account menu | **Your 2026 recap** in December for the current year, and in January for the year that just ended |
-| Account page | **Open your recap**, under Year in review, all year |
+While the recap is open:
 
-**Open your recap** opens the current year. In January it opens the year that just ended, and that year is there for everyone, including people who joined in January.
+| Place | What it says |
+| --- | --- |
+| Board | A **Your 2026 recap is ready** card at the top |
+| Account menu | **Your 2026 recap** |
+| Account page | **Open your 2026 recap**, under Year in review |
+
+All three show the current year and open its recap. The first time the board card shows, it comes with a short burst of confetti in your palette colour, left out when the device is set to reduce motion. Select the cross on the card to hide it for the rest of the year. Opening the recap hides it too. The card remembers this per browser.
 
 ## Private to each person
 
@@ -60,7 +69,7 @@ A recap only ever shows the signed-in person's own activity. There is no way to 
 
 ## Turn it off
 
-Staff with Workspace settings can clear **Offer a yearly recap** under [Settings, Community](/settings/community#yearly-recap). The account menu link and the Account page section disappear, and `/recap` shows "Recaps are turned off".
+Staff with Workspace settings can clear **Offer a yearly recap** under [Settings, Community](/settings/community#yearly-recap). The board card, the account menu link and the Account page section disappear, and `/recap` shows "Recaps are turned off".
 
 ## What to read next
 
