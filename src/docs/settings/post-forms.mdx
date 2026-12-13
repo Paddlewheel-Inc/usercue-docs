@@ -53,16 +53,19 @@ Select **Show this board as a form** to ask the fields as questions instead of s
 
 ## Requirements
 
-Set the shortest and longest title and description people can post. Leave a box empty for no limit. Titles can be at most 140 characters and descriptions 8000.
+Set the shortest and longest title and description people can post, and whether they have to write a description. Leave a box empty for no limit. Titles can be at most 140 characters and descriptions 8000.
 
 | Setting | Notes |
 | --- | --- |
+| Require a description | People have to write something or add an image in the description. The template's own text does not count. Off by default |
 | Title at least, Title at most | The title's length |
-| Description at least, Description at most | Does not count the template's own text. Forms have no description box, so these do not apply to them |
+| Description at least, Description at most | Does not count the template's own text |
 
-Required fields show a `*`, and optional ones say so. While someone writes, the form shows how many characters they have and what the limit is, and **Post** stays disabled until the post meets the requirements. The server checks again when they post.
+Forms have no description box, so the description settings do not apply to them.
 
-Team members and API keys skip required fields and length limits. Their answers still have to match each field's type.
+Required fields show a `*`, and optional ones say so. A required description shows "Description is required" under the description box. While someone writes, the form shows how many characters they have and what the limit is, and **Post** stays disabled until the post meets the requirements. The server checks again when they post.
+
+Team members and API keys skip required fields, the required description, and length limits. Their answers still have to match each field's type.
 
 ## Posting rules
 
