@@ -587,7 +587,7 @@ Returns vote totals and up to 12 named voters:
 
 The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected. A comment that comes too soon under the comment [cooldown](#cooldowns) returns `429`.
 
-With `status`, the post moves in the same request, and both happen or neither does. A key without `change_post_status` gets `403` and an unknown status gets `400`, and no comment is added. A status the post already has is ignored. Followers get one status notification that links to the comment, and the `post.status_changed` and `comment.created` webhooks both fire.
+With `status`, the post moves in the same request, and both happen or neither does. A key without `change_post_status` gets `403` and an unknown status gets `400`, and no comment is added. A status the post already has is ignored. Followers get one notification that links to the comment, and the `post.status_changed` and `comment.created` webhooks both fire.
 
 ### Delete a comment
 

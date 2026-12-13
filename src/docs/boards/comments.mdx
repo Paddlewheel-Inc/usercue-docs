@@ -43,8 +43,8 @@ Staff with Delete posts can delete a comment. Deleting a comment also deletes it
 People with Change post status see a status picker next to **Comment** in the box at the bottom. It starts on the suggestion's current status. Pick another one and the button changes to **Comment and move**. The comment is posted and the suggestion moves in one step, so if either fails, neither happens.
 
 - Activity shows the move as a line such as "Ava moved this to Planned", next to the comment.
-- Followers get one notification for the new status, and it opens the comment. They don't get a second one for the comment.
-- Discord, Slack, and Teams get one message, such as "Ava moved this to Planned and commented".
+- Followers get one notification, and it opens the comment. A move to Complete sends the usual shipped notification the first time, and a comment notification if the suggestion was completed before. They never get two for one comment.
+- Slack and Teams get one message, such as "Ava moved this to Planned and commented". The suggestion's Discord message is updated to show the new status.
 
 Reply boxes don't have the picker. Everyone else sees the comment box as before.
 
