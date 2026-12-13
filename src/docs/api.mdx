@@ -690,17 +690,17 @@ Each board can ask for extra fields, start new posts from a template, show as a 
   "template": "## Steps to reproduce",
   "form": false,
   "titlePattern": "",
-  "requirements": { "titleMin": 0, "titleMax": 0, "bodyMin": 0, "bodyMax": 0 }
+  "requirements": { "titleMin": 0, "titleMax": 0, "bodyMin": 0, "bodyMax": 0, "bodyRequired": false }
 }
 ```
 
-`kind` is `short_text`, `long_text`, `number`, `select`, `checkbox`, or `url`. In `requirements`, `0` means no limit.
+`kind` is `short_text`, `long_text`, `number`, `select`, `checkbox`, or `url`. In `requirements`, `0` means no limit, and `bodyRequired` refuses posts without a description.
 
 ### Replace a board's form
 
 `PUT /boards/:slug/form`: **`manage_boards`**
 
-Send the whole setup in the same shape. Keep a field's `id` to update it. Fields left out are removed, with their answers. A board can have up to 20 fields. Labels are up to 80 characters, help text up to 200, and a select needs 2 to 20 options. `template` is up to 4000 characters and `titlePattern` up to 200. A form needs at least one field.
+Send the whole setup in the same shape. Keep a field's `id` to update it. Fields left out are removed, with their answers. A board can have up to 20 fields. Labels are up to 80 characters, help text up to 200, and a select needs 2 to 20 options. `template` is up to 4000 characters and `titlePattern` up to 200. A form needs at least one field. `requirements.bodyRequired` can be left out, and then it is `false`.
 
 ### Answers
 
