@@ -98,7 +98,7 @@ A few actions ask for a fresh code in a **Confirm it's you** dialog, or the pass
 - Choosing co-owners.
 - Approving a staff change that waits for an owner.
 
-A confirmation lasts 10 minutes, and signing in counts as one. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
+A confirmation lasts 10 minutes, and signing in counts as one, except when adding a passkey. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
 
 Turning two-factor on or off is written to the audit log as `user.two_factor`.
 
@@ -116,7 +116,7 @@ A passkey lets someone sign in with their fingerprint, face, device screen lock 
     Give it a name you will recognise later, such as "work laptop". If you leave it blank, it is called Passkey.
   </Step>
   <Step title="Create it">
-    Select **Create passkey**. UserCue always asks for your password, or your two-factor code if two-factor is on, even if you only just signed in. Then follow your browser or phone.
+    Select **Create passkey**. UserCue asks for your password, or your two-factor code if two-factor is on, then follow your browser or phone. Signing in doesn't count here, so it asks even if you only just signed in. Once you confirm, adding more passkeys in the next 10 minutes doesn't ask again.
   </Step>
 </Steps>
 
