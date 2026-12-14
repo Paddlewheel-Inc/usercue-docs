@@ -32,7 +32,7 @@ The zip is streamed as it is built, so a large download starts straight away.
 
 ### What is never included
 
-- Passwords, sessions, two-factor secrets, and recovery codes.
+- Passwords, sessions, two-factor secrets, recovery codes, and passkeys.
 - API keys, invitations, and webhooks with their signing secrets.
 - Integration settings and their secrets: email, captcha, AI, Slack, Discord, and Teams channels, email in, and GitHub.
 - The [Discord role sync](/integrations/discord-roles) settings, including the bot token. The role links are included.
@@ -68,7 +68,7 @@ What a restore clears on this server:
 
 If the backup has more than one vote from the same account on a suggestion, the extra votes are removed and the vote count is corrected. The server does the same each time it starts.
 
-Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff).
+Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff). Passkeys are removed too, so everyone adds theirs again.
 
 A server refuses a backup made by a newer version of UserCue. Update first, then restore.
 
