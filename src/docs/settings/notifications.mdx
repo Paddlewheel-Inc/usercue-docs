@@ -202,7 +202,7 @@ Post new suggestions, status changes, and comments to a team channel. Nothing is
 
 Paste the URL, select **Send workspace activity to Slack** (or Discord, or Teams), and select **Save**. You can run all three at once. Posts go out in the background, so a chat outage never slows down feedback.
 
-Each suggestion message shows the title, the first 300 characters of the text as plain text, the board, the status, and the vote count. In Discord, each suggestion has one message, which is edited when its status changes or someone comments. You can change what it says under [Discord messages](#discord-messages). Slack and Teams get a new message each time, with a line saying what happened.
+Each suggestion message shows the title, the first 300 characters of the text as plain text, the board, the status, and the vote count. Discord messages also show the first image uploaded to the suggestion. In Discord, each suggestion has one message, which is edited when its status changes or someone comments. You can change what it says under [Discord messages](#discord-messages). Slack and Teams get a new message each time, with a line saying what happened.
 
 ### Changelog updates
 
@@ -214,7 +214,7 @@ Chat channels send suggestion activity only until you choose where [changelog](/
 | Also post changelog updates to this webhook | Webhook URL | Webhook URL |
 | Use a separate webhook for the changelog | Webhook URL | Changelog webhook URL |
 
-The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time.
+The service must be turned on, and the changelog must be published under [General](/settings/general). A message goes out when an update is published, including a scheduled one. It shows the author, the text with its line breaks, any contributors, and the publication time. In Discord it also shows the first image uploaded to the update.
 
 The text keeps some formatting. The New, Changed, Fixed, and Removed chips become bold words, and list items start with a bullet. In Discord and Slack, inline code and code blocks show in a monospaced font. Teams shows them as plain text. The text stops at 1,500 characters, and a code block cut off there is closed so the rest of the message does not show as code.
 
@@ -255,7 +255,7 @@ The title is required, and it links to the suggestion or update. The author line
 
 If you type a placeholder the message cannot use, the page says "This message can't use" that placeholder, and **Save message** stays off until you remove it.
 
-### Colour and fields
+### Colour, fields, and image
 
 | Option | Message | What it does |
 | --- | --- | --- |
@@ -263,12 +263,16 @@ If you type a placeholder the message cannot use, the page says "This message ca
 | Use the accent colour | Changelog updates | Colours the embed with your workspace palette colour |
 | Show the board, status, and votes | Suggestions | Adds Category, Status, and Votes fields |
 | Show contributors | Changelog updates | Adds a Contributors field when the update has contributors |
+| Show the first image from the post | Suggestions | Shows the first image uploaded to the suggestion under the text |
+| Show the first image from the update | Changelog updates | Shows the first image uploaded to the update under the text |
 
-All four are on by default. Clear the colour option to pick your own colour.
+All of them are on by default. Clear the colour option to pick your own colour.
+
+Only PNG, JPEG, and GIF files uploaded to your site are used. Images linked from other sites, SVG files, and videos are skipped. Discord loads the image from your site, so it is left out when your site's address is `localhost`, `127.0.0.1`, or ends in `.local` or `.internal`. Set `PUBLIC_URL` so UserCue uses your public address.
 
 ### Preview, limits, and saving
 
-**Preview** shows the message filled in with sample values, such as a "Dark mode" suggestion on an "Ideas" board.
+**Preview** shows the message filled in with sample values, such as a "Dark mode" suggestion on an "Ideas" board. A "First image" box shows where the image goes when that option is on.
 
 After the placeholders are filled in, each part is kept within Discord's limits: 256 characters for the title and author line, 4,096 for the description, and 2,048 for the footer. Longer text ends with "…". Discord also rejects an embed with more than 6,000 characters in all, so UserCue shortens the description first, then the footer, to stay under it.
 
