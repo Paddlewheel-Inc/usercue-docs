@@ -579,12 +579,15 @@ Returns vote totals and up to 12 named voters:
 | `body` | string | Yes | Trimmed; 1 to 2000 characters |
 | `name` | string | No | Trimmed; 1 to 60 characters; ignored for an API key |
 | `parentId` | integer | No | Positive ID of a comment on this post |
+| `status` | string | No | A workflow status ID, such as `planned`. Needs `change_post_status` |
 
 ```json
 { "body": "This would help our team.", "parentId": 15 }
 ```
 
 The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected. A comment that comes too soon under the comment [cooldown](#cooldowns) returns `429`.
+
+With `status`, the post moves in the same request, and both happen or neither does. A key without `change_post_status` gets `403` and an unknown status gets `400`, and no comment is added. A status the post already has is ignored. Followers get one notification that links to the comment, and the `post.status_changed` and `comment.created` webhooks both fire.
 
 ### Delete a comment
 

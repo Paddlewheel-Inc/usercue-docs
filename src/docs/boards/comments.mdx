@@ -38,6 +38,16 @@ The number next to Activity counts comments and replies.
 
 Staff with Delete posts can delete a comment. Deleting a comment also deletes its replies.
 
+## Move while commenting
+
+People with Change post status see a status picker next to **Comment** in the box at the bottom. It starts on the suggestion's current status. Pick another one and the button changes to **Comment and move**. The comment is posted and the suggestion moves in one step, so if either fails, neither happens.
+
+- Activity shows the move as a line such as "Ava moved this to Planned", next to the comment.
+- Followers get one notification, and it opens the comment. A move to Complete sends the usual shipped notification the first time, and a comment notification if the suggestion was completed before. They never get two for one comment.
+- Slack and Teams get one message, such as "Ava moved this to Planned and commented". The suggestion's Discord message is updated to show the new status.
+
+Reply boxes don't have the picker. Everyone else sees the comment box as before.
+
 ## Replies
 
 Reply sits on the comment, not in a separate box at the bottom. Choosing it opens a composer directly under that comment. Cancel closes it. Choosing Reply again on the same comment also closes it.
@@ -48,7 +58,7 @@ The composer at the very bottom starts a new top-level comment. It does not atta
 
 ## What comments are not
 
-Comments do not change status. Status changes appear in the same Activity list, in time order, as lines such as "Sam moved this to Planned". A comment is also not a vote, and deleting a suggestion removes the whole thread with it.
+A comment only changes the status when someone with Change post status [moves it while commenting](#move-while-commenting). Status changes appear in the same Activity list, in time order, as lines such as "Sam moved this to Planned". A comment is also not a vote, and deleting a suggestion removes the whole thread with it.
 
 ## What to read next
 
