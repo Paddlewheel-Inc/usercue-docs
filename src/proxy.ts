@@ -5,6 +5,6 @@ export default createI18nMiddleware(i18n);
 
 export const config = {
   matcher: [
-    "/((?!api/|_next/|images/|favicon.ico|icon.svg|apple-icon.png|FeedbaseLogo.svg).*)",
+    "/((?!api/|_next/|images/|favicon.ico|icon.svg|apple-icon.png|UserCueLogo.svg).*)",
   ],
 };
