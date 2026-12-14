@@ -57,13 +57,13 @@ Set the shortest and longest title and description people can post, and whether 
 
 | Setting | Notes |
 | --- | --- |
-| Require a description | People have to write something or add an image in the description. The template's own text does not count. Off by default |
+| Require a description | People have to write something or add an image or video in the description. The template's own text does not count. Off by default |
 | Title at least, Title at most | The title's length |
 | Description at least, Description at most | Does not count the template's own text |
 
 Forms have no description box, so the description settings do not apply to them.
 
-Required fields show a `*`, and optional ones say so. A required description shows "Description is required" under the description box. While someone writes, the form shows how many characters they have and what the limit is, and **Post** stays disabled until the post meets the requirements. The server checks again when they post.
+Required fields show a `*`, and optional ones say so. A required description with no length limits shows "Description is required" under the description box. With a limit, the usual length hint shows instead, starting at 1 character. While someone writes, the form shows how many characters they have and what the limit is, and **Post** stays disabled until the post meets the requirements. The server checks again when they post, and when they edit their own post.
 
 Team members and API keys skip required fields, the required description, and length limits. Their answers still have to match each field's type.
 
