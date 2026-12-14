@@ -24,7 +24,7 @@ Google sign-in uses an OAuth client from [Google Cloud credentials](https://cons
 
 If Google returns `redirect_uri_mismatch`, the URI in the console is not the one UserCue sent. Check `PUBLIC_URL`, then the card, then the console. They have to be the same string.
 
-Google will not issue a refresh of the name and avatar until the next sign-in. UserCue updates them at that point.
+A name changed in Google reaches UserCue at the person's next sign-in, unless they saved their own name on their account page.
 
 ## What to read next
 
