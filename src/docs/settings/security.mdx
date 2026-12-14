@@ -78,7 +78,7 @@ After the password, or after a connected sign-in, people with two-factor see **T
 
 Select **Require two-factor for staff** to make it compulsory for everyone with Dashboard. Turn it on for your own account first, or the switch refuses. Turning it on asks you to confirm first.
 
-A passkey does not count towards this requirement. Staff who sign in with a password still need an authenticator app.
+A passkey does not count towards this requirement. Staff with a password still need an authenticator app, even when they sign in with a passkey.
 
 Staff who sign in with a password and have not set up two-factor lose their staff access until they do. They can still sign in, and their account page tells them to turn two-factor on before they can open the dashboard. Staff who only use a connected provider are not affected. They also cannot turn two-factor off while the requirement is on.
 
@@ -120,7 +120,7 @@ A passkey lets someone sign in with their fingerprint, face, device screen lock 
   </Step>
 </Steps>
 
-The list shows when each passkey was added and last used. The bin icon removes one. Each account can have up to 20 passkeys.
+The list shows when each passkey was added and last used. The bin icon removes one after you confirm. Each account can have up to 20 passkeys.
 
 When email is set up, UserCue emails the account's address each time a passkey is added. The email names the passkey, gives the time, and says to change your password if it wasn't you. It goes out even if you turned off update emails, and it can't be switched off or edited in Settings.
 
@@ -138,9 +138,9 @@ Sessions from [sign in from your app](/oauth/your-app) and from the widget canno
 
 ### Where passkeys work
 
-A passkey belongs to one web address. UserCue uses the workspace's main address: `PUBLIC_URL` when it is set, otherwise the address staff last used. If your workspace answers on more than one address, passkeys only work on that one. On usercue.app that is your `usercue.app` address, so passkeys don't work on a custom domain yet. Browsers only offer passkeys over HTTPS, or on `localhost` while testing.
+A passkey belongs to one web address. UserCue uses `PUBLIC_URL`, or `https://` and the hostname in `USERCUE_DOMAIN` when `PUBLIC_URL` is empty. If your workspace answers on more than one address, passkeys only work on that one. On usercue.app that is your `usercue.app` address, so passkeys don't work on a custom domain yet. Browsers only offer passkeys over HTTPS, or on `localhost` while testing.
 
-If you run UserCue behind a proxy that handles HTTPS, set `PUBLIC_URL` to the `https://` address people open. Without it, passkeys are refused.
+If you host UserCue yourself, passkeys need one of these set. The installer sets `PUBLIC_URL` for you. With neither, the passkey buttons are hidden, and the account page says the site's owner needs to set `PUBLIC_URL`. Passkeys people already added stay listed so they can remove them.
 
 Passkeys are not in [backups](/settings/backups), so everyone adds theirs again after a restore.
 
