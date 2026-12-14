@@ -72,10 +72,13 @@ After the password, or after a connected sign-in, people with two-factor see **T
 
 - The check lasts 5 minutes and allows 5 tries. After that, they enter the password again.
 - After 10 wrong codes in 15 minutes, further codes are refused for a while.
+- People who have added a [passkey](#passkeys) can select **Use a passkey instead** rather than typing a code.
 
 ### Require two-factor for staff
 
 Select **Require two-factor for staff** to make it compulsory for everyone with Dashboard. Turn it on for your own account first, or the switch refuses. Turning it on asks you to confirm first.
+
+A passkey does not count towards this requirement. Staff who sign in with a password still need an authenticator app.
 
 Staff who sign in with a password and have not set up two-factor lose their staff access until they do. They can still sign in, and their account page tells them to turn two-factor on before they can open the dashboard. Staff who only use a connected provider are not affected. They also cannot turn two-factor off while the requirement is on.
 
@@ -86,6 +89,7 @@ Staff who sign in with a password and have not set up two-factor lose their staf
 A few actions ask for a fresh code in a **Confirm it's you** dialog, or the password when two-factor is off:
 
 - Setting up two-factor.
+- Removing a passkey.
 - Changing someone's roles.
 - Inviting staff when the email already has an account, and removing staff.
 - Creating or editing an [API key](/settings/api-keys).
@@ -97,6 +101,50 @@ A few actions ask for a fresh code in a **Confirm it's you** dialog, or the pass
 A confirmation lasts 10 minutes, and signing in counts as one. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
 
 Turning two-factor on or off is written to the audit log as `user.two_factor`.
+
+## Passkeys
+
+A passkey lets someone sign in with their fingerprint, face, device screen lock or a security key instead of a password. Anyone whose account has a password can add one. People who only sign in with a connected provider set a password on their account page first.
+
+### Add a passkey
+
+<Steps>
+  <Step title="Open your account page">
+    Under **Passkeys**, select **Add a passkey**.
+  </Step>
+  <Step title="Name it">
+    Give it a name you will recognise later, such as "work laptop". If you leave it blank, it is called Passkey.
+  </Step>
+  <Step title="Create it">
+    Select **Create passkey**. UserCue always asks for your password, or your two-factor code if two-factor is on, even if you only just signed in. Then follow your browser or phone.
+  </Step>
+</Steps>
+
+The list shows when each passkey was added and last used. The bin icon removes one. Each account can have up to 20 passkeys.
+
+When email is set up, UserCue emails the account's address each time a passkey is added. The email names the passkey, gives the time, and says to change your password if it wasn't you. It goes out even if you turned off update emails, and it can't be switched off or edited in Settings.
+
+### Signing in with a passkey
+
+On the sign-in page, select **Sign in with a passkey** and pick the passkey. This skips both the password and the [two-factor check](#signing-in), because the passkey already proves who you are and that you have your device. Passkey sign-in asks your device to check your fingerprint, face, PIN or screen lock. A security key with no PIN set can only be used at the two-factor check.
+
+A suspended account cannot sign in with a passkey. When **Require a connected account** is on, the passkey button is hidden and passkey sign-in is refused. A passkey still works at the two-factor check after a connected sign-in.
+
+### When passkeys are removed
+
+Changing your password on the account page, or setting a new one through a reset link, removes all your passkeys. This stops someone who got into the account and added their own passkey from keeping access after you secure it. Add yours again afterwards.
+
+Sessions from [sign in from your app](/oauth/your-app) and from the widget cannot add or remove passkeys. Sign in to the site directly to manage them.
+
+### Where passkeys work
+
+A passkey belongs to one web address. UserCue uses the workspace's main address: `PUBLIC_URL` when it is set, otherwise the address staff last used. If your workspace answers on more than one address, passkeys only work on that one. On usercue.app that is your `usercue.app` address, so passkeys don't work on a custom domain yet. Browsers only offer passkeys over HTTPS, or on `localhost` while testing.
+
+If you run UserCue behind a proxy that handles HTTPS, set `PUBLIC_URL` to the `https://` address people open. Without it, passkeys are refused.
+
+Passkeys are not in [backups](/settings/backups), so everyone adds theirs again after a restore.
+
+Adding or removing a passkey is written to the audit log as `user.passkey`.
 
 ## Primary owner
 
