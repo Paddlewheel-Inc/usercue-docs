@@ -1,6 +1,6 @@
 ---
 title: Yearly recap
-description: A private look back at each person's year on your site, and when the link to it appears.
+description: A private look back at each person's year on your site, when it opens, and where the link to it appears.
 sidebarTitle: Yearly recap
 ---
 
@@ -41,18 +41,22 @@ When the page opens, the recap plays as a story, one highlight at a time, in you
 
 Each part moves on by itself after about five seconds, and the story pauses while the tab is in the background. Switching years with the **Year** menu plays that year's story. If the device is set to reduce motion, each part shows without movement.
 
+## When it opens
+
+This year's recap is offered from 1 November to the end of 31 December, in UTC, so the 2027 recap opens by itself on 1 November 2027. After that it becomes an earlier year. It is only offered to people who shared a suggestion, voted, or commented that year before 1 November. Someone who signed up on or after 1 November, or did nothing before then, gets no recap for this year until 1 January, when it opens as an earlier year if they took part in November or December. If they have no earlier year either, `/recap` says so. Otherwise it opens their most recent earlier year.
+
 ## Earlier years
 
-When there is more than one year, a **Year** menu switches between them. It goes back to the year of the person's first suggestion, comment, or vote, for up to 10 years.
+Earlier years can be opened at any time. When there is more than one year, a **Year** menu switches between them. It lists each year the person shared a suggestion, voted, or commented in, going back up to 10 years. From 1 January to 31 October, `/recap` opens the most recent earlier year, or says "Year in review opens on 1 November" when there is none.
 
 ## Where the link appears
 
-| Place | When |
-| --- | --- |
-| Account menu | **Your 2026 recap** in December for the current year, and in January for the year that just ended |
-| Account page | **Open your recap**, under Year in review, all year |
+The labels show a year, written *year* here.
 
-**Open your recap** opens the current year. In January it opens the year that just ended, and that year is there for everyone, including people who joined in January.
+| Place | What it says | When |
+| --- | --- | --- |
+| Account menu | **Your *year* recap** | From 1 November to 31 December, for people with a recap that year |
+| Account page | **Open your *year* recap**, under Year in review | Whenever the person has a recap to open. It opens this year's recap when they have one, and otherwise the most recent earlier year |
 
 ## Private to each person
 
