@@ -1,6 +1,6 @@
 ---
 title: Users
-description: How registered accounts differ from guests, and how to change roles, reset a password, suspend, or delete one.
+description: How registered accounts differ from guests, and how to change roles, reset a password, warn, suspend, or delete one.
 sidebarTitle: Users
 author: brennanp
 ---
@@ -9,7 +9,7 @@ Users is at `/admin/settings/users`. You need Manage users to open it.
 
 It lists every registered account, newest first. Guests who posted with only a name are not in this list, because they never created an account.
 
-Each row shows the person's avatar, name, and email, the start of their [bio](/boards/profiles#bio) if they wrote one, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, any **Co-owner**, and anyone **Suspended**. Your own row and the primary owner's row have no role menu or actions menu, and neither does a co-owner's row unless you are the primary owner. **New faces** on Overview shows the latest few people and when they joined, and links back here.
+Each row shows the person's avatar, name, and email, the start of their [bio](/boards/profiles#bio) if they wrote one, their roles, and an actions menu. Badges mark **You**, the **Primary owner**, any **Co-owner**, and anyone **Suspended**. If you have Warn people, a badge such as **2 warnings** shows how many [warnings](#warn) someone has. Your own row and the primary owner's row have no role menu or actions menu, and neither does a co-owner's row unless you are the primary owner. **New faces** on Overview shows the latest few people and when they joined, and links back here.
 
 Search by name or email with the box at the top of the list.
 
@@ -39,6 +39,24 @@ Choose **Reset password** from the person's actions menu to create a one-time li
 Choose **Clear bio** from the person's actions menu to remove a [bio](/boards/profiles#bio) you don't want shown, then confirm. The option only appears when they have one. The same **Clear bio** button is on their profile for staff with Manage users.
 
 They can write a new bio later. The usual limits apply: you can only clear the bio of someone whose permissions you also have, only an owner can clear another owner's, and nobody else can clear the primary owner's. Each clear is written to the [audit log](/settings/audit-log) as `user.bio_cleared`.
+
+## Warn
+
+A warning is a step before suspending. It tells someone what they did wrong without stopping them from posting. You need Warn people, which owners have. Other roles only get it once you tick it on [Roles](/settings/roles).
+
+Choose **Warn** from the person's actions menu, write the reason, and select **Send warning**. The reason can be up to 1,000 characters. To warn someone about a suggestion they wrote, open its **More actions** menu and choose **Warn author**. The warning then names that suggestion.
+
+The person gets the warning in their [Messages](/boards/messages), marked **Warning**, with the subject "You received a warning". It links to the suggestion if they can still see it. If email is set up, UserCue also emails them the reason. This email can't be turned off or edited in Settings.
+
+- A warning never suspends anyone. You still decide whether to suspend them.
+- Warnings never expire. They stay until someone removes them.
+- Only staff with Warn people can see someone's warnings. They are never on profiles or anywhere public.
+
+### Warning history
+
+Select the **warnings** badge on the row, or choose **Warning history** from the actions menu, to see every warning the person has had, who sent it, and when. A warning about a suggestion names it only if you can see that suggestion. If the suggestion was deleted, it shows as a deleted post, without its title. Select the bin icon on a warning and confirm to remove it. Removing a warning takes it off the history and the count. The message they already received stays in their Messages.
+
+The same limits apply as for suspending. You can't warn yourself or a bot, or remove your own warnings. You can only warn someone whose permissions you also have, only an owner can warn another owner, and only the primary owner can warn a co-owner or the primary owner. Each warning is written to the [audit log](/settings/audit-log) as `user.warned`, and each removal as `user.warning_removed`.
 
 ## Suspend
 
