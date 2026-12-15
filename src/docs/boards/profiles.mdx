@@ -60,6 +60,25 @@ While the dot shows, your profile also says "Online now" next to the date you jo
 
 Staff with Manage users or Delete posts see a **Message** button on other people's profiles, hidden ones included. It sends a private message. See [Messages](/boards/messages).
 
+## Delete your account
+
+At the bottom of your account page, select **Delete account**, then **Delete account** again to confirm. Your account, sign-in methods, passkeys and email settings are removed and you're signed out everywhere. Your suggestions, comments and votes stay on the boards, and the name on them changes to Deleted user. This can't be undone.
+
+Before it deletes anything, UserCue checks it's you:
+
+- If you have a password or two-factor, you're asked for it, unless you signed in within the last 10 minutes.
+- If you only sign in with GitHub, Google, Discord or another connected account, sign out and sign in again first. The **Sign out** button shows next to **Delete account** when that's needed.
+
+If email is set up, UserCue sends a message to your address saying the account was deleted.
+
+A few accounts can't be deleted this way:
+
+- The [primary owner](/settings/security#primary-owner). Make another owner the primary owner first.
+- The only active owner. Give someone else the Owner role first.
+- Sessions from [app sign-in](/oauth/your-app) or the widget. Sign in to the site directly instead.
+
+Each deletion shows in the [audit log](/settings/audit-log) as `user.self_deleted`. Staff with Manage users can still delete other people's accounts from Settings.
+
 ## What to read next
 
 - [Messages](/boards/messages) covers private messages from the team.
