@@ -1,12 +1,12 @@
 ---
 title: Security
-description: Password resets, two-factor sign-in, the primary owner, co-owners, and owner approval for staff changes.
+description: Password resets, two-factor sign-in, extra confirmations, the primary owner, co-owners, and owner approval for staff changes.
 sidebarTitle: Security
 ---
 
 Security is at `/admin/settings/security`. Anyone with Dashboard can open it and see how the workspace is set up, but only owners can change anything. Everyone else sees the switches turned off with the note "Only an owner can change this."
 
-The tab has five sections: Owner approval, Two-factor sign-in, Password resets, Primary owner, and Co-owners.
+The tab has six sections: Owner approval, Two-factor sign-in, Ask staff to confirm it's them before, Password resets, Primary owner, and Co-owners.
 
 ## Password resets
 
@@ -99,6 +99,24 @@ A few actions ask for a fresh code in a **Confirm it's you** dialog, or the pass
 - Approving a staff change that waits for an owner.
 
 A confirmation lasts 10 minutes, and signing in counts as one, except when adding a passkey. Accounts with no password and no two-factor are not asked. Requests made with an API key skip this check.
+
+These actions always ask. You can't turn them off.
+
+### Ask staff to confirm it's them before
+
+Owners can make more actions ask staff to [confirm it's them](#confirm-its-you). Tick the ones you want under **Ask staff to confirm it's them before**. All are off until you turn them on.
+
+| Option | What asks |
+| --- | --- |
+| Deleting a post | Deleting a post, deleting a reported post from [Reports](/settings/community#reports), and emptying a board |
+| Deleting someone's comment | Deleting a comment on a post, deleting a reported comment, and deleting someone else's comment on a changelog update. Deleting your own comment on an update doesn't ask |
+| Merging posts | Merging one post into another |
+| Suspending or restoring someone | Suspending or restoring an account in [Users](/settings/users), and suspending the author of a reported post |
+| Deleting a user | Deleting an account in Users |
+
+The same rules apply as for the actions above. A confirmation lasts 10 minutes and covers every action, so staff deleting several posts in a row enter their password once. Accounts with no password and no two-factor are not asked, and requests made with an [API key](/settings/api-keys) skip the check.
+
+Only an owner can change this list. Every change, on or off, asks you to confirm it's you, and turning an action off asks you to confirm in a dialog first. Changes are written to the audit log as `settings.security`, with the list of actions that ask. The setting is included in [backups](/settings/backups).
 
 Turning two-factor on or off is written to the audit log as `user.two_factor`.
 
