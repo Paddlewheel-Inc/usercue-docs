@@ -141,6 +141,7 @@ Permission IDs:
 | `manage_users` | View, change, and delete accounts; also read roles |
 | `manage_roles` | Create, change, reorder, and delete roles; also read roles |
 | `manage_staff` | Invite people and remove staff access |
+| `warn_users` | List, send, and remove [warnings](/settings/users#warn) |
 | `manage_bots` | Create [bots](/settings/bots), change their roles, and make and revoke their keys. Bot keys can't use it |
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
 | `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. Turning maintenance mode on and off is only in Settings |
@@ -154,7 +155,7 @@ An endpoint marked **API key** requires authentication but no additional permiss
 
 Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
 
-Keys and roles that had `dashboard` when `skip_cooldowns` was added were given it once. Owners always have `skip_cooldowns` and `manage_maintenance`.
+Keys and roles that had `dashboard` when `skip_cooldowns` was added were given it once. Owners always have `skip_cooldowns`, `manage_maintenance`, and `warn_users`.
 
 A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
@@ -1213,10 +1214,13 @@ These endpoints are intended for trusted workspace automation. They can change a
 
 ### Users
 
-- `GET /settings/users`: **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, `bio`, creation time, suspension, roles, and whether it is staff.
+- `GET /settings/users`: **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, `bio`, creation time, suspension, roles, and whether it is staff. `warnings` is the number of warnings for keys with `warn_users`, and `null` otherwise.
 - `PATCH /settings/users/:id`: **`manage_users`**. Send optional `suspended` (boolean) and/or `roleIds` (1 to 50 role IDs). Changing roles additionally requires `manage_roles`; the assigned roles may contain only permissions in the caller's effective scope. Only an Owner whose effective scope includes every permission can assign the Owner role or change another owner. Nobody else can change the [primary owner](/settings/security#primary-owner). You cannot change your own account here. The last active owner cannot be suspended or reassigned. Suspending ends the person's sessions. While [owner approval](/settings/security#owner-approval) is on, a change by a non-owner that adds a role with `dashboard` returns `202` and waits for an owner.
 - `DELETE /settings/users/:id`: **`manage_users`**. Returns `{ "ok": true }`. You cannot delete yourself, the primary owner, or the last owner.
 - `DELETE /settings/users/:id/bio`: **`manage_users`**. Clears the person's [bio](/boards/profiles#bio) and returns `{ "user": {...} }` with `bio` set to `""`. The same owner rules apply as for changing an account. Each clear is written to the audit log as `user.bio_cleared`.
+- `GET /settings/users/:id/warnings`: **`warn_users`**. Returns `{ "warnings": [...] }`, newest first. Each has `id`, `reason`, `authorId`, `authorName`, `createdAt`, and `post` (`id`, `title`, and `exists`, or `null`). A post the key can't see is `null`.
+- `POST /settings/users/:id/warnings`: **`warn_users`**. Body: required `reason` (1 to 1,000 characters) and optional `postId`, which must be a post the key can see. Returns `{ "id": 1 }` with HTTP `201`. The person gets a message with `kind: "warning"`, and an email if email is set up. The same owner rules apply as for suspending. You can't warn yourself or a bot. Written to the audit log as `user.warned`.
+- `DELETE /settings/users/:id/warnings/:warningId`: **`warn_users`**. Returns `{ "ok": true }`. The message already sent stays. You can't remove your own warnings. Written to the audit log as `user.warning_removed`.
 
 ### Roles
 
