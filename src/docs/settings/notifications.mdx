@@ -182,7 +182,7 @@ An email to your team with three sections: new suggestions, suggestions gaining 
 | Day | Monday to Sunday |
 | Time | Hour of the day, in UTC |
 
-The digest goes to staff who can open the workspace. Each person can opt out from their account page with Weekly digest of new requests and activity. It sends once per week even if the server restarts.
+The digest goes to staff who can open the workspace. Each person can opt out from their account page with Weekly digest of new requests and activity. UserCue sends the digest in batches. After a restart it resumes with people whose delivery is still pending. It retries failed sends up to twice. If the mail service accepted an email just before an interruption, the retry can deliver a second copy.
 
 ## Chat channels
 
