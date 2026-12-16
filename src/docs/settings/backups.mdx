@@ -70,7 +70,7 @@ If the backup has more than one vote from the same account on a suggestion, the 
 
 Two-factor sign-in is off for every account after a restore, yours included, because two-factor secrets are never in backups. Turn it on again from your account page. If the backup has **Require two-factor for staff** on, staff who sign in with a password, you included, set up two-factor again before they can open the dashboard. See [Security](/settings/security#require-two-factor-for-staff). Passkeys are removed too, so everyone adds theirs again.
 
-A server refuses a backup made by a newer version of UserCue. Update first, then restore.
+UserCue checks the backup format in `version`. It refuses a newer format. The `appVersion` field records which release made the file. A newer release label alone does not stop a restore. Update the destination before restoring a backup from a newer release.
 
 ### Size limit
 
