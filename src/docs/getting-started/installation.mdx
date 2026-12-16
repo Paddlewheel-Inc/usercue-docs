@@ -204,6 +204,7 @@ An earlier install left a database behind, and its password does not match the n
 You need:
 
 - [Bun](https://bun.com), to install dependencies and run the app
+- [Node.js](https://nodejs.org) 22.18 or newer for the web development server. The development command works on Node 22.18 and 26.14.
 - [PostgreSQL](https://www.postgresql.org) 17, the version the Docker stack uses
 
 The app creates the `usercue` database and role on first boot if they are missing, so you do not have to set them up by hand.
@@ -226,7 +227,11 @@ This is the fastest way to try UserCue locally.
    cp .env.example .env
    ```
 
-   Open `.env` and fill in the values you need. The database connection string goes in `DATABASE_URL`. Without it, UserCue uses `postgres://usercue:usercue@localhost:5432/usercue`.
+   Open `.env` and fill in the values you need. The database connection string goes in `DATABASE_URL`. If you leave it out, UserCue uses the following address.
+
+   ```text
+   postgres://usercue:usercue@localhost:5432/usercue
+   ```
 
 4. Run the app:
 

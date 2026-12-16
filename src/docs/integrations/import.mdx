@@ -43,7 +43,7 @@ UserCue recognises these headers, ignoring case. Any other header can be mapped 
 | Created | `created`, `created at`, `created date`, `date created`, `creation date`, `date`, `submitted`, `posted at` |
 | Tags | `tags`, `tag`, `labels` |
 
-CSV files can be separated by commas, semicolons, or tabs. UserCue detects which from the first line.
+CSV files can be separated by commas, semicolons, or tabs. UserCue ignores separators inside quotes. Give each column a different heading. Close every quoted field, even one that spans several lines. If a heading repeats or a quote stays open, correct the row in the error message and choose the file again. No rows have been sent.
 
 ## Board fields
 
@@ -69,12 +69,16 @@ Required fields are not enforced during an import. An answer that does not fit i
 | Board | Matched by name, using the same slug UserCue builds for board URLs. A board that does not exist is created. A blank board uses your first board. |
 | Tags | Matched by name, ignoring case. Missing tags are created. A suggestion keeps up to 8. |
 | Author email | If it matches a UserCue account, the suggestion is attributed to that person. Otherwise the suggestion shows the author name, or `Imported`. |
-| Votes | Added as that many votes on the suggestion. The voters are anonymous. |
+| Votes | Imported votes count towards the total. They have no individual dates, so Trending, weekly vote gains and the yearly vote activity leave them out. |
 | Created | Kept as the suggestion's date, so the board history looks right. Use a date or a Unix timestamp. |
 
 ## Safe to repeat
 
 If the connection drops or the server restarts during an import, select **Import posts** again. Choosing the same file with the same column mapping also works. UserCue remembers which rows of that import it already added and skips them, including rows without a date.
+
+Rows without a board use the destination in the preview. You can import them once per destination. Changing that choice leaves rows that name their own board where they belong. If an earlier import did not record the destination, UserCue asks before repeating undated rows. Check the board first to avoid duplicates.
+
+New backups include the import history. After restoring an older backup without it, UserCue cannot tell whether it already imported undated rows. Check the restored board before importing again.
 
 Separately, a row with a created date is skipped when a suggestion on the same board already has the same title and date. Importing a dateless file again with a different mapping creates duplicates, so clean those up with [merge](/boards/duplicates).
 

@@ -35,6 +35,16 @@ Staff with Edit posts can merge a post into another one. Open the duplicate, cho
 
 Counts on the kept post are recalculated from the real votes and comments, so they always add up.
 
+### Review differences
+
+Form answers move when the kept post has an empty matching field. Fields on different boards must match by name, type, options and who can see them. Testing responses move too. If only one post has a project card, the kept post uses it.
+
+If the posts have different answers for the same field, different responses from one tester, two different cards or a field with no match, staff with Dashboard and Edit posts can review the differences.
+
+1. Read the original and kept values. The kept post keeps its answer and active card.
+2. Tick **Save both** for each difference to keep a record, or choose **Cancel** to leave both posts alone.
+3. Select **Save history and merge**. Open **Merge into…** on the kept post and expand **Merge history** to read the saved values and card links.
+
 ### Old links keep working
 
 The duplicate's URL becomes a redirect. Anyone who opens `/post/<old id>` lands on the kept post, and so do API requests for the old ID. If you later merge the kept post into another one, the earlier redirects follow along.

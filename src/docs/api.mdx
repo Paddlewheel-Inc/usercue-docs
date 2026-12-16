@@ -671,6 +671,10 @@ Returns how many active votes the key's owner has used against the workspace [vo
 
 Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, followers, linked tasks, and changelog links move to the target, and the merged post is deleted. The target must be seen by the same people or fewer, otherwise the request returns `400`. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
 
+If the posts have conflicting answers or cards, a staff request returns `409` with a `conflicts` list. Each entry has `id`, `label`, `original` and `kept`. Show the differences to the person merging. After they agree to keep the destination active and save both values, send the same request with the approved IDs in an `approved` array. All differences need approval. Review a new list if the values change. The merge has no effect until all differences have approval.
+
+`GET /posts/:id/merge-history` returns the saved values for the kept post. Reviewing differences and reading history need both `manage_posts` and `dashboard`.
+
 `400` means the IDs are the same. `404` means either post does not exist. A merge sends the `post.merged` [webhook](/integrations/webhooks) and is written to the [audit log](/settings/audit-log). See [Similar posts and merging](/boards/duplicates).
 
 ## Post forms
@@ -1421,9 +1425,11 @@ All fields in a row are required, except `fields`. Use empty strings, `0`, an em
 | Field | Meaning |
 | --- | --- |
 | `importId` | Optional, up to 100 characters. Send the same value for every batch of one import to make retries safe |
-| `offset` | The zero-based position of the batch's first row in the whole import. A row already imported under the same `importId` is skipped, even after a timeout or a server restart |
+| `offset` | The zero-based position of the batch's first row in the whole import. UserCue skips rows already imported at the same position. For rows without a board, it also checks the destination |
 | `board` | Optional board slug. Rows with an empty `board` go there |
 | `fields` | Answers to the board's [fields](#post-forms), keyed by field ID, as text. Saved only for fields of the board the row lands on, and checked against each field's type. Required fields are not enforced |
+
+For an older import without a recorded destination, `409` with code `legacy_import` asks you to check for duplicate undated rows. Only after the person importing agrees, retry the batch with `confirmLegacy` set to `true`.
 
 Without `importId`, only dated rows are protected against repeats, by matching board, title, and date.
 
@@ -1473,7 +1479,7 @@ Only owners can use these, with a key that has `manage_settings`, apart from the
 
 `GET /backup/status`: **`manage_settings`**
 
-Returns the backup format `version`, `canManage` (whether the key's owner is an Owner), `empty` (whether the workspace has no content yet), row `counts` per table, and `uploads` with the number of uploaded `files` and their total `bytes`. `passwords` reports restored accounts that still need a password: `pending`, `emailed`, and `canEmail`. For a key whose owner is not an Owner, these are `0`, `0`, and `false`.
+Returns the backup format `version`, `canManage` (whether the key's owner is an Owner), `empty` (whether the workspace can accept a restore without replacement confirmation), `counts` for content and setup changes, and `uploads` with the number of uploaded `files` and their total `bytes`. `passwords` reports restored accounts that still need a password: `pending`, `emailed`, and `canEmail`. For a key whose owner is not an Owner, these are `0`, `0`, and `false`.
 
 ### Download
 
@@ -1485,7 +1491,7 @@ Returns the backup as JSON. Add `?uploads=true` to get a zip that also holds upl
 
 `POST /backup/restore`: **Owner with `manage_settings`**
 
-Send the backup file as the raw request body. A workspace that already has posts, comments, changelog entries, tasks, or other accounts needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": 1234, "uploads": 56 }`.
+Send the backup file as the raw request body. A workspace with existing content, other accounts or custom setup such as boards, tags or forms needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": { "roles": 3, "users": 1, "posts": 24 }, "uploads": 56 }` in this shortened example. Each key in `rows` names a table and each value counts its rows in the input file. The app can remove duplicate votes during restore, so the final database counts can differ. `uploads` counts files restored.
 
 ```bash
 curl -X POST -H "Authorization: Bearer uc_..." --data-binary @backup.zip \
