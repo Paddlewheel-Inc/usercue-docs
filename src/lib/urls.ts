@@ -11,7 +11,7 @@ export function guideLink(href: string | undefined, language: string) {
     return href;
   const first = href.split(/[/?#]/)[1];
   if (LANGUAGES.some((code) => code === first)) return href;
-  return "/" + language + (href === "/" ? "" : href);
+  return `/${language}${href === "/" ? "" : href}`;
 }
 
 export function normalize(urlOrPath: string) {
