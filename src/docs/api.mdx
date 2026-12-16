@@ -1425,9 +1425,11 @@ All fields in a row are required, except `fields`. Use empty strings, `0`, an em
 | Field | Meaning |
 | --- | --- |
 | `importId` | Optional, up to 100 characters. Send the same value for every batch of one import to make retries safe |
-| `offset` | The zero-based position of the batch's first row in the whole import. A row already imported under the same `importId` is skipped, even after a timeout or a server restart |
+| `offset` | The zero-based position of the batch's first row in the whole import. UserCue skips rows already imported at the same position. For rows without a board, it also checks the destination |
 | `board` | Optional board slug. Rows with an empty `board` go there |
 | `fields` | Answers to the board's [fields](#post-forms), keyed by field ID, as text. Saved only for fields of the board the row lands on, and checked against each field's type. Required fields are not enforced |
+
+For an older import without a recorded destination, `409` with code `legacy_import` asks you to check for duplicate undated rows. Only after the person importing agrees, retry the batch with `confirmLegacy` set to `true`.
 
 Without `importId`, only dated rows are protected against repeats, by matching board, title, and date.
 
