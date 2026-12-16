@@ -15,6 +15,7 @@ import {
 } from "@/layouts/spacious/page";
 import { source } from "@/lib/source";
 import { spell } from "@/lib/spelling";
+import { guideLink } from "@/lib/urls";
 
 async function PageContent({
   params,
@@ -26,6 +27,7 @@ async function PageContent({
   if (!page) notFound();
 
   const MDX = page.data.body;
+  const GuideLink = createRelativeLink(source, page);
 
   const authorKey = (page.data as { author?: string }).author;
   const author = authorKey
@@ -67,7 +69,9 @@ async function PageContent({
       <DocsBody>
         <MDX
           components={getMDXComponents({
-            a: createRelativeLink(source, page),
+            a: ({ href, ...props }) => (
+              <GuideLink {...props} href={guideLink(href, lang)} />
+            ),
           })}
         />
       </DocsBody>
