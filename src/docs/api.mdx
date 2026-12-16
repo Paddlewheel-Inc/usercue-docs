@@ -1485,7 +1485,7 @@ Returns the backup as JSON. Add `?uploads=true` to get a zip that also holds upl
 
 `POST /backup/restore`: **Owner with `manage_settings`**
 
-Send the backup file as the raw request body. A workspace that already has posts, comments, changelog entries, tasks, or other accounts needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": 1234, "uploads": 56 }`.
+Send the backup file as the raw request body. A workspace that already has posts, comments, changelog entries, tasks, or other accounts needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": { "roles": 3, "users": 1, "posts": 24 }, "uploads": 56 }` for an example with three tables. Each key in `rows` names a table and each value counts its rows in the input file. The app can remove duplicate votes during restore, so the final database counts can differ. `uploads` counts files restored.
 
 ```bash
 curl -X POST -H "Authorization: Bearer uc_..." --data-binary @backup.zip \
