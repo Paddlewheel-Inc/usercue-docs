@@ -63,8 +63,8 @@ What a restore clears on this server:
 - Everyone else's sessions and API keys.
 - Pending invites, approval requests, notifications, and unused password reset links.
 - Emails held back by the [email limits](/settings/notifications#email-limits), and follower emails and webhook deliveries still waiting to go out.
-- The links to messages already posted in Discord. The next change to a restored suggestion posts a new Discord message instead of editing the old one, and editing a restored changelog update leaves its Discord message as it was.
-- The record of which suggestions have sent a shipped notice, so voters can hear a second time that a restored suggestion shipped.
+
+Current backups keep Discord message IDs for suggestions and changelog updates. They also remember which suggestions already sent a shipped notice. Older backups may lack these records. A saved ID cannot bring back a deleted Discord message.
 
 If the backup has more than one vote from the same account on a suggestion, the extra votes are removed and the vote count is corrected. The server does the same each time it starts.
 
