@@ -671,6 +671,10 @@ Returns how many active votes the key's owner has used against the workspace [vo
 
 Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, followers, linked tasks, and changelog links move to the target, and the merged post is deleted. The target must be seen by the same people or fewer, otherwise the request returns `400`. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
 
+If the posts have conflicting answers or cards, a staff request returns `409` with a `conflicts` list. Each entry has `id`, `label`, `original` and `kept`. Show the differences to the person merging. After they agree to keep the destination active and save both values, send the same request with the approved IDs in an `approved` array. All differences need approval. Review a new list if the values change. The merge has no effect until all differences have approval.
+
+`GET /posts/:id/merge-history` returns the saved values for the kept post. Reviewing differences and reading history need both `manage_posts` and `dashboard`.
+
 `400` means the IDs are the same. `404` means either post does not exist. A merge sends the `post.merged` [webhook](/integrations/webhooks) and is written to the [audit log](/settings/audit-log). See [Similar posts and merging](/boards/duplicates).
 
 ## Post forms
