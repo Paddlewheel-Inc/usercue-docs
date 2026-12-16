@@ -227,7 +227,11 @@ This is the fastest way to try UserCue locally.
    cp .env.example .env
    ```
 
-   Open `.env` and fill in the values you need. The database connection string goes in `DATABASE_URL`. Without it, UserCue uses `postgres://usercue:usercue@localhost:5432/usercue`.
+   Open `.env` and fill in the values you need. The database connection string goes in `DATABASE_URL`. If you leave it out, UserCue uses the following address.
+
+   ```text
+   postgres://usercue:usercue@localhost:5432/usercue
+   ```
 
 4. Run the app:
 
