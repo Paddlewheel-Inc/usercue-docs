@@ -154,7 +154,7 @@ You can also set captcha keys in the environment. Keys saved under Settings, Cap
 | `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY` | hCaptcha keys |
 | `VITE_RECAPTCHA_SITE_KEY` | Older name for the reCAPTCHA site key. `RECAPTCHA_SITE_KEY` wins when both are set |
 | `CAPTCHA_PROVIDER` | `recaptcha`, `hcaptcha`, or `altcha`. ALTCHA is built in and needs no keys. This overrides the provider chosen in Settings. When it is empty, UserCue uses the provider chosen in Settings, otherwise reCAPTCHA if its keys are set, then hCaptcha, then ALTCHA |
-| `CAPTCHA_ACTIONS` | Comma-separated actions that always need a captcha: `posts`, `comments`, `login`, `setup`, or `all`. They cannot be turned off in Settings. `RECAPTCHA_ACTIONS` still works as an older name |
+| `CAPTCHA_ACTIONS` | Comma-separated actions that always need a captcha: `posts`, `comments`, `login`, `setup`, or `all`. They cannot be turned off in Settings. People who are signed in only get one at `login` and `setup`. `RECAPTCHA_ACTIONS` still works as an older name |
 
 ## Development
 
