@@ -42,7 +42,7 @@ Patterns ignore upper and lower case. `\b` marks the edge of a word, so `\bass\b
 - Edits people make to their own suggestions and comments.
 - Suggestions sent by [email](/integrations/email-in). A blocked email is ignored and noted in the email activity.
 
-Staff and [API keys](/settings/api-keys) skip automod, and so do [imports](/integrations/import). Messages posted before you added a pattern are not checked again.
+Roles with the **Skip automod** permission are not checked. Owners always have it, the built-in Staff role has it by default, and roles and API keys that had Dashboard when you updated got it too. See [Roles](/settings/roles). [API keys](/settings/api-keys) need the same permission, and [imports](/integrations/import) are never checked. Messages posted before you added a pattern are not checked again.
 
 <Callout title="Slow patterns are skipped">
   Each check stops after half a second. If your patterns take longer than that on a long message, the message is posted without being checked. Keep patterns short, and avoid repeats inside repeats such as `(a+)+`.

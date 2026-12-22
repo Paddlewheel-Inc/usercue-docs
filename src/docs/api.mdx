@@ -150,12 +150,13 @@ Permission IDs:
 | `view_tasks` | Read the tasks linked to a post; also needs `dashboard` |
 | `view_team_notes` | Read, add, and delete internal notes, and use AI summaries and tag suggestions; also needs `dashboard` |
 | `skip_cooldowns` | Create posts and comments without waiting for the [cooldowns](#cooldowns) |
+| `skip_automod` | Create and edit posts and comments without [automod](/settings/automod) checking them |
 
 An endpoint marked **API key** requires authentication but no additional permission. An endpoint marked with permissions joined by "or" needs any one of them, and one marked with permissions joined by "and" needs all of them. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
 
 Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
 
-Keys and roles that had `dashboard` when `skip_cooldowns` was added were given it once. Owners always have `skip_cooldowns`, `manage_maintenance`, and `warn_users`.
+Keys and roles that had `dashboard` when `skip_cooldowns` and `skip_automod` were added were given them once. Owners always have `skip_cooldowns`, `skip_automod`, `manage_maintenance`, and `warn_users`.
 
 A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 

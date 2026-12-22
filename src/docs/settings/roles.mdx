@@ -18,7 +18,7 @@ A role is a name, an optional icon, and a set of permissions. The icon shows as 
 | Role | Permissions | Notes |
 | --- | --- | --- |
 | Owner | All of them | Locked. Created with the workspace. |
-| Staff | Dashboard, Edit posts, Change post status, Delete posts, Manage boards, Manage tasks, View development, View previews, View tasks on posts, View team notes, Skip cooldowns | Given to people you invite. |
+| Staff | Dashboard, Edit posts, Change post status, Delete posts, Manage boards, Manage tasks, View development, View previews, View tasks on posts, View team notes, Skip cooldowns, Skip automod | Given to people you invite. |
 | Member | None | Given to people who sign in on the public board. |
 
 Owners get new permissions, such as Staff page, Maintenance mode, and Warn people, automatically. Other roles only have them once you tick them.
@@ -42,6 +42,7 @@ The role editor groups permissions by area.
 | Posts | View tasks on posts | See the tasks linked to a suggestion. Also needs Dashboard. |
 | Posts | View team notes | Read and add internal notes, and use AI assist. Also needs Dashboard. |
 | Posts | Skip cooldowns | Post suggestions and comments without waiting for the [cooldown](/settings/community#cooldowns). |
+| Posts | Skip automod | Post suggestions and comments without [automod](/settings/automod) checking them. |
 | Workspace | Workspace settings | General settings, the workflow, notifications, integrations, authentication, and most other settings tabs. Also delete anyone's note on the team board. |
 | Workspace | Branding | The workspace name, description, icons, logo, colour, error pages, custom CSS, and seasonal theme. See [Branding](/settings/branding). |
 | Workspace | Staff page | Edit the public [staff page](/settings/staff-page). Also needs Dashboard. |
@@ -58,7 +59,7 @@ The API calls these `manage_posts`, `change_post_status`, and `delete_posts`. Se
 
 Without a view permission, a person sees only what is public in that part of a suggestion. View tasks on posts covers the tasks shown on a suggestion, not the Tasks page. Roles and API keys that had Dashboard got all four view permissions, so nothing changes until you turn one off.
 
-Skip cooldowns was added the same way. Roles and API keys that had Dashboard when you updated got it once, and Owner always has it. Untick it on a role if its people should wait like everyone else.
+Skip cooldowns and Skip automod were added the same way. Roles and API keys that had Dashboard when you updated got them once, and Owner always has them. Untick one on a role if its people should wait, or be checked, like everyone else.
 
 Permissions combine. A person needs Dashboard before the rest of the workspace is useful, even if they have Edit posts. Settings tabs check their own permission, so Edit posts alone can still open the Tags tab.
 
