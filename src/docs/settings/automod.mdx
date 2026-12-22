@@ -1,0 +1,56 @@
+---
+title: Automod
+description: Block or report suggestions and comments that match a pattern, before anyone sees them.
+sidebarTitle: Automod
+---
+
+Automod checks what people write before it is posted. It is at `/admin/settings/rules`, below the suggestion rules, and you need Workspace settings to open it. Nothing is checked until you add a pattern or turn on the default list.
+
+## Use the default list
+
+Select **Use the default list** to block common English swearing, slurs, and a few scams. It is off by default. The list is part of UserCue, so you can't edit it, but you can add your own patterns next to it.
+
+## Add a pattern
+
+1. Write the pattern. It is a regular expression, up to 200 characters.
+2. Pick what it checks: **Suggestions and comments**, **Suggestions**, or **Comments**.
+3. Pick what happens on a match.
+4. Select **Add pattern**.
+
+| When it matches | What happens |
+| --- | --- |
+| Block it | The message is not posted. The person is told it contains something the workspace doesn't allow, and can edit it and try again |
+| Post it and report it | The message is posted, and appears in [Reports](/settings/community#reports) as reported by Automod |
+
+A workspace can have up to 50 patterns. Clear **On** to pause one, or use **Edit** and the delete button.
+
+### Examples
+
+| Pattern | Matches |
+| --- | --- |
+| `\bcasino\b` | The word "casino" on its own |
+| `\b(casino\|betting)\b` | Either word |
+| `example\.com` | Any mention of, or link to, that site |
+
+Patterns ignore upper and lower case. `\b` marks the edge of a word, so `\bass\b` doesn't match "class". UserCue refuses a pattern that isn't valid or that matches everything.
+
+## What is checked
+
+- The title, description, answers to [post form](/settings/post-forms) fields, and the name a guest types.
+- Comments on suggestions, including the addresses of links in them.
+- Comments on [changelog](/changelog) updates. A match there is always blocked, because Reports only covers suggestions and their comments.
+- Edits people make to their own suggestions and comments.
+- Suggestions sent by [email](/integrations/email-in). A blocked email is ignored and noted in the email activity.
+
+Staff and [API keys](/settings/api-keys) skip automod, and so do [imports](/integrations/import). Messages posted before you added a pattern are not checked again.
+
+<Callout title="Slow patterns are skipped">
+  Each check stops after half a second. If your patterns take longer than that on a long message, the message is posted without being checked. Keep patterns short, and avoid repeats inside repeats such as `(a+)+`.
+</Callout>
+
+Changes to automod are written to the [audit log](/settings/audit-log) and included in [backups](/settings/backups).
+
+## What to read next
+
+- [Reports](/settings/community#reports) is where reported messages are reviewed.
+- [Automod in the API reference](/api#settings-and-workspace-areas) covers managing patterns with a key.

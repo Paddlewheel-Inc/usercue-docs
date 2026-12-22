@@ -1,6 +1,6 @@
 ---
 title: General
-description: Guest posting, the changelog switches, assignment, triage tools, the vote limit, and the upload limits.
+description: Guest posting, the changelog switches, assignment, triage tools, the vote limit, tasks from suggestions, the home screen note, and the upload limits.
 sidebarTitle: General
 author: brennanp
 ---
@@ -67,6 +67,23 @@ Limit how many open suggestions one person can back at once. The default is 0, w
 - Lowering the limit does not remove votes people already cast. It only blocks new ones.
 
 A limit makes votes a scarce signal, which helps when everything ends up with a vote. Developers can read a visitor's budget from the [API](/api#vote-budget).
+
+## Tasks from suggestions
+
+UserCue can create a [task](/workspace/tasks) when a suggestion moves. Both switches are off by default.
+
+- **When it becomes planned** creates a task that is To do.
+- **When it becomes in progress** creates a task that is In progress.
+
+See [Tasks from suggestions](/workspace/tasks#tasks-from-suggestions) for what the task contains.
+
+## Home screen app
+
+People who open your site in a phone browser see a short note on adding it to their home screen. On browsers that can install the site, such as Chrome on Android, the note has an **Install** button. On an iPhone or iPad it lists the steps.
+
+The note waits until the cookie notice is answered. It never shows in the workspace, in the [embed widget](/integrations/embeds), or when the site is already open as an app. Once someone closes it, it doesn't come back in that browser.
+
+It is on by default. Clear **Suggest adding the site to the home screen** to turn it off.
 
 ## Uploads
 

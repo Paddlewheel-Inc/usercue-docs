@@ -1,21 +1,27 @@
 ---
 title: Auto-replies
-description: Post a reply as a team member when a suggestion gets a tag.
+description: Post a reply as a team member, or under a custom name, when a suggestion gets a tag.
 sidebarTitle: Auto-replies
 ---
 
-An auto-reply posts a comment as a team member when a suggestion gets a chosen tag. Use it to answer common requests the same way every time, such as pointing bug reports at your status page. Auto-replies are at `/admin/settings/auto-replies`, and you need Workspace settings.
+An auto-reply posts a comment as a team member, or under a name you choose, when a suggestion gets a chosen tag. Use it to answer common requests the same way every time, such as pointing bug reports at your status page. Auto-replies are at `/admin/settings/auto-replies`, and you need Workspace settings.
 
 ## Add an auto-reply
 
 You need at least one [tag](/boards/tags) first.
 
 1. Pick the **Tag** that triggers the reply.
-2. Under **Post as**, pick the team member the reply comes from. It has to be an active account with Dashboard.
+2. Under **Post as**, pick the team member the reply comes from. It has to be an active account with Dashboard. To use a name that isn't an account, pick [**Custom name**](#custom-name).
 3. Write the message, up to 2000 characters, with the usual [editor](/boards/formatting).
 4. Select **Add auto-reply**.
 
 Each auto-reply shows how many times it has been sent. Clear **On** to pause it, or use **Edit** and the delete button to change or remove it.
+
+## Custom name
+
+Pick **Custom name** under **Post as** to reply as someone who doesn't have an account, such as "Support team". Type the name, and select **Add picture** if you want one. PNG, JPEG, and SVG work.
+
+No account is created, so nobody can sign in as that name or open a profile for it. The name can't match a staff member or a bot. The reply is still marked as a team reply.
 
 ## When it replies
 
