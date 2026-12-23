@@ -158,7 +158,7 @@ Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and 
 
 Keys and roles that had `dashboard` when `skip_cooldowns` and `skip_automod` were added were given them once. Owners always have `skip_cooldowns`, `skip_automod`, `manage_maintenance`, and `warn_users`.
 
-A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
+A key that expires, or holds fewer permissions than its owner, cannot create, change, regenerate, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
 Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalogue can assign the Owner role. These checks apply to API keys as well as browser sessions.
 
@@ -204,7 +204,7 @@ Error responses include an `error` string with a readable message, such as "Sear
 | Tags | `GET /tags`, `POST /tags`, `PATCH /tags/:id`, `DELETE /tags/:id` | Read: API key; write: `manage_posts` or `manage_settings` |
 | Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/branding`, `POST /settings/email/test` | `dashboard`, `manage_settings`, `manage_branding`, and `manage_settings` respectively |
 | Backups | `GET /backup/status`, `GET /backup`, `POST /backup/restore`, `POST /backup/password-setup/email`, `POST /backup/password-setup/links` | Status: `manage_settings`; everything else: Owner with `manage_settings` |
-| API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
+| API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `POST /settings/api-keys/:id/regenerate`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
 | Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id`, `DELETE /settings/users/:id/bio` | `manage_users`; changing a role additionally requires `manage_roles` |
 | Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
 | Staff | `POST /settings/invites`, `DELETE /settings/invites/:id`, `DELETE /settings/staff/:id` | `manage_staff` |
@@ -1208,7 +1208,7 @@ A pattern in `/automod/rules` has `pattern`, `appliesTo` (`all`, `posts`, or `co
 
 ## API-key management
 
-Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit a key they do not own. The full token is returned only by key creation.
+Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit or regenerate a key they do not own. The full token is returned only when a key is created or regenerated.
 
 A key that expires, or holds fewer permissions than its owner, cannot use these endpoints. See [API-key permissions](#api-key-permissions).
 
@@ -1244,6 +1244,12 @@ Returns the key metadata plus `key` exactly once, with HTTP `201`. Save the toke
 ```
 
 Send any of `permissions`, `expiry`, and `allowedIps`. A new `expiry` counts from now. Each permission must be a valid permission held by the owner. This changes the key’s effective access immediately and updates `lastModifiedAt`. Returns the updated key metadata, never its token.
+
+### Regenerate a key
+
+`POST /settings/api-keys/:id/regenerate`: **Staff key owner**
+
+Replaces the key's token and keeps its ID, name, permissions, expiry, and allowed addresses. The old token stops working immediately. Returns the key metadata plus the new `key` exactly once. `lastUsedAt` goes back to `null`. A key that has expired returns `404`.
 
 ### Revoke a key
 
