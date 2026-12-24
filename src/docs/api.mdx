@@ -144,20 +144,21 @@ Permission IDs:
 | `warn_users` | List, send, and remove [warnings](/settings/users#warn) |
 | `manage_bots` | Create [bots](/settings/bots), change their roles, and make and revoke their keys. Bot keys can't use it |
 | `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
-| `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. Turning maintenance mode on and off is only in Settings |
+| `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. It also lets the key turn maintenance mode on and off |
 | `view_development` | See staff-only GitHub links on posts; also needs `dashboard`. Changing GitHub links needs it as well as `manage_posts` |
 | `view_previews` | See every preview on posts; also needs `dashboard`. Changing previews needs it as well as `manage_posts` |
 | `view_tasks` | Read the tasks linked to a post; also needs `dashboard` |
 | `view_team_notes` | Read, add, and delete internal notes, and use AI summaries and tag suggestions; also needs `dashboard` |
 | `skip_cooldowns` | Create posts and comments without waiting for the [cooldowns](#cooldowns) |
+| `skip_automod` | Create and edit posts and comments without [automod](/settings/automod) checking them |
 
 An endpoint marked **API key** requires authentication but no additional permission. An endpoint marked with permissions joined by "or" needs any one of them, and one marked with permissions joined by "and" needs all of them. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
 
 Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
 
-Keys and roles that had `dashboard` when `skip_cooldowns` was added were given it once. Owners always have `skip_cooldowns`, `manage_maintenance`, and `warn_users`.
+Keys and roles that had `dashboard` when `skip_cooldowns` and `skip_automod` were added were given them once. Owners always have `skip_cooldowns`, `skip_automod`, `manage_maintenance`, and `warn_users`.
 
-A key that expires, or holds fewer permissions than its owner, cannot create, change, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
+A key that expires, or holds fewer permissions than its owner, cannot create, change, regenerate, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
 
 Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalogue can assign the Owner role. These checks apply to API keys as well as browser sessions.
 
@@ -203,7 +204,7 @@ Error responses include an `error` string with a readable message, such as "Sear
 | Tags | `GET /tags`, `POST /tags`, `PATCH /tags/:id`, `DELETE /tags/:id` | Read: API key; write: `manage_posts` or `manage_settings` |
 | Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/branding`, `POST /settings/email/test` | `dashboard`, `manage_settings`, `manage_branding`, and `manage_settings` respectively |
 | Backups | `GET /backup/status`, `GET /backup`, `POST /backup/restore`, `POST /backup/password-setup/email`, `POST /backup/password-setup/links` | Status: `manage_settings`; everything else: Owner with `manage_settings` |
-| API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
+| API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `POST /settings/api-keys/:id/regenerate`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
 | Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id`, `DELETE /settings/users/:id/bio` | `manage_users`; changing a role additionally requires `manage_roles` |
 | Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
 | Staff | `POST /settings/invites`, `DELETE /settings/invites/:id`, `DELETE /settings/staff/:id` | `manage_staff` |
@@ -212,8 +213,10 @@ Error responses include an `error` string with a readable message, such as "Sear
 | Integrations | `GET/POST /integrations/webhooks`, `PATCH/DELETE /integrations/webhooks/:id`, `POST /integrations/webhooks/:id/test`, `POST /integrations/import/posts`, `POST /integrations/import/done`, `GET /integrations/audit` | `manage_settings` |
 | Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; people: `dashboard`; write: `manage_posts`; comment/reaction: authenticated key owner |
 | Uploads | `POST /uploads` | Any API key |
+| Comments | `GET /comments` | API key |
+| Settings and workspace areas | `/auto-replies`, `/automod`, `/rules`, `/links`, `/icons`, `/customize`, `/community`, `/maintenance`, `/team-board`, and four paths under `/settings`. See [Settings and workspace areas](#settings-and-workspace-areas) | Depends on the area |
 
-Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are the settings you change in Settings for Security, email in, email types and limits, email templates, Discord messages and roles, project management, GitHub, auto-replies, rules, icons, links, branding visibility, error pages, custom CSS, seasonal themes, the Community options such as cooldowns, online indicators, and the yearly recap, and turning maintenance mode on or off.
+Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are account deletion, the Security settings, email in, GitHub, Linear, Jira, project management and Discord role connections, and server updates. Manage those from a staff session.
 
 A few endpoints sit outside `/api/v1` and need no key. See [Post JSON](#post-json) and [Live updates](#live-updates).
 
@@ -592,6 +595,20 @@ Returns vote totals and up to 12 named voters:
 The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected. A comment that comes too soon under the comment [cooldown](#cooldowns) returns `429`.
 
 With `status`, the post moves in the same request, and both happen or neither does. A key without `change_post_status` gets `403` and an unknown status gets `400`, and no comment is added. A status the post already has is ignored. Followers get one notification that links to the comment, and the `post.status_changed` and `comment.created` webhooks both fire.
+
+### List comments across posts
+
+`GET /comments` returns comments from every post the key can see, oldest first, so you don't need one request per post.
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `postId` | A post ID | Every post |
+| `authorId` | A user ID | Anyone |
+| `since` | Unix timestamp in seconds. Returns comments from then on | Any time |
+| `limit` | Integer from 1 to 200 | `200` |
+| `offset` | Integer from 0 | `0` |
+
+Each comment has the same fields as in [Get a post](#get-a-post), plus `postId`.
 
 ### Delete a comment
 
@@ -1099,6 +1116,8 @@ All fields are optional; send only the values you want to change.
 | `changelogComments` | boolean | Enable or disable changelog comments |
 | `changelogReactions` | boolean | Enable or disable changelog reactions |
 | `assignmentMode` | string | `off`, `manual`, `auto` |
+| `taskOnPlanned`, `taskOnProgress` | boolean | Create a linked [task](/workspace/tasks#tasks-from-suggestions) when a post becomes planned or in progress |
+| `installPrompt` | boolean | Show the [home screen note](/settings/general#home-screen-app) on phones |
 | `postboundEnabled` | boolean | Requires a configured Postbound key and from address |
 | `postboundFrom` | string | Maximum 200 characters |
 | `postboundApiKey` | string | Maximum 200 characters; not returned by the API |
@@ -1167,9 +1186,29 @@ Sends a test email to the key owner's address with the workspace's email setting
 
 All fields are optional. Returns the updated settings snapshot.
 
+## Settings and workspace areas
+
+Keys with the right permission can read and change these areas, the same as the screens in Settings.
+
+| Path | Permission | What it does |
+| --- | --- | --- |
+| `/auto-replies` | `manage_settings` | List, create, change, and delete [auto-replies](/settings/auto-replies). Send `authorId` for a team member, or `persona` with `name` and `avatarUrl` for a custom name |
+| `/automod` | `manage_settings` | [Automod](/settings/automod) patterns. `PATCH` with `defaults` turns the default list on or off, and `/automod/rules` creates, changes, and deletes patterns |
+| `/rules` | None to read, `manage_settings` to change | The rules people agree to before posting |
+| `/links` | `manage_settings` | Header and footer links. `GET /links/manage` includes the hidden ones |
+| `/icons` | `dashboard` to read; `manage_settings`, `manage_boards`, or `manage_roles` to change | The [icon library](/settings/icons) |
+| `/customize` | `manage_branding` | Branding, custom CSS, seasonal theme, and error pages |
+| `/community` | `manage_settings` | [Community](/settings/community) settings |
+| `/maintenance` | `manage_maintenance` | Read and turn [maintenance mode](#maintenance-mode) on or off |
+| `/team-board` | `dashboard` | The team board |
+| `/settings/email-policy`, `/settings/email-templates`, `/settings/discord-embeds` | `manage_settings` | Email rules and templates, and Discord message layouts |
+| `/settings/post-card` | `manage_branding` | The link preview card |
+
+A pattern in `/automod/rules` has `pattern`, `appliesTo` (`all`, `posts`, or `comments`), `action` (`block` or `report`), and `enabled`.
+
 ## API-key management
 
-Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit a key they do not own. The full token is returned only by key creation.
+Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit or regenerate a key they do not own. The full token is returned only when a key is created or regenerated.
 
 A key that expires, or holds fewer permissions than its owner, cannot use these endpoints. See [API-key permissions](#api-key-permissions).
 
@@ -1205,6 +1244,12 @@ Returns the key metadata plus `key` exactly once, with HTTP `201`. Save the toke
 ```
 
 Send any of `permissions`, `expiry`, and `allowedIps`. A new `expiry` counts from now. Each permission must be a valid permission held by the owner. This changes the key’s effective access immediately and updates `lastModifiedAt`. Returns the updated key metadata, never its token.
+
+### Regenerate a key
+
+`POST /settings/api-keys/:id/regenerate`: **Staff key owner**
+
+Replaces the key's token and keeps its ID, name, permissions, expiry, and allowed addresses. The old token stops working immediately. Returns the key metadata plus the new `key` exactly once. `lastUsedAt` goes back to `null`. A key that has expired returns `404`.
 
 ### Revoke a key
 
@@ -1607,7 +1652,7 @@ While [maintenance mode](/settings/maintenance) is on, every `/api/v1` request f
 }
 ```
 
-`GET /me` still works, so you can check that a key is valid. A key keeps full access only when it has `manage_maintenance` and its owner still holds it. Maintenance mode is turned on and off in Settings and is not part of `/api/v1`.
+`GET /me` still works, so you can check that a key is valid. A key keeps full access only when it has `manage_maintenance` and its owner still holds it. The same key can turn maintenance mode on and off at [`/maintenance`](#settings-and-workspace-areas).
 
 ## Recipes
 

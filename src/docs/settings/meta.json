@@ -9,6 +9,7 @@
     "board-access",
     "post-forms",
     "community",
+    "automod",
     "auto-replies",
     "notifications",
     "api-keys",

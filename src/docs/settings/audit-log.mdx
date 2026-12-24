@@ -15,7 +15,7 @@ It answers "who changed that?". It lists the sensitive things staff do, newest f
 | --- | --- |
 | `settings.updated` | Workspace settings were saved. The entry lists the fields that changed, never their values. The same action covers [email templates](/settings/notifications#email-templates), [Discord messages](/settings/notifications#discord-messages), [Discord role sync](/integrations/discord-roles), and the [project management](/integrations/project-management) connection, with a short summary such as "Changed the custom CSS". |
 | `webhook.created`, `webhook.updated`, `webhook.deleted` | A [webhook](/integrations/webhooks) was added, edited, or removed. |
-| `api_key.created`, `api_key.updated`, `api_key.deleted` | An [API key](/settings/api-keys) was created, edited, or revoked. |
+| `api_key.created`, `api_key.updated`, `api_key.regenerated`, `api_key.deleted` | An [API key](/settings/api-keys) was created, edited, regenerated, or revoked. |
 | `staff.invited`, `staff.promoted`, `staff.removed` | A [staff invite](/settings/staff) was sent, an existing account was promoted, or someone lost staff access. |
 | `user.updated`, `user.deleted` | An account was changed, suspended, or deleted. |
 | `user.self_deleted` | Someone deleted their own account from the account page. |

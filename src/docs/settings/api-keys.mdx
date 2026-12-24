@@ -34,21 +34,22 @@ Behind a reverse proxy, UserCue only reads the client address from `X-Forwarded-
 
 Keys with an allow-list show it in the list as "Only from" followed by the addresses.
 
-## Edit, expire, and revoke
+## Edit, regenerate, and revoke
 
 Select **Edit** on a key to change its permissions, expiry, or allowed addresses, then **Save changes**. The expiry can stay as it is, never expire, or expire 7, 30, or 90 days or a year from now. Only the key's owner can edit it, and saving asks you to confirm it's you.
 
 - A key that has expired stops working and is marked Expired. Keys with less than 3 days left are marked Expires soon.
+- **Regenerate** gives a key a new secret and shows it once. The old secret stops working straight away, and the name, permissions, expiry, and allowed addresses stay the same. It asks you to confirm it's you. Only the key's owner can do this, and an expired key can't be regenerated.
 - Revoking a key stops it straight away. You can revoke your own keys. Owners can revoke anyone's.
 - Owners and people with Workspace settings see every key in the workspace. Everyone else sees their own.
 
 ## What a key cannot do
 
 - A key can never do more than its owner. If the owner loses a permission, the key loses it too, and suspending or deleting the owner stops the key.
-- A key that expires, or holds fewer permissions than its owner, cannot create, edit, or revoke API keys. Manage keys here in Settings, or with a key that never expires and has all of its owner's permissions.
+- A key that expires, or holds fewer permissions than its owner, cannot create, edit, regenerate, or revoke API keys. Manage keys here in Settings, or with a key that never expires and has all of its owner's permissions.
 - Keys skip the [Confirm it's you](/settings/security#confirm-its-you) step and two-factor, so keep them secret and limit them to the addresses you use.
 
-Creating, editing, and revoking keys is written to the [audit log](/settings/audit-log).
+Creating, editing, regenerating, and revoking keys is written to the [audit log](/settings/audit-log).
 
 ## What to read next
 
