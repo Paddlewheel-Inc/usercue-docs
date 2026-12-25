@@ -1,0 +1,385 @@
+---
+title: Install UserCue
+description: What you need and how to run UserCue on a VPS with one command, on your own machine, or with Docker.
+sidebarTitle: Installation
+---
+
+UserCue is two pieces: an API server and a web app. They run together from the same codebase.
+
+There are four ways to run it. For a working instance on a server, use Option 1.
+
+| Option | Best for |
+| --- | --- |
+| [1. One-command VPS install](#option-1-one-command-install-on-a-vps) | Running UserCue for real on a fresh server |
+| [2. Your own machine, without Docker](#option-2-run-on-your-own-machine-without-docker) | Trying it out or developing locally |
+| [3. Docker](#option-3-run-with-docker) | Running it yourself with Docker, your own way |
+| [4. Docker with a public tunnel](#option-4-run-with-docker-and-a-public-tunnel) | Testing OAuth or sharing a dev build |
+
+## Option 1: One-command install on a VPS
+
+The install script sets up everything on a fresh Linux server: Docker, your secrets, automatic HTTPS, and UserCue itself.
+
+You need:
+
+- A Linux VPS on x86_64 or ARM64 that you can run commands on as root. Debian and Ubuntu are the main targets, and other distributions work through Docker's own installer.
+- A domain name, if you want HTTPS. Without one, UserCue runs over plain HTTP on the server's IP address.
+- If Docker is already installed, HTTPS mode needs Docker Compose 2.24.4 or later. The script stops and says so if yours is older.
+
+### 1. Point your domain at the server
+
+Skip this step if you do not have a domain yet.
+
+In your DNS provider, add an **A record** for the address you want to use:
+
+| Field | Value |
+| --- | --- |
+| Type | `A` |
+| Name | The subdomain, such as `feedback` for `feedback.example.com` |
+| Value | Your server's public IP address |
+
+Check that it has propagated before you continue:
+
+```bash
+dig +short feedback.example.com
+```
+
+The output should be your server's IP address.
+
+<Callout type="warning" title="Using Cloudflare?">
+  Set the record to **DNS only** (grey cloud) until the install finishes and the certificate is issued. You can turn the proxy back on afterwards, but then set the SSL mode to **Full (strict)** or you will get redirect loops.
+</Callout>
+
+### 2. Run the installer
+
+Connect to your server and run:
+
+```bash
+sudo bash -c "$(curl -fsSL https://usercue.app/install.sh)" _ --domain feedback.example.com
+```
+
+Replace `feedback.example.com` with your own domain.
+
+Run from a terminal, the installer asks a few questions with menus. Use ↑ and ↓ (or j and k) to choose, Enter to confirm, and q to quit. In a menu opened from another one, such as **Advanced**, Esc goes back. Nothing is written until you choose **Install**.
+
+<Steps>
+  <Step>
+    The installer checks the server. If Docker is missing, choose **Install Docker** to set it up with the official script from get.docker.com.
+  </Step>
+  <Step>
+    **How will people reach UserCue?** Choose **At a domain, with HTTPS**, **At this server's address** to run on `http://<server-ip>:3000` or another port, or **Behind a web server I already run** if nginx, Apache or Caddy already serves other sites on this server. If one of those is using port 80 or 443, the installer says so and picks that last option for you. If the domain doesn't point at the server yet, you can **Check again**, **Continue anyway**, or **Change domain**.
+  </Step>
+  <Step>
+    **Update UserCue automatically?** Automatic updates are on by default, between 02:00 and 03:00 in the server's time zone. To pick another time, choose **Yes, at another time**. Use ← and → to change the hours and Tab to switch between the start and the end, then enter the time zone. See [Updates](/settings/updates).
+  </Step>
+  <Step>
+    **Ready to install UserCue** shows a summary. Choose **Install**. You can also **Change an answer**, or open **Advanced** to pick the install folder, stricter HTTPS, or an older release.
+  </Step>
+</Steps>
+
+Each step then shows a spinner and a tick. Docker's output goes to `install.log` in the install folder, and a step that fails shows its last 20 lines. With `--yes`, or without a terminal, such as in a provisioning script, nothing is asked and the [options](#options) are used.
+
+The installer runs the newest stable release, such as `v1.4.3`, from its published image. With `--branch` you can choose an older release, or a branch such as `main`, which is built on your server and takes a few minutes.
+
+### 3. Create the owner account
+
+When the script finishes, it prints the URL. Open it. The first visit sends you to `/setup`, where you create the owner account. The [welcome](/getting-started#welcome) then walks you through the first settings.
+
+<Callout type="warning" title="Do not skip the owner setup">
+  The first account you create becomes the Owner. That role is locked and includes every permission. Keep its email and password somewhere safe. There is no way to reset the owner's role from outside the workspace. If email is set up, a forgotten password can be reset from the sign-in page. See [Security](/settings/security#password-resets).
+</Callout>
+
+### What the script does
+
+- Installs Docker, git, and curl if they are missing.
+- Downloads the release to `/opt/usercue`.
+- Creates a `.env` file with random values for `POSTGRES_PASSWORD` and `SECRET_KEY`, and sets `PUBLIC_URL` and `COOKIE_SECURE` for your domain.
+- With a domain: checks that DNS points at the server, then adds [Caddy](https://caddyserver.com) in front of UserCue to get and renew your HTTPS certificate automatically. Caddy gets a fixed address on a private network, and only that address is trusted as a reverse proxy through `TRUSTED_PROXY_IPS`.
+- Publishes Caddy on ports 80 and 443, and opens them if `ufw` is active. UDP on port 443 enables HTTP/3. The app's own port then listens on the server itself only, so visitors go through Caddy. Without a domain, the script opens the app's port in `ufw` instead.
+- Checks that the ports it needs are free before it downloads anything. If 3000 is taken on a new install, it uses the next free port.
+- Behind your own web server: UserCue listens on the server itself only. See [Behind your own web server](#behind-your-own-web-server).
+- Pulls the release's published image, or builds the app for a branch. `.env` names the exact image, such as `ghcr.io/paddlewheel-inc/usercue:v1.4.3`, rather than `latest`.
+- Sets up the update service, which checks for new releases once a day. With automatic updates on, it installs them in your window, with a backup first. It needs systemd. See [Updates](/settings/updates).
+- Starts everything and waits until UserCue responds. With a domain, it also checks the certificate and the reverse proxy before it reports that the site is ready. If something fails, the script prints the logs.
+
+Because the script sets `PUBLIC_URL`, `COOKIE_SECURE`, `SECRET_KEY`, and `POSTGRES_PASSWORD` for you, you can skip those settings in [Before you show it to customers](#before-you-show-it-to-customers).
+
+<Callout type="info" title="Back up your .env file">
+  `/opt/usercue/.env` holds your `SECRET_KEY`. It encrypts the secrets UserCue saves in the database, such as sign-in provider secrets, two-factor keys, email passwords, and webhook URLs. If you lose it, those values cannot be read again. Copy the file somewhere safe after the install.
+</Callout>
+
+### Behind your own web server
+
+Use this when the server already runs a web server for other sites, such as a mail server's webmail. Choose **Behind a web server I already run**, or run:
+
+```bash
+sudo bash -c "$(curl -fsSL https://usercue.app/install.sh)" _ --behind-proxy --domain feedback.example.com
+```
+
+- UserCue listens on `127.0.0.1` only, so visitors reach it through your web server.
+- `PUBLIC_URL` is set to `https://` and your domain, and cookies are marked secure.
+- UserCue gets its own Docker network, `172.31.241.0/28`. Your web server's requests arrive from `172.31.241.1`, which is trusted through `TRUSTED_PROXY_IPS`, so rate limits apply to each visitor. If that range is taken, set `USERCUE_PROXY_SUBNET` and `USERCUE_PROXY_GATEWAY` before running the script.
+- No firewall ports are opened. Your web server already has 80 and 443.
+
+If nginx is installed and has no site for the domain yet, the installer offers to add one, reload nginx, and get a certificate with `certbot --nginx`. Otherwise it prints the nginx site for you to add:
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name feedback.example.com;
+    client_max_body_size 0;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $http_connection;
+        proxy_read_timeout 1h;
+    }
+}
+```
+
+Then run `sudo certbot --nginx -d feedback.example.com` for the certificate. For Apache or another web server, forward the domain to `http://127.0.0.1:3000`, pass the `Host` and `X-Forwarded-For` headers, and allow WebSocket upgrades for live updates.
+
+### Options
+
+Pass these after the `_` at the end of the install command:
+
+| Option | Description |
+| --- | --- |
+| `--domain <host>` | Your public domain. Turns on automatic HTTPS. |
+| `--behind-proxy` | With `--domain`, serve UserCue through nginx, Apache or another web server already on this server, instead of adding Caddy. |
+| `--tls-key-exchange <mode>` | `auto` (default) or `hybrid-only`. `hybrid-only` makes Caddy require TLS 1.3 with X25519MLKEM768, so older browsers lose access. Needs `--domain`. |
+| `--port <number>` | Port UserCue listens on. Default `3000`. If you pass a port that's taken, the script stops. |
+| `--dir <path>` | Install directory. Default `/opt/usercue`. Use letters, numbers, `.`, `_`, `-` and `/` only. |
+| `--branch <name>` | A release tag, such as `v1.3.9`, runs that release image. A branch, such as `main`, is built on your server. Without this option, the script runs the newest stable release. |
+| `--auto-updates <on or off>` | Install new stable releases automatically. Default `on` for new installs. Installs from an older installer keep them off until you turn them on. |
+| `--update-window <start-end>` | When automatic updates may run, such as `02:00-03:00`, the default. The window is 1 to 12 whole hours long and can cross midnight. |
+| `--update-timezone <name>` | Time zone of the window, such as `Europe/London`. Default: the server's time zone. |
+| `--yes`, `-y` | Never ask questions. Use defaults. |
+| `--force`, `-f` | Continue even if the domain does not point at this server yet. |
+| `--help`, `-h` | Show the options. |
+
+Each option also has an environment variable: `USERCUE_DOMAIN`, `USERCUE_TLS_KEY_EXCHANGE`, `USERCUE_PORT`, `USERCUE_DIR`, and `USERCUE_BRANCH`. The three update options are flags only.
+
+`sudo` clears most environment variables, so set them after `sudo` with `env`, not in front of the command:
+
+```bash
+sudo env NO_COLOR=1 bash -c "$(curl -fsSL https://usercue.app/install.sh)" _ --domain feedback.example.com
+```
+
+`NO_COLOR=1` turns off coloured output. Setting `USERCUE_DOMAIN=...` in front of `sudo` has no effect, so use the flags if you are not sure.
+
+### Upgrade
+
+Run the same install command again, including `--dir` if you chose another directory. On a server that already has UserCue, the installer opens a menu and shows how the last update went:
+
+| Option | What it does |
+| --- | --- |
+| **Update to v1.4.3** | Shown when a newer release of the running major version is out. A backup is taken first, and if the new version doesn't start, the backup is restored. |
+| **Update to v2.0.0** | Shown when a new major version is out, and marked so you read what's changed first. |
+| **Update from main** | Shown for installs that follow a branch. Fetches and builds the newest code. |
+| **Automatic updates** | Turn them on or off, and change the window and time zone. |
+| **Change address or port** | Move to a domain with HTTPS, or to the server's address and another port. |
+| **Restore the backup from 1 December 2026 (v1.4.1)** | Puts back the database, uploads, and version from the newest backup an update took. Anything that changed since is lost. Automatic updates then skip the version you left until a newer one comes out. |
+| **Show recent logs** | The end of the update log and the app's log. |
+
+Updates keep your existing `.env`, so your secrets and data are not touched. You can also update from [Settings, Data, Updates](/settings/updates).
+
+- A rerun with `--yes` updates to the newest stable release of the running major version, with a backup first. To move to a new major version without the menu, pass its tag, such as `--branch v2.0.0`.
+- If the server can't reach GitHub, the menu still opens, without the update.
+- An install made by an older installer, which followed `main` and the `latest` image, moves to the newest stable release the first time you rerun it, with a backup first. If that release doesn't start, the backup is restored and the installer stops.
+- A plain rerun remembers the tag or branch you chose last time, your port, and your `--tls-key-exchange` choice.
+- If you set `USERCUE_IMAGE` to your own image, the upgrade keeps it. Installs that follow a branch or your own image aren't updated automatically.
+- If `PUBLIC_URL` is missing from an older install, the script restores it from the Caddy hostname.
+
+### Manage your install
+
+Run these from `/opt/usercue`:
+
+| Command | What it does |
+| --- | --- |
+| `docker compose logs -f app` | Show UserCue logs |
+| `docker compose logs -f caddy` | Show HTTPS certificate logs |
+| `docker compose restart` | Restart |
+| `docker compose down` | Stop |
+
+### Locked out of your account
+
+If you forgot your password, lost your two-factor device, or nobody is an owner any more, fix it from the server. Installs made with the installer have a `usercue` command:
+
+| Command | What it does |
+| --- | --- |
+| `sudo usercue users` | List accounts. Add a name or email to search |
+| `sudo usercue reset-password you@example.com` | Print a one-time link to choose a new password |
+| `sudo usercue reset-password you@example.com --set` | Type a new password instead |
+| `sudo usercue 2fa off you@example.com` | Turn off two-factor and remove recovery codes and passkeys |
+| `sudo usercue sessions end you@example.com` | Sign someone out everywhere |
+| `sudo usercue owner add you@example.com` | Make someone an owner |
+| `sudo usercue suspend you@example.com` | Suspend an account and sign it out |
+| `sudo usercue unsuspend you@example.com` | Lift a suspension |
+
+- You don't need email set up. The reset link prints on screen, lasts an hour and works once.
+- Accounts made with GitHub, Discord or another provider can have no email address. Use the account number from `usercue users` instead, such as `sudo usercue reset-password 4`.
+- A new password signs the person out everywhere and removes their passkeys. Two-factor stays on until you run `usercue 2fa off`.
+- Every change shows in the [audit log](/settings/audit-log) as **Server console**.
+- Installs from before the command existed get it with their next update. If `/usr/local/bin/usercue` is already used by another program, run `sudo /opt/usercue/usercue help` instead.
+- With Docker Compose, run the same commands in the app container: `docker compose exec app bun run admin help`.
+
+### Troubleshooting
+
+**The script stops with "resolves to ... but this server is ..."**
+Your domain does not point at the server yet. Add or fix the A record and wait for it to propagate (check with `dig +short your.domain`). If you want to install anyway and fix DNS afterwards, add `--force`. Caddy keeps retrying until DNS is correct.
+
+**The script stops with "... is already using port 80"**
+Another program, usually a web server such as Apache or nginx, is using port 80 or 443. If it serves other sites, run the script again with `--behind-proxy --domain your.domain` to put UserCue behind it. See [Behind your own web server](#behind-your-own-web-server). If nothing needs it, stop it (for example `sudo systemctl disable --now httpd`) and run the script again.
+
+Older installers don't check first, so Caddy fails with "address already in use" instead. The fix is the same.
+
+**The certificate is not issued ("Timeout during connect")**
+Let's Encrypt must be able to reach your server on ports 80 and 443 from the internet. Check that:
+
+- Your server's firewall allows both ports. The script opens them for `ufw`. On systems with `firewalld` (Fedora, RHEL, Rocky), run:
+
+  ```bash
+  sudo firewall-cmd --permanent --add-service=http --add-service=https
+  sudo firewall-cmd --permanent --add-port=443/udp
+  sudo firewall-cmd --reload
+  ```
+
+- Your provider's own firewall or security group, if it has one, allows them too.
+- You are not on a home or mobile connection behind CGNAT. In that case nobody can connect to your server from the internet, whatever you forward. Use a VPS, or a tunnel such as Cloudflare Tunnel.
+
+**"Found a Postgres volume from a previous install"**
+An earlier install left a database behind, and its password does not match the new `.env`. The script asks before deleting it. Choose **Delete it**, or answer `y`, for a fresh start. Choose **Keep it and stop**, or answer `n`, to keep the old data, then restore the original `.env` and run the script again.
+
+## Option 2: Run on your own machine (without Docker)
+
+You need:
+
+- [Bun](https://bun.com), to install dependencies and run the app
+- [Node.js](https://nodejs.org) 22.18 or newer for the web development server. The development command works on Node 22.18 and 26.14.
+- [PostgreSQL](https://www.postgresql.org) 17, the version the Docker stack uses
+
+The app creates the `usercue` database and role on first boot if they are missing, so you do not have to set them up by hand.
+
+This is the fastest way to try UserCue locally.
+
+1. Install dependencies. Open a terminal in the folder that contains `package.json` and run:
+
+   ```bash
+   bun install
+   ```
+
+   This installs the server, the web app, and the shared package.
+
+2. Start PostgreSQL. Make sure it is running on your machine and listening on port `5432`.
+
+3. Optionally, copy the example env file. Local development works without one.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Open `.env` and fill in the values you need. The database connection string goes in `DATABASE_URL`. If you leave it out, UserCue uses the following address.
+
+   ```text
+   postgres://usercue:usercue@localhost:5432/usercue
+   ```
+
+4. Run the app:
+
+   ```bash
+   bun run dev
+   ```
+
+   The API is at `http://localhost:3000` and the web app is at `http://localhost:5173`.
+
+Visit `http://localhost:5173`. The first visit sends you to `/setup`, where you create the owner account. The Owner role has every permission. After setup, the [welcome](/getting-started#welcome) walks you through the first settings.
+
+## Option 3: Run with Docker
+
+Docker bundles Postgres and the app together so you do not install them separately. Use this if you manage your own server or reverse proxy instead of using the install script.
+
+1. Get the code and copy the env file:
+
+   ```bash
+   git clone https://github.com/Paddlewheel-Inc/usercue.git
+   cd usercue
+   cp .env.example .env
+   ```
+
+   Open `.env` and set at least `PUBLIC_URL` to the address people will open, such as `https://feedback.example.com`. Change `POSTGRES_PASSWORD` too, since the default is `usercue`.
+
+2. Start everything:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   This runs the published UserCue image. The app listens on port `3000`, or the `PORT` you set. Postgres runs inside the stack and is not published on the host.
+
+<Callout type="info" title="Docker compose file">
+  This uses `docker-compose.yml` at the repo root, the production stack. For a dev setup that reloads as you edit, with the app on port `5173`, use:
+
+  ```bash
+  bun run docker:dev
+  ```
+
+  `bun run docker:dev:down` stops it. Dev Postgres is published on port `5433` of your machine only, so it does not clash with a Postgres you already run on `5432`.
+</Callout>
+
+To upgrade a checkout that tracks `main`, run these in the same directory once a new image is out:
+
+```bash
+git pull --ff-only
+docker compose pull app
+docker compose up -d app
+```
+
+## Option 4: Run with Docker and a public tunnel
+
+If you want to test OAuth or show the board to someone else without deploying, you can expose the dev server through Cloudflare Tunnel.
+
+```bash
+bun run docker:dev:tunnel
+```
+
+This runs `docker compose -f docker-compose.dev.yml --profile tunnel up --build`.
+
+<Callout type="warning" title="Tunnel needs a token">
+  Set `CLOUDFLARE_TUNNEL_TOKEN` in `.env` first. Without it, the tunnel service fails to start. Get the token from your Cloudflare Zero Trust dashboard.
+</Callout>
+
+Set `PUBLIC_URL` in `.env` to the tunnel's address as well. Otherwise the dev server turns away requests that arrive through the tunnel.
+
+## Before you show it to customers
+
+A few things are worth deciding before anyone else uses the board:
+
+- Set `PUBLIC_URL` to the real origin customers use, including `https://` and no trailing path. OAuth redirect URLs are built from it, and they have to match what you registered with each sign-in provider. If they do not match, sign-in fails.
+- If you serve the site over HTTPS, set `COOKIE_SECURE=true`. Session cookies are then marked Secure and browsers will not send them over plain HTTP. Leave it `false` for local HTTP.
+- Encrypted data, such as OAuth secrets, is locked by `SECRET_KEY`. Leave it empty in development and a key file is written to `DATA_DIR`. In production, set a long random value so the key survives a new disk. If the key is lost or changes, encrypted secrets cannot be read again and have to be saved again in Settings. See [If the key changes](/getting-started/environment#if-the-key-changes).
+- With Docker Compose, set `POSTGRES_PASSWORD`. The default password is `usercue`.
+- Email staff invites is optional. To send invites by email you need a Postbound API key and a verified from address, or an SMTP server. Without either, you can still copy the invite link by hand.
+
+<Callout type="info" title="Used the install script?">
+  The script already sets `PUBLIC_URL`, `COOKIE_SECURE`, `SECRET_KEY`, and `POSTGRES_PASSWORD` for you. Add a Postbound key or SMTP details if you want invite emails.
+</Callout>
+
+<Callout type="warning" title="Keep secrets out of version control">
+  Never commit `.env` with real API keys, secrets, or passwords. `.env` is ignored by git, but `.env.example` is safe to commit because it contains only placeholder values.
+</Callout>
+
+## What to read next
+
+- [Environment variables](/getting-started/environment) explains each setting in `.env`.
+- [Quickstart](/getting-started) walks through creating the owner account, adding a board, and inviting staff.
+- [OAuth](/oauth) explains connecting sign-in providers such as GitHub, Discord, and Google.
+
+---
+
+Authored by [Tiago S.](https://github.com/tiagoodevs).

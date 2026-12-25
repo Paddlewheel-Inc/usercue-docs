@@ -1,0 +1,131 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "UserCue",
+  "description": "UserCue documentation",
+  "theme": "holt",
+  "colors": {
+    "primary": "#db2777"
+  },
+  "logo": {
+    "light": "/logo/light.png"
+  },
+  "favicon": "/favicon.png",
+  "navbar": {
+    "links": [
+      {
+        "type": "github",
+        "href": "https://github.com/Paddlewheel-Inc/usercue"
+      },
+      {
+        "type": "discord",
+        "href": "https://discord.gg/7e4jd9Mcaa"
+      }
+    ]
+  },
+  "navigation": {
+    "pages": [
+      "index",
+      {
+        "group": "Getting started",
+        "pages": [
+          "getting-started/index",
+          "getting-started/installation",
+          "getting-started/environment"
+        ]
+      },
+      {
+        "group": "Workspace",
+        "pages": [
+          "workspace/index",
+          "workspace/statuses",
+          "workspace/triage",
+          "workspace/tasks",
+          "workspace/filters",
+          "workspace/roadmap"
+        ]
+      },
+      {
+        "group": "Boards",
+        "pages": [
+          "boards/index",
+          "boards/suggestions",
+          "boards/comments",
+          "boards/editing",
+          "boards/formatting",
+          "boards/duplicates",
+          "boards/tags",
+          "boards/following",
+          "boards/profiles",
+          "boards/messages",
+          "boards/recap"
+        ]
+      },
+      {
+        "group": "Changelog",
+        "pages": ["changelog/index", "changelog/markdown"]
+      },
+      {
+        "group": "Integrations",
+        "pages": [
+          "integrations/index",
+          "integrations/webhooks",
+          "integrations/embeds",
+          "integrations/github",
+          "integrations/linear-jira",
+          "integrations/project-management",
+          "integrations/discord-roles",
+          "integrations/email-in",
+          "integrations/import",
+          "integrations/ai"
+        ]
+      },
+      {
+        "group": "Settings",
+        "pages": [
+          "settings/index",
+          "settings/general",
+          "settings/branding",
+          "settings/icons",
+          "settings/links",
+          "settings/maintenance",
+          "settings/board-access",
+          "settings/post-forms",
+          "settings/community",
+          "settings/automod",
+          "settings/auto-replies",
+          "settings/notifications",
+          "settings/api-keys",
+          "settings/staff",
+          "settings/staff-page",
+          "settings/users",
+          "settings/roles",
+          "settings/bots",
+          "settings/security",
+          "settings/audit-log",
+          "settings/backups",
+          "settings/updates",
+          "settings/health"
+        ]
+      },
+      {
+        "group": "OAuth",
+        "pages": [
+          "oauth/index",
+          "oauth/discord",
+          "oauth/github",
+          "oauth/google",
+          "oauth/your-app"
+        ]
+      },
+      "api"
+    ]
+  },
+  "redirects": [
+    { "source": "/en-US", "destination": "/" },
+    { "source": "/en-US/:path*", "destination": "/:path*" },
+    { "source": "/en-CA", "destination": "/" },
+    { "source": "/en-CA/:path*", "destination": "/:path*" },
+    { "source": "/en-GB", "destination": "/" },
+    { "source": "/en-GB/:path*", "destination": "/:path*" }
+  ]
+}
