@@ -1,0 +1,193 @@
+---
+title: Branding
+description: Your workspace name, logo, icons, link preview image, colour palette, seasonal theme, error pages, custom CSS, and whether UserCue branding shows.
+sidebarTitle: Branding
+---
+
+Branding is at `/admin/settings/branding`, and you need the Branding permission. Owners have it.
+
+## Name and description
+
+The name and description show in the browser tab, in search results, and in link previews. The name can be up to 60 characters and the description up to 200. Leave them empty to use the UserCue defaults.
+
+Each browser tab names the page first and the workspace name last, for example "Roadmap · Acme Feedback". The board home shows only the workspace name. Without a name, tabs end in "UserCue". Signed-in people also see how many notifications they haven't read in front, such as "(3) Messages · Acme Feedback".
+
+## Logo
+
+The logo shows in the header, next to Feedback and Roadmap. Add one logo for light mode and one for dark. If one of them is empty, the other is used in both. Use a PNG, JPEG, or SVG. **Use default** goes back to the UserCue logo.
+
+## Browser icon
+
+The small icon in the browser tab and in bookmarks. Use a square image. SVG or PNG works best.
+
+## App icon
+
+The icon people see when they install the site on a phone or computer, or add it to a home screen.
+
+- Upload a square PNG, at least 192 by 192 pixels and at most 4096 by 4096. 512 by 512 works best.
+- UserCue scales it to each size devices need, 180, 192, and 512 pixels.
+- The name of the installed app follows the workspace name.
+
+**Use default** goes back to the UserCue icon.
+
+## Link preview
+
+The image shown when someone shares a link to the board. 1200 by 630 pixels works best. Posts get their own card, and changelog updates can set their own image or use an automatic card.
+
+To start from a layout, select **Download template**. It is an SVG with a background, a logo space, a title, a description, and an accent bar. Edit it in a design tool such as Figma or Inkscape, export it as PNG or JPEG, then add it with the button beside the preview. With UserCue branding hidden, set your own image here, because the default one carries the UserCue logo.
+
+### Design the card for posts
+
+You can replace the card that posts get with your own design.
+
+<Steps>
+<Step>
+
+Under **Link preview**, select **Download SVG**.
+
+</Step>
+<Step>
+
+Edit it. Name a rectangle `title`, `description`, `status`, `board`, `author`, or `site`, and the post's text is drawn in that spot in the rectangle's colour. Long text wraps inside the rectangle. You can also type `{title}` and the other names as text, which does not wrap.
+
+</Step>
+<Step>
+
+Select **Upload SVG**. The sample card shows the result. **Use the default card** removes your design.
+
+</Step>
+</Steps>
+
+If your design tool names layers, export with element ids turned on. In Figma this is **Include "id" attribute**. The file can be up to 2 MB, text is drawn in the Geist font, and images must be embedded in the file. A post with its [own preview image](/boards/suggestions#link-preview) uses that image instead.
+
+## Workspace palette
+
+Pick a palette: Pink, Rose, Coral, Amber, Green, Teal, Blue, or Violet. Pink is the default. For your own colour, use the colour picker or type a hex value such as `#ff2b87`, then select **Custom**. Each palette adapts to light and dark mode.
+
+## Seasonal theme
+
+A seasonal theme decorates the public pages for a holiday. It is off until you choose one from the **Seasonal theme** menu. Your choice saves straight away, and the line under the menu says what is showing now.
+
+| Choice | What shows |
+| --- | --- |
+| Off | No decorations |
+| Automatic | The theme for the time of year, below |
+| Christmas | Santa hats and falling snow |
+| Halloween | Witch hats and falling leaves |
+| Easter | Bunny ears and falling petals |
+
+Automatic shows:
+
+- Christmas from 1 to 31 December.
+- Halloween from 15 to 31 October.
+- Easter from Palm Sunday to Easter Monday. The Easter date is worked out for each year.
+
+At other times of year, Automatic shows nothing. The dates follow the clock on each visitor's device.
+
+Two boxes turn each kind of decoration on or off. Both are ticked until you change them.
+
+| Option | Where it shows |
+| --- | --- |
+| **Hats on role icons** | On role icons that have an image, on the public pages and in [embeds](/integrations/embeds) |
+| **Falling snow, leaves, or petals** | On the public pages only. Embeds never show falling effects |
+
+The admin area never shows decorations.
+
+Visitors can select **Hide seasonal decorations** in the footer to turn off the hats and the falling effects. Their browser remembers the choice, and **Show seasonal decorations** brings them back. The button only appears while a theme is showing and at least one of the boxes is ticked. Nothing falls for people whose device is set to reduce motion, but the hats still show.
+
+## Error pages
+
+Error pages set what people see when a link goes nowhere or a page can't load. Leave a field empty to use the default text. Line breaks in the messages are kept. Select **Save** when you are done.
+
+### Not found page
+
+While **Show a Not found page** is off, addresses that don't match a page send people to the board. Tick it to show your own page instead. Two more fields appear:
+
+| Field | Default | Limit |
+| --- | --- | --- |
+| Not found heading | Page not found | 80 characters |
+| Not found message | This page doesn’t exist or has moved. Check the address, or head back to the board. | 500 characters |
+
+The page shows "404" above your heading and message, inside the site's header and footer, with a **Back to the board** button.
+
+### Load error
+
+The load error replaces any page that fails to load, the admin area included.
+
+| Field | Default | Limit |
+| --- | --- | --- |
+| Load error heading | Couldn’t load this page | 80 characters |
+| Load error message | None. Use it to say where to report a problem, for example | 500 characters |
+
+A **Try again** button under the text reloads the page. A visitor who is offline sees "Reconnect to open this page." in place of your text.
+
+## Custom CSS
+
+Add your own styles to the public pages and embeds. Type them in the box and select **Save**. The box holds up to 20,000 characters, and the count shows under it.
+
+Custom CSS loads on the pages with the public header and footer, such as the board, the roadmap, the changelog, and posts, and in [embeds](/integrations/embeds). The admin area, the account page, and the sign-in pages never load it, so a mistake can't lock you out of Settings.
+
+<Callout type="warning" title="Only the classes and variables below are supported">
+Custom CSS can rely on the classes and colour variables listed here, and on `data-theme="dark"` for dark mode. Anything else, such as Tailwind utility classes, other class names, or how the page's elements are nested, can change in any release, so styles that target them may stop working after an update.
+</Callout>
+
+Target these classes:
+
+| Class | What it wraps |
+| --- | --- |
+| `.uc-public` | The whole public page |
+| `.uc-header` | The header |
+| `.uc-main` | The page content between the header and footer |
+| `.uc-footer` | The footer |
+| `.uc-embed` | An embed |
+
+To change colours, set these variables:
+
+| Variable | Colour |
+| --- | --- |
+| `--bg` | The page background |
+| `--surface` | Cards, panels, and focused inputs |
+| `--hover` | Hover backgrounds, inputs, and chips |
+| `--raised` | Menus and dropdowns |
+| `--line` | Borders and dividers |
+| `--fg` | Text |
+| `--muted` | Secondary text |
+| `--faint` | Hints, placeholders, and counts |
+| `--accent` | The accent colour, as on the main buttons |
+| `--accent-soft` | Soft accent backgrounds, such as selected items |
+| `--accent-text` | Accent text, such as links |
+
+In dark mode the page's `html` element has `data-theme="dark"`, so `[data-theme="dark"] .uc-public` targets dark mode only.
+
+```css
+.uc-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.uc-public {
+  --accent: #0f766e;
+}
+```
+
+### Plans
+
+On hosted instances, custom CSS is part of the Pro plan. Self-hosted workspaces always have it. If the plan no longer includes it, UserCue keeps your saved styles but stops loading them, and they load again after an upgrade. To remove them, empty the box and select **Save**.
+
+## UserCue branding
+
+Select **Hide UserCue branding** to remove UserCue from the public site:
+
+- The footer drops the UserCue and Paddlewheel links. It keeps links to Feedback, Roadmap, and, when they are on, Changelog and Staff, with the year and your workspace name.
+- Without a custom logo, the header shows your workspace name, and your browser icon if you set one.
+- Staff invite emails name your workspace in the subject, unless you have written your own subject for that email.
+- Emails you customise in [Notifications](/settings/notifications#email-templates) drop their "Sent with UserCue" line.
+
+This option is available on the Pro plan and on self-hosted workspaces. If the plan no longer includes it, the branding comes back on its own. Your choice is kept, so it applies again if the plan includes it later.
+
+Every change on this tab is written to the [audit log](/settings/audit-log) as `branding.updated`.
+
+## What to read next
+
+- [Icons](/settings/icons) holds icons for statuses, boards, roles, and links.
+- [Embeds](/integrations/embeds) shows how to put the board on your own site.
+- [General](/settings/general) covers guest posting, voting, and upload limits.

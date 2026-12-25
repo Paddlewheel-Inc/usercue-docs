@@ -1,0 +1,55 @@
+---
+title: "Introduction"
+description: "What UserCue is, and how the public board and the staff workspace fit together."
+sidebarTitle: "Introduction"
+---
+
+![Paddlewheel User Cue board](/images/Paddlewheel-User-Cue.png "Paddlewheel User Cue board")
+
+UserCue is a public board where customers suggest ideas, and a private workspace where staff triage them.
+
+<video src="/images/teaser.mp4" poster="/images/teaser.jpg" controls preload="none" width="100%" />
+
+Visitors open the board, post an idea, vote, and comment. Staff open the workspace, move suggestions through status, assign them, tag them, and publish a roadmap of what is coming.
+
+The two sides share one workspace. The brand colour, boards, tags, and sign-in methods are workspace settings. Light and dark mode is a personal choice, stored in each browser.
+
+## The public board
+
+The board is what customers see.
+
+- [Boards](/boards) group suggestions. A workspace can have more than one, such as Feature requests and Bugs.
+- A [suggestion](/boards/suggestions) has a title, an optional description, votes, comments, a status, and any tags staff have applied. As people type, UserCue shows them [similar suggestions](/boards/duplicates) so votes don't split across duplicates.
+- The [changelog](/changelog) tells people what shipped. People who voted for a suggestion are notified too.
+- The [roadmap](/workspace/roadmap) shows a column for each status you set in Settings, Workflow. By default those are Planned, In Progress, and Complete.
+
+Anyone can read a public board. [Board access](/settings/board-access) can limit a board to signed-in members or chosen roles. Posting and commenting follow the guest setting in [General settings](/settings/general). With guests allowed, a name is enough. With guests turned off, people must sign in first.
+
+## The workspace
+
+Staff with the Dashboard permission open `/admin`.
+
+- [Overview](/workspace) is the home page. It shows counts by status, the [team board](/workspace#team-board), the most wanted and newest suggestions, and what is in progress.
+- Requests is the inbox. Filter by board, status, tag, assignee, author, date, and votes, or search. Save a result as a [view](/workspace/filters). Score suggestions with [triage tools](/workspace/triage).
+- [Settings](/settings) covers guests, assignment, notifications, integrations, branding, tags, sign-in, the team, users, roles, and the audit log. These are grouped into Workspace, Boards, Connections, People, Security, and Data. Each tab is limited to the permission that owns it.
+
+The first account on a new workspace is the owner. That role is locked and has every permission. Later people join as staff from an invite, or as members when they sign in on the public board.
+
+## What to read next
+
+If the workspace is empty, start with the [Quickstart](/getting-started), which also covers the [welcome](/getting-started#welcome) after setup. If sign-in is your next job, go to [OAuth](/oauth).
+
+## For developers
+
+Everything the app does is available through the same HTTP API. The source is on [GitHub](https://github.com/Paddlewheel-Inc/usercue).
+
+| I want to | Start here |
+| --- | --- |
+| Self-host it | [Installation](/getting-started/installation) and [environment variables](/getting-started/environment) |
+| React to feedback in my own code | [Webhooks](/integrations/webhooks), with signature verification samples |
+| Create or read feedback from a script | The [REST API](/api) |
+| Turn suggestions into Linear, Jira, or ClickUp cards | [Project management](/integrations/project-management) |
+| Put a feedback button on my site | [Embeds](/integrations/embeds) |
+| Turn emails into suggestions | [Email in](/integrations/email-in) |
+| Move my backlog over | [Import](/integrations/import) |
+| Publish release notes from CI | [Changelog markdown](/changelog/markdown) and [the API](/api#changelog) |

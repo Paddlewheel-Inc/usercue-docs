@@ -1,0 +1,1756 @@
+---
+title: REST API
+description: Authenticate with API keys and use the versioned UserCue API.
+sidebarTitle: REST API
+---
+
+The UserCue REST API lets you read and manage workspace feedback, boards, tags, settings, changelog data, and integrations from your own code.
+
+## Quick start
+
+<Steps>
+  <Step title="Create a key">
+    In Settings, open API keys and create one. Copy it now, because it is shown once.
+  </Step>
+  <Step title="Check that it works">
+    `GET /me` returns the account the key acts as and the permissions it holds.
+  </Step>
+  <Step title="Make a request">
+    List posts, create one, or call any endpoint below.
+  </Step>
+</Steps>
+
+<Tabs>
+  <Tab title="curl">
+    ```bash
+    export USERCUE_URL="https://feedback.example.com"
+    export USERCUE_KEY="uc_your_api_key"
+
+    curl "$USERCUE_URL/api/v1/me" \
+      --header "Authorization: Bearer $USERCUE_KEY"
+
+    curl --get "$USERCUE_URL/api/v1/posts" \
+      --header "Authorization: Bearer $USERCUE_KEY" \
+      --data-urlencode "status=planned" \
+      --data-urlencode "limit=10"
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```js
+    const base = `${process.env.USERCUE_URL}/api/v1`;
+    const headers = {
+      Authorization: `Bearer ${process.env.USERCUE_KEY}`,
+      "Content-Type": "application/json",
+    };
+
+    async function usercue(path, init = {}) {
+      const response = await fetch(`${base}${path}`, { ...init, headers });
+      const body = await response.json();
+      if (!response.ok) throw new Error(`${response.status}: ${body.error}`);
+      return body;
+    }
+
+    const me = await usercue("/me");
+    console.log(me.name, me.permissions);
+
+    const post = await usercue("/posts", {
+      method: "POST",
+      body: JSON.stringify({ board: "ideas", title: "Add keyboard shortcuts" }),
+    });
+    console.log(post.id);
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import os
+
+    import requests
+
+    BASE = f"{os.environ['USERCUE_URL']}/api/v1"
+    session = requests.Session()
+    session.headers["Authorization"] = f"Bearer {os.environ['USERCUE_KEY']}"
+
+
+    def usercue(method, path, **kwargs):
+        response = session.request(method, f"{BASE}{path}", timeout=15, **kwargs)
+        data = response.json()
+        if not response.ok:
+            raise RuntimeError(f"{response.status_code}: {data.get('error')}")
+        return data
+
+
+    print(usercue("GET", "/me")["permissions"])
+
+    post = usercue("POST", "/posts", json={"board": "ideas", "title": "Add keyboard shortcuts"})
+    print(post["id"])
+    ```
+  </Tab>
+</Tabs>
+
+## Base URL
+
+The API is served by your UserCue workspace. Use its origin followed by `/api/v1`.
+
+```text
+https://your-usercue-host.example/api/v1
+```
+
+For a self-hosted workspace, replace the example origin with the URL where your UserCue server is reachable. All request paths in this guide are relative to `/api/v1`.
+
+## Authentication
+
+Create a key in [Settings, API keys](/settings/api-keys). UserCue displays the full key only once, immediately after creation. Store it somewhere secure; the key cannot be recovered later. You can edit its permissions, expiry, and allowed addresses, or revoke it, from Settings.
+
+UserCue stores a hash of each key, not the original token. A key stops working when it expires, when it is revoked, when its owner is suspended or deleted, or when the workspace is unavailable. An expired key returns `401` with `API key expired`.
+
+A key can be limited to a list of IPv4 or IPv6 addresses and CIDR ranges, such as `203.0.113.7`, `10.0.0.0/8`, or `2001:db8::/32`. Requests from any other address return `403`. Behind a reverse proxy, the address comes from `X-Forwarded-For` only when the proxy is listed in `TRUSTED_PROXY_IPS`. See [Reverse proxies](/getting-started/environment#reverse-proxies).
+
+Send the key as a bearer token on every request:
+
+```http
+Authorization: Bearer uc_your_api_key
+Content-Type: application/json
+```
+
+Do not put a key in a URL, query string, browser bundle, source repository, or client-side application. Use it from a trusted server and keep it in a secret manager or environment variable. Revoke a key immediately if it may have been exposed.
+
+Every `/api/v1` route requires a valid API key, including endpoints whose data is otherwise public. Keys are workspace-specific and act as their owner. Creating feedback, comments, votes, and reactions through a key is attributed to that account; a `name` supplied in a request does not override the key owner. To post as a tool rather than a person, use a key made for a [bot](/settings/bots).
+
+## API-key permissions
+
+A key can use only the permissions selected for that key and currently held by its owner. The server calculates the effective permissions on every request:
+
+```text
+effective permissions = key permissions ∩ owner's current role permissions
+```
+
+Changing the owner’s role takes effect immediately. The key cannot add privileges, including through API-key creation or permission updates. Any staff member with `dashboard` access can manage API keys. Keys created through the REST API can grant only permissions in the calling key's effective scope. Owners and `manage_settings` holders can see every key in the workspace. Owners can revoke any key; everyone else can revoke only their own.
+
+Permission IDs:
+
+| ID | Grants access to |
+| --- | --- |
+| `dashboard` | Staff workspace, triage, tasks, and staff-only data such as hidden posts and private statuses |
+| `manage_posts` | Edit, tag, move, merge, pin, archive, and hide posts, manage GitHub links and previews, review reports, and write the changelog |
+| `change_post_status` | Change a post's status, private status, and assignee |
+| `delete_posts` | Delete posts and comments |
+| `manage_boards` | Create, rename, and delete boards, and set board access, post forms, and guidelines |
+| `manage_tasks` | Delete tasks and task comments that other people wrote |
+| `manage_settings` | Change general settings and configure sign-in providers |
+| `manage_branding` | Change workspace branding |
+| `manage_users` | View, change, and delete accounts; also read roles |
+| `manage_roles` | Create, change, reorder, and delete roles; also read roles |
+| `manage_staff` | Invite people and remove staff access |
+| `warn_users` | List, send, and remove [warnings](/settings/users#warn) |
+| `manage_bots` | Create [bots](/settings/bots), change their roles, and make and revoke their keys. Bot keys can't use it |
+| `manage_staff_page` | Edit the public [staff page](#staff-page); also needs `dashboard` |
+| `manage_maintenance` | Keep using the API while [maintenance mode](#maintenance-mode) is on. It also lets the key turn maintenance mode on and off |
+| `view_development` | See staff-only GitHub links on posts; also needs `dashboard`. Changing GitHub links needs it as well as `manage_posts` |
+| `view_previews` | See every preview on posts; also needs `dashboard`. Changing previews needs it as well as `manage_posts` |
+| `view_tasks` | Read the tasks linked to a post; also needs `dashboard` |
+| `view_team_notes` | Read, add, and delete internal notes, and use AI summaries and tag suggestions; also needs `dashboard` |
+| `skip_cooldowns` | Create posts and comments without waiting for the [cooldowns](#cooldowns) |
+| `skip_automod` | Create and edit posts and comments without [automod](/settings/automod) checking them |
+
+An endpoint marked **API key** requires authentication but no additional permission. An endpoint marked with permissions joined by "or" needs any one of them, and one marked with permissions joined by "and" needs all of them. Public board operations such as reading posts, posting feedback, commenting, voting, and reacting do not require a staff permission, but still require a valid API key.
+
+Before 1.4.0, `manage_posts` also covered status changes and deletion. Keys and roles that had it were given `change_post_status` and `delete_posts` as well, so they keep every ability they had.
+
+Keys and roles that had `dashboard` when `skip_cooldowns` and `skip_automod` were added were given them once. Owners always have `skip_cooldowns`, `skip_automod`, `manage_maintenance`, and `warn_users`.
+
+A key that expires, or holds fewer permissions than its owner, cannot create, change, regenerate, or revoke API keys. Manage credentials from a staff session or with a non-expiring key that has all of its owner's permissions.
+
+Role administration is bounded by the caller's effective permissions. Creating a role or changing a role's permissions cannot grant a permission the caller does not have. Assigning a role to a user requires both `manage_users` and `manage_roles`; the assigned role must also stay within the caller's effective permissions. Only an Owner whose effective permissions include the full permission catalogue can assign the Owner role. These checks apply to API keys as well as browser sessions.
+
+## Requests and responses
+
+Send JSON request bodies with `Content-Type: application/json`. Successful responses are JSON, except for the changelog RSS endpoint, which returns XML, and a backup download with uploads, which returns a zip.
+
+Timestamps such as `createdAt` and `updatedAt` are Unix timestamps in seconds. IDs are positive integers unless stated otherwise. The API does not currently provide a separate pagination envelope: list endpoints return arrays, with pagination parameters documented below where available.
+
+Validation errors and malformed JSON return HTTP `400`. Other common responses include:
+
+| Status | Meaning |
+| --- | --- |
+| `401` | Missing, invalid, or expired API key |
+| `403` | The key is missing a required permission, the request comes from an address the key does not allow, the owner is suspended, a role change exceeds the caller's authority, or a workspace feature is disabled |
+| `404` | The requested resource does not exist, or the key's owner cannot see it |
+| `409` | A resource conflicts with an existing value, such as a duplicate board or tag name, or a vote is refused because the owner is out of votes (`code` is `vote_limit`) |
+| `429` | The endpoint rate limit was exceeded, or a post or comment came too soon after the last one (`code` is `cooldown`). The `Retry-After` header gives the seconds to wait |
+| `500` | Unexpected server error |
+| `503` | [Maintenance mode](#maintenance-mode) is on and the key does not have `manage_maintenance` |
+
+Error responses include an `error` string with a readable message, such as "Search is too long. Use at most 100 characters." Validation errors no longer include an `issues` list.
+
+## Endpoint overview
+
+| Area | Methods and paths | Permission |
+| --- | --- | --- |
+| Boards | `GET /boards`, `GET /boards/roles`, `POST /boards`, `PATCH /boards/:slug`, `PUT /boards/:slug/visibility`, `PUT /boards/:slug/guidelines`, `POST /boards/:slug/wipe`, `DELETE /boards/:slug` | Read: API key; roles: `dashboard`; write: `manage_boards`; wipe: `manage_boards` and `delete_posts` |
+| Post forms | `GET /boards/:slug/form`, `PUT /boards/:slug/form` | Read: API key; write: `manage_boards` |
+| Me | `GET /me` | API key |
+| Posts | `GET /posts`, `GET /posts/authors`, `GET /posts/counts`, `GET /posts/similar`, `GET /posts/budget`, `POST /posts`, `GET /posts/:id`, `POST /posts/:id/vote`, `GET /posts/:id/voters`, `POST /posts/:id/comments`, `DELETE /posts/:id/comments/:commentId`, `PATCH /posts/:id`, `POST /posts/:id/merge`, `DELETE /posts/:id` | Read and public interactions: API key; status and assignee: `change_post_status`; other updates and merging: `manage_posts`; deletion: `delete_posts` |
+| Post visibility, pins, archive | `GET/PUT /posts/:id/visibility`, `POST /posts/:id/pin`, `POST /posts/:id/archive` | `manage_posts` |
+| Following | `GET/POST/DELETE /posts/:id/follow` | API key |
+| Editing and history | `PATCH /posts/:id` (title and description, by the author or `manage_posts`), `PATCH /posts/:id/comments/:commentId`, `GET /posts/:id/revisions`, `GET /posts/:id/comments/:commentId/revisions`, `DELETE /posts/:id/revisions/:revisionId`, `DELETE /posts/:id/comments/:commentId/revisions/:revisionId` | Edit: the author or `manage_posts`; history: anyone who can see the post; delete a version: `manage_posts` |
+| Linear and Jira links | `POST /posts/:id/issues`, `PATCH/DELETE /posts/:id/issues/:linkId`, `POST /posts/:id/issues/refresh` | `manage_posts` and `view_development` |
+| Health | `GET /settings/health` | `manage_settings` |
+| Sign in from your app | `GET/PUT /settings/app-sign-in` | `manage_settings` |
+| GitHub and previews | `GET /posts/:id/github`, `POST /posts/:id/github`, `PATCH/DELETE /posts/:id/github/:linkId`, `POST /posts/:id/github/refresh`, `PUT /posts/:id/validation`, `GET /posts/:id/previews`, `POST /posts/:id/previews`, `PATCH/DELETE /posts/:id/previews/:previewId`, `POST /posts/:id/previews/invite`, `GET /posts/:id/progress` | Read and answers: API key; GitHub changes: `manage_posts` and `view_development`; preview changes: `manage_posts` and `view_previews` |
+| Reports | `POST /reports`, `GET /reports`, `GET /reports/count`, `POST /reports/resolve` | Report: API key; review: `dashboard` and `manage_posts` |
+| Triage | `GET /posts/:id/triage`, `POST /posts/:id/notes`, `DELETE /posts/:id/notes/:noteId` | `dashboard`; notes also need `view_team_notes` |
+| Tasks | `GET /tasks`, `GET /tasks/counts`, `GET /tasks/staff`, `GET /tasks/by-post/:id`, `GET /tasks/:id`, `POST /tasks`, `PATCH /tasks/:id`, `DELETE /tasks/:id`, `PUT/DELETE /tasks/:id/blockers/:blockerId`, `PUT/DELETE /tasks/:id/posts/:postId`, `PUT/DELETE /tasks/:id/members/:userId`, `POST /tasks/:id/activity`, `DELETE /tasks/:id/activity/:activityId` | `dashboard`; tasks on a post also need `view_tasks` |
+| Workflow | `GET /workflow`, `POST /workflow`, `PATCH /workflow/:id`, `GET/PUT /workflow/roadmap` | Read: API key; write: `manage_settings` |
+| Tags | `GET /tags`, `POST /tags`, `PATCH /tags/:id`, `DELETE /tags/:id` | Read: API key; write: `manage_posts` or `manage_settings` |
+| Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/branding`, `POST /settings/email/test` | `dashboard`, `manage_settings`, `manage_branding`, and `manage_settings` respectively |
+| Backups | `GET /backup/status`, `GET /backup`, `POST /backup/restore`, `POST /backup/password-setup/email`, `POST /backup/password-setup/links` | Status: `manage_settings`; everything else: Owner with `manage_settings` |
+| API keys | `GET /settings/api-keys`, `POST /settings/api-keys`, `PATCH /settings/api-keys/:id`, `POST /settings/api-keys/:id/regenerate`, `DELETE /settings/api-keys/:id` | Staff (`dashboard`); keys are scoped to their owner, Owners can list and revoke all keys |
+| Users | `GET /settings/users`, `PATCH /settings/users/:id`, `DELETE /settings/users/:id`, `DELETE /settings/users/:id/bio` | `manage_users`; changing a role additionally requires `manage_roles` |
+| Roles | `GET /settings/roles`, `POST /settings/roles`, `PATCH /settings/roles/order`, `PATCH /settings/roles/:id`, `DELETE /settings/roles/:id` | Read: `manage_roles` or `manage_users`; write: `manage_roles` |
+| Staff | `POST /settings/invites`, `DELETE /settings/invites/:id`, `DELETE /settings/staff/:id` | `manage_staff` |
+| Staff page | `GET /staff-page`, `GET /staff-page/manage`, `PUT /staff-page/settings`, `POST /staff-page/groups`, `PATCH/DELETE /staff-page/groups/:id`, `PATCH /staff-page/groups/order`, `POST /staff-page/entries`, `PATCH/DELETE /staff-page/entries/:id`, `PATCH /staff-page/entries/order`, `PATCH /staff-page/entries/:id/bio` | Read: API key; own bio: `dashboard`; everything else: `dashboard` and `manage_staff_page` |
+| Sign-in providers | `GET /auth/providers`, `PUT /auth/providers/:provider`, `DELETE /auth/providers/:provider` | `manage_settings` |
+| Integrations | `GET/POST /integrations/webhooks`, `PATCH/DELETE /integrations/webhooks/:id`, `POST /integrations/webhooks/:id/test`, `POST /integrations/import/posts`, `POST /integrations/import/done`, `GET /integrations/audit` | `manage_settings` |
+| Changelog | `GET /changelog`, `GET /changelog/rss`, `GET /changelog/people`, `POST /changelog`, `GET /changelog/:id`, `PATCH /changelog/:id`, `DELETE /changelog/:id`, `POST /changelog/:id/comments`, `DELETE /changelog/:id/comments/:commentId`, `POST /changelog/:id/reactions` | Read: API key; people: `dashboard`; write: `manage_posts`; comment/reaction: authenticated key owner |
+| Uploads | `POST /uploads` | Any API key |
+| Comments | `GET /comments` | API key |
+| Settings and workspace areas | `/auto-replies`, `/automod`, `/rules`, `/links`, `/icons`, `/customize`, `/community`, `/maintenance`, `/team-board`, and four paths under `/settings`. See [Settings and workspace areas](#settings-and-workspace-areas) | Depends on the area |
+
+Interactive sign-in, two-factor, password resets, OAuth callbacks, notifications, private messages, and other browser-only endpoints are not part of `/api/v1`. Neither are account deletion, the Security settings, email in, GitHub, Linear, Jira, project management and Discord role connections, and server updates. Manage those from a staff session.
+
+A few endpoints sit outside `/api/v1` and need no key. See [Post JSON](#post-json) and [Live updates](#live-updates).
+
+## Who am I
+
+`GET /me`: **API key**
+
+Returns the account the key acts as. Use it to confirm a key works and to see its owner's role.
+
+```json
+{
+  "id": 3,
+  "email": "sam@example.com",
+  "name": "Sam",
+  "avatarUrl": null,
+  "roleId": 2,
+  "roleName": "Staff",
+  "roleIcon": null,
+  "roles": [{ "id": 2, "name": "Staff", "iconUrl": null }],
+  "permissions": ["dashboard", "manage_posts"],
+  "staff": true,
+  "suspended": false,
+  "bot": false,
+  "hasPassword": true,
+  "emailUpdates": true,
+  "emailDigest": true
+}
+```
+
+`permissions` lists what the key can use: the permissions chosen for the key that its owner's roles still grant. `staff` is `true` when they include `dashboard`. `roles` lists every role the owner holds. `bot` is `true` when the key belongs to a [bot](/settings/bots).
+
+## Workflow
+
+Statuses are workspace data, and they can be customised. Read them instead of hard-coding the five built-in IDs.
+
+### List statuses
+
+`GET /workflow`: **API key**
+
+```json
+[
+  {
+    "id": "open",
+    "name": "Open",
+    "icon": "default",
+    "color": "#a8a29e",
+    "category": "open",
+    "private": false,
+    "roadmap": false,
+    "description": ""
+  },
+  {
+    "id": "custom_8f1c…",
+    "name": "Under review",
+    "icon": "review",
+    "color": "#7c3aed",
+    "category": "open",
+    "private": false,
+    "roadmap": true,
+    "description": "Ideas we're weighing up"
+  }
+]
+```
+
+`category` is one of `open`, `planned`, `in_progress`, `complete`, or `closed`. The category decides how UserCue treats a status. See [Custom statuses](/workspace/statuses#custom-statuses). Keys without `dashboard` do not get private statuses.
+
+`roadmap` is `true` when the status is a column on the public [roadmap](/workspace/roadmap). Statuses in the `planned`, `in_progress`, and `complete` categories are columns until you change that, and a private status never is. `description` is the line shown under the column's name. When it is empty, the roadmap shows the default for the category.
+
+### Create or update a status
+
+`POST /workflow`: **`manage_settings`**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `name` | string | Yes | Trimmed; 1 to 40 characters |
+| `icon` | string | Yes | One of the icon names the Workflow settings tab offers, for example `default`, `circle`, `rocket`, `star`, `review`, or the URL of an icon from the [icon library](/settings/icons), such as `/api/uploads/abc123.png` |
+| `color` | string | Yes | `#RRGGBB` |
+| `category` | string | Yes (create only) | `open`, `planned`, `in_progress`, `complete`, or `closed` |
+| `private` | boolean | No | `true` makes it a [private status](/workspace/statuses#private-statuses) |
+| `roadmap` | boolean | No | `true` shows it as a roadmap column. Left out, it follows the category default |
+| `description` | string | No | Trimmed; up to 80 characters. Empty uses the category default |
+
+Returns the status with HTTP `201`. The ID is generated and starts with `custom_`.
+
+`PATCH /workflow/:id`: **`manage_settings`** takes `name`, `icon`, and `color`, all required, and optional `private`, `roadmap`, and `description`, and returns the updated status. Optional fields you leave out keep their current values. A status's category cannot change after it is created. Unknown IDs return `404`.
+
+Open cannot be private, because new posts start there, and at least one status must stay public. A status cannot turn private while posts use it as their `status`, or public while posts use it as their `privateStatus`. These return `400` with an explanation.
+
+### Roadmap page
+
+`GET /workflow/roadmap`: **API key**
+
+```json
+{ "title": "Roadmap", "intro": "See what the community is stepping towards.", "custom": false }
+```
+
+Returns the heading and introduction shown at the top of the public roadmap. `custom` is `true` when either has been changed from the default.
+
+`PUT /workflow/roadmap`: **`manage_settings`**
+
+```json
+{ "title": "What's next", "intro": "" }
+```
+
+Send both fields. `title` is up to 60 characters and `intro` up to 200, both trimmed. An empty value goes back to the default. Returns the page in the same shape as `GET`.
+
+## Boards
+
+### List boards
+
+`GET /boards`: **API key**
+
+Returns the boards the key's owner can see, ordered by board ID:
+
+```json
+[
+  {
+    "id": 1,
+    "slug": "ideas",
+    "name": "Ideas",
+    "icon": "",
+    "guidelines": "Search before you post.",
+    "visibility": "public",
+    "roleIds": []
+  }
+]
+```
+
+`icon` is a built-in icon name, a library icon URL, or an empty string. `guidelines` is Markdown. `visibility` is `public`, `members`, or `roles`. `roleIds` is only filled in for `dashboard` keys.
+
+### Create a board
+
+`POST /boards`: **`manage_boards`**
+
+```json
+{ "name": "Ideas" }
+```
+
+`name` is trimmed, required, and 1 to 40 characters. The server creates a lowercase slug by replacing runs of non-alphanumeric characters with hyphens and trimming hyphens from either end. Names that produce an empty slug are rejected. Duplicate slugs return `409`.
+
+Returns the new board object with HTTP `201`.
+
+### Rename a board
+
+`PATCH /boards/:slug`: **`manage_boards`**
+
+```json
+{ "name": "Product ideas" }
+```
+
+`name` is trimmed, required, and 1 to 40 characters. Renaming updates the display name; it does not regenerate the slug. Returns the updated board or `404` if the slug is unknown.
+
+### Delete a board
+
+`DELETE /boards/:slug`: **`manage_boards`**
+
+Returns `{ "ok": true }` when deleted, or `404` if the board does not exist. This also deletes every post on the board. In the browser this asks the person to confirm it's them. API keys skip that step.
+
+### Board access
+
+`PUT /boards/:slug/visibility`: **`manage_boards`**
+
+```json
+{ "visibility": "roles", "roleIds": [3, 4] }
+```
+
+`visibility` is `public`, `members` (anyone signed in), or `roles`. With `roles`, send at least one role ID, up to 50. `GET /boards/roles` (**`dashboard`**) lists the roles to choose from. See [Visibility](#visibility).
+
+### Posting guidelines
+
+`PUT /boards/:slug/guidelines`: **`manage_boards`**
+
+```json
+{ "guidelines": "Search before you post, and keep one idea per suggestion." }
+```
+
+Markdown, up to 4000 characters. An empty string hides the guidelines.
+
+### Wipe a board
+
+`POST /boards/:slug/wipe`: **`manage_boards`** and **`delete_posts`**
+
+```json
+{ "confirm": "product-ideas" }
+```
+
+Deletes every post on the board, along with its votes, comments, notes, and tags, but keeps the board itself. `confirm` must match the board slug exactly, otherwise the request fails with `400`. Changelog entries linked to those posts are kept. Returns `{ "ok": true, "removed": 42 }`, or `404` if the board does not exist. The action is recorded in the [audit log](/settings/audit-log).
+
+## Feedback posts
+
+### List posts
+
+`GET /posts`: **API key**
+
+| Query parameter | Type and allowed values | Default |
+| --- | --- | --- |
+| `board` | Board slug | All boards |
+| `status` | A status ID from `GET /workflow`. The built-in IDs are `open`, `planned`, `in_progress`, `complete`, `closed` | All statuses |
+| `category` | `open`, `planned`, `in_progress`, `complete`, `closed`. Matches every status in that category, including custom ones | All categories |
+| `tag` | Up to eight comma-separated tag IDs | Any tag |
+| `tagMode` | `any` or `all` | `any` |
+| `assignee` | A staff user ID, or `none` for unassigned posts. `dashboard` keys only | Anyone |
+| `author` | A user ID, `none` for guests, or part of an author name | Anyone |
+| `createdAfter`, `createdBefore` | `YYYY-MM-DD`, both included | Any date |
+| `minVotes` | Integer from 0 to 1000000 | `0` |
+| `sort` | `top`, `new`, `discussed`, `trending`, `priority` | `top` |
+| `q` | Search text, maximum 100 characters | No search |
+| `archived` | `include` or `only`. `dashboard` keys only | Archived posts left out |
+| `privateStatus` | A private status ID. `dashboard` keys only | Any |
+| `visibility` | `public` or `private`. `dashboard` keys only | Both |
+| `limit` | Integer from 1 to 100 | `50` |
+| `offset` | Integer from 0 | `0` |
+
+`top` sorts by vote count, then newest first. `new` sorts newest first. `discussed` sorts by comment count. `trending` sorts by votes in the last 14 days, then total votes. `priority` sorts by [priority score](/workspace/triage#priority-score), highest first, and posts without a score come last. It needs a `dashboard` key; for other keys it behaves like `top`. With `board`, pinned posts come first. Search matches the title and body, and for `dashboard` keys also the [field answers](#post-forms). `visibility=private` lists hidden posts, including posts on hidden boards.
+
+Posts the key's owner cannot see are left out. See [Visibility](#visibility). `GET /posts/authors` lists authors with posts, optionally for one `board`, for building author filters.
+
+Returns an array of post objects. Each object includes:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | integer | Post ID |
+| `title`, `body` | string | Post title and sanitized HTML body |
+| `status` | string | One of the status values above |
+| `privateStatus` | string or `null` | The private status ID. Always `null` for keys without `dashboard` |
+| `visibility` | string | `public`, `staff`, or `roles` |
+| `visibleRoles` | array | `{ "id", "name" }` of the roles that can see a `roles` post. Empty for keys without `dashboard` |
+| `boardVisibility` | string | `public`, `members`, or `roles` |
+| `authorName` | string | Display name of the author |
+| `authorId` | integer or `null` | The author's user ID, or `null` for guests |
+| `authorKind` | string | `person`, `bot`, or `guest`. See [Bots](/settings/bots) |
+| `authorAvatar` | string or `null` | Author avatar URL |
+| `authorRoles` | array | Staff roles `{ "id", "name", "iconUrl" }`. Empty for people without Dashboard |
+| `pinned`, `archived` | boolean | Whether the post is pinned to its board or archived |
+| `voteCount`, `commentCount` | integer | Current totals |
+| `createdAt` | integer | Unix timestamp in seconds |
+| `board` | string | Board slug |
+| `boardName` | string | Board display name |
+| `voted` | boolean | Whether this API key has voted for the post |
+| `tags` | array | `{ "id", "name", "color" }` objects |
+| `fields` | array | Answers to the board's fields: `{ "id", "label", "kind", "value", "staffOnly", "shownInPost" }`. See [Post forms](#post-forms) |
+| `assignee` | object or `null` | `{ "id", "name", "avatarUrl" }` |
+
+Example:
+
+```json
+[
+  {
+    "id": 42,
+    "title": "Add keyboard shortcuts",
+    "body": "<p>Speed up common actions.</p>",
+    "status": "open",
+    "privateStatus": null,
+    "visibility": "public",
+    "visibleRoles": [],
+    "boardVisibility": "public",
+    "authorName": "Alex",
+    "authorId": 12,
+    "authorAvatar": null,
+    "authorRoles": [],
+    "pinned": false,
+    "archived": false,
+    "voteCount": 7,
+    "commentCount": 2,
+    "createdAt": 1793556000,
+    "board": "ideas",
+    "boardName": "Ideas",
+    "voted": false,
+    "tags": [{ "id": 3, "name": "Accessibility", "color": "blue" }],
+    "fields": [],
+    "assignee": null
+  }
+]
+```
+
+### Get status counts
+
+`GET /posts/counts`: **API key**
+
+Optional query parameter: `board` (board slug). Returns counts keyed by every status. A status with no posts is `0`.
+
+```json
+{
+  "open": 12,
+  "planned": 3,
+  "in_progress": 2,
+  "complete": 8,
+  "closed": 1
+}
+```
+
+### Create a post
+
+`POST /posts`: **API key**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `board` | string | Yes | Existing board slug the key's owner can see |
+| `title` | string | Yes, unless the board is a form with a title pattern | Trimmed; up to 140 characters |
+| `body` | string | No | Trimmed; maximum 8000 characters; defaults to empty |
+| `name` | string | No | Trimmed; 1 to 60 characters; ignored when using an API key because the key owner is the author |
+| `tagIds` | integer array | No | Positive tag IDs; maximum 8 distinct tags; tags must exist and customer tags must be enabled |
+| `fields` | object | No | Answers keyed by field ID, such as `{ "3": "1.2", "4": true }`. See [Post forms](#post-forms) |
+| `visibility` | string | No | `public` (default), `staff`, or `roles`. Anything but `public` needs `manage_posts` |
+| `roleIds` | integer array | With `roles` | Role IDs that can see the post, up to 50 |
+
+```json
+{
+  "board": "ideas",
+  "title": "Add keyboard shortcuts",
+  "body": "<p>Speed up common actions.</p>",
+  "tagIds": [3]
+}
+```
+
+The server sanitizes HTML in `body`. A newly created post starts with status `open` and receives a vote from the API key, unless the owner is out of votes under a [vote limit](#vote-budget). It returns the post object with HTTP `201`. If customer tags are required, include at least one valid `tagId`. API keys skip required fields, length requirements, and posting rules, but answers still have to match their field type.
+
+[Auto-replies](/settings/auto-replies) for the post's tags run as usual.
+
+If the workspace has a suggestion [cooldown](#cooldowns) and the key does not have `skip_cooldowns`, a post that comes too soon after the owner's last one returns `429`.
+
+### Get a post
+
+`GET /posts/:id`: **API key**
+
+Returns the post object described in **List posts**, with these additional fields:
+
+- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorId`, `authorKind`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, and `createdAt`.
+- `history`: status-change objects with `id`, `status`, `actorName`, `actorAvatar`, and `createdAt`. Changes to private statuses are left out for keys without `dashboard`.
+- `shippedIn`: the most recent published changelog entry that links to the post, as `{ "id", "title", "publishedAt" }`, or `null`. It is always `null` while the changelog is off.
+- `plannedIn`: a linked changelog entry that is still a draft or scheduled, as `{ "id", "title", "scheduledFor" }`, or `null`. `scheduledFor` is the Unix timestamp in seconds it is scheduled for, or `null` for a draft. When several match, the soonest scheduled entry wins, then the oldest draft. It is always `null` while the changelog is off. See [Planned versions](/changelog#planned-versions).
+
+Returns `404` when the post does not exist or the key's owner cannot see it. Requests for a merged post's old ID resolve to the post it was merged into. Each post is also served as JSON on the public site. See [Post JSON](#post-json).
+
+### Vote for a post
+
+`POST /posts/:id/vote`: **API key**
+
+No request body. This toggles the vote associated with this API key and returns:
+
+```json
+{ "voteCount": 8, "voted": true }
+```
+
+This operation is not idempotent: a second call with the same key removes its vote. If the workspace has a vote limit and the owner has none left, adding a vote returns `409` with `code` set to `vote_limit`. See [Vote budget](#vote-budget).
+
+### List voters
+
+`GET /posts/:id/voters`: **API key**
+
+Returns vote totals and up to 12 named voters:
+
+```json
+{
+  "total": 8,
+  "anonymous": 1,
+  "people": [{ "name": "Alex", "avatarUrl": null }]
+}
+```
+
+### Add a comment
+
+`POST /posts/:id/comments`: **API key**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `body` | string | Yes | Trimmed; 1 to 2000 characters |
+| `name` | string | No | Trimmed; 1 to 60 characters; ignored for an API key |
+| `parentId` | integer | No | Positive ID of a comment on this post |
+| `status` | string | No | A workflow status ID, such as `planned`. Needs `change_post_status` |
+
+```json
+{ "body": "This would help our team.", "parentId": 15 }
+```
+
+The server sanitizes the body and attributes the comment to the key owner. Returns the comment object with HTTP `201`. A parent comment from another post is rejected. A comment that comes too soon under the comment [cooldown](#cooldowns) returns `429`.
+
+With `status`, the post moves in the same request, and both happen or neither does. A key without `change_post_status` gets `403` and an unknown status gets `400`, and no comment is added. A status the post already has is ignored. Followers get one notification that links to the comment, and the `post.status_changed` and `comment.created` webhooks both fire.
+
+### List comments across posts
+
+`GET /comments` returns comments from every post the key can see, oldest first, so you don't need one request per post.
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `postId` | A post ID | Every post |
+| `authorId` | A user ID | Anyone |
+| `since` | Unix timestamp in seconds. Returns comments from then on | Any time |
+| `limit` | Integer from 1 to 200 | `200` |
+| `offset` | Integer from 0 | `0` |
+
+Each comment has the same fields as in [Get a post](#get-a-post), plus `postId`.
+
+### Delete a comment
+
+`DELETE /posts/:id/comments/:commentId`: **`delete_posts`**
+
+No request body. Deletes any comment on the specified post, with its replies. Returns `{ "ok": true }` or `404` if the comment is not on that post.
+
+### Update a post
+
+`PATCH /posts/:id`: **`change_post_status` or `manage_posts`**
+
+Send one or more fields. `status`, `privateStatus`, and `assigneeId` need `change_post_status`. Every other field needs `manage_posts`.
+
+| Field | Type | Constraints and behaviour |
+| --- | --- | --- |
+| `board` | string | Trimmed, 1 to 80 characters; must be an existing slug |
+| `status` | string | A public status ID from `GET /workflow`, such as `planned` or a custom `custom_...` ID |
+| `privateStatus` | string or `null` | A private status ID, or `null` to clear it. The public `status` is unchanged |
+| `title` | string | Trimmed; 1 to 140 characters |
+| `body` | string | Trimmed; maximum 8000 characters; sanitized by the server |
+| `assigneeId` | integer or `null` | Positive active staff user ID; `null` clears assignment; assignment must not be Off |
+| `tagIds` | integer array | Positive IDs, at most 8 distinct tags, all must exist |
+| `impact` | integer or `null` | 1 to 5, or `null` to clear. Returns `400` when [triage](/workspace/triage) is off for the post's board |
+| `effort` | integer or `null` | 1 to 5, or `null` to clear. Same rule as `impact` |
+
+Status changes are recorded in history, can send chat and webhook notifications (`post.status_changed`), and tell followers, and voters when a post reaches a Complete status. When assignment mode is Automatic, changing status to `planned` can assign the next eligible staff member. All fields are validated before updates are applied; if validation fails, none of the requested changes are saved. Returns the updated post object.
+
+### Delete a post
+
+`DELETE /posts/:id`: **`delete_posts`**
+
+Deletes the post and its comments. To tell the author why, add a `reason` query parameter of up to 500 characters:
+
+```bash
+curl --request DELETE \
+  --url "$USERCUE_URL/api/v1/posts/42?reason=This%20is%20a%20duplicate%20of%20%2312." \
+  --header "Authorization: Bearer $USERCUE_KEY"
+```
+
+The author gets the reason as a [private message](/boards/messages) from the key's owner, with the subject `Your suggestion “<title>” was removed`, and a notification. No message is sent when the post was written by a guest or by the key's owner. Returns `{ "ok": true, "messaged": true }` when a message was sent, and `"messaged": false` otherwise. The deletion is written to the [audit log](/settings/audit-log).
+
+### Find similar posts
+
+`GET /posts/similar?q=<text>`: **API key**
+
+Returns up to five existing posts that match the words in `q`, which is trimmed and limited to 300 characters. Use it to deflect duplicates before you create a post.
+
+```json
+{
+  "posts": [
+    { "id": 42, "title": "Add keyboard shortcuts", "status": "open", "voteCount": 7, "board": "ideas" }
+  ]
+}
+```
+
+A short or generic `q` returns an empty array. Limited to 30 requests per minute.
+
+### Vote budget
+
+`GET /posts/budget`: **API key**
+
+Returns how many active votes the key's owner has used against the workspace [vote limit](/settings/general#voting).
+
+```json
+{ "limit": 10, "used": 4 }
+```
+
+`limit` is `0` when there is no limit. When the owner is at the limit, `POST /posts/:id/vote` returns `409` with `{ "error": "...", "code": "vote_limit" }`. Removing a vote is always allowed.
+
+### Merge a post
+
+`POST /posts/:id/merge`: **`manage_posts`**
+
+```json
+{ "targetId": 42 }
+```
+
+Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, followers, linked tasks, and changelog links move to the target, and the merged post is deleted. The target must be seen by the same people or fewer, otherwise the request returns `400`. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
+
+If the posts have conflicting answers or cards, a staff request returns `409` with a `conflicts` list. Each entry has `id`, `label`, `original` and `kept`. Show the differences to the person merging. After they agree to keep the destination active and save both values, send the same request with the approved IDs in an `approved` array. All differences need approval. Review a new list if the values change. The merge has no effect until all differences have approval.
+
+`GET /posts/:id/merge-history` returns the saved values for the kept post. Reviewing differences and reading history need both `manage_posts` and `dashboard`.
+
+`400` means the IDs are the same. `404` means either post does not exist. A merge sends the `post.merged` [webhook](/integrations/webhooks) and is written to the [audit log](/settings/audit-log). See [Similar posts and merging](/boards/duplicates).
+
+## Post forms
+
+Each board can ask for extra fields, start new posts from a template, show as a form, and set length limits. See [Post forms](/settings/post-forms).
+
+### Read a board's form
+
+`GET /boards/:slug/form`: **API key**
+
+```json
+{
+  "fields": [
+    {
+      "id": 3,
+      "kind": "select",
+      "label": "Version",
+      "help": "",
+      "required": true,
+      "staffOnly": false,
+      "options": ["1.x", "2.x"]
+    }
+  ],
+  "template": "## Steps to reproduce",
+  "form": false,
+  "titlePattern": "",
+  "requirements": { "titleMin": 0, "titleMax": 0, "bodyMin": 0, "bodyMax": 0, "bodyRequired": false }
+}
+```
+
+`kind` is `short_text`, `long_text`, `number`, `select`, `checkbox`, or `url`. In `requirements`, `0` means no limit, and `bodyRequired` refuses posts without a description.
+
+### Replace a board's form
+
+`PUT /boards/:slug/form`: **`manage_boards`**
+
+Send the whole setup in the same shape. Keep a field's `id` to update it. Fields left out are removed, with their answers. A board can have up to 20 fields. Labels are up to 80 characters, help text up to 200, and a select needs 2 to 20 options. `template` is up to 4000 characters and `titlePattern` up to 200. A form needs at least one field. `requirements.bodyRequired` can be left out, and then it is `false`.
+
+### Answers
+
+Send answers in `fields` when you create a post, keyed by field ID. Numbers come back as numbers, checkboxes as `true`, and everything else as text. When a board shows as a form, `{Field name}` in `titlePattern` and `template` is replaced with the answer, and the result becomes the post's title and body.
+
+Answers to a field with `staffOnly` are returned only to `dashboard` keys and to the post's author. They are left out of a form's built title and body. `shownInPost` is `true` when a form board already put that answer into the title or body, so a client can skip it when listing answers.
+
+## Visibility
+
+Boards, posts, and statuses can be hidden. Everything stays public until staff change it. See [Board access and visibility](/settings/board-access).
+
+| Endpoint | Permission | What it does |
+| --- | --- | --- |
+| `PUT /boards/:slug/visibility` | `manage_boards` | Set who can see a board: `public`, `members`, or `roles` with `roleIds` |
+| `GET /boards/roles` | `dashboard` | Role IDs and names to choose from |
+| `GET /posts/:id/visibility` | `manage_posts` | The post's current setting |
+| `PUT /posts/:id/visibility` | `manage_posts` | Set who can see a post: `{ "visibility": "public" }`, `"staff"`, or `"roles"` with `"roleIds": [3]` |
+| `PATCH /posts/:id` | `change_post_status` | Set `privateStatus`, or `null` to clear it |
+
+A post can be seen by someone who can see its board and the post. `dashboard` keys see everything. Members see `members` boards. Someone with one of the chosen roles sees a `roles` board or post. An API key sees what its owner's roles allow, and counts as staff only when the key itself has `dashboard`.
+
+Hidden boards and posts are left out of every list, count, search, similar-post result, roadmap lane, profile, changelog entry link, and notification for people who cannot see them, and every `/posts/:id` route returns `404` for them. Link previews and `/api/og/post/:id.png` only cover posts that everyone can see.
+
+## Pins and archive
+
+`POST /posts/:id/pin`: **`manage_posts`**
+
+```json
+{ "pinned": true }
+```
+
+Pinned posts come first when you list a single board. A board holds up to five. Archiving a post unpins it.
+
+`POST /posts/:id/archive`: **`manage_posts`**
+
+```json
+{ "archived": true }
+```
+
+Archived posts leave board lists and the roadmap, but `GET /posts/:id` still returns them. List them with `archived=include` or `archived=only`. Changing an archived post's status restores it. See [Auto-archive](/settings/community#auto-archive).
+
+## Following
+
+- `GET /posts/:id/follow`: **API key**. Returns `{ "following": true, "signedIn": true }` for the key's owner.
+- `POST /posts/:id/follow`: **API key**. Follows the post. `DELETE` unfollows it.
+
+Followers get status changes, team replies, shipped notices, and test invites. Authors, voters, and commenters follow automatically. See [Following](/boards/following).
+
+## Reports
+
+### Report a post or comment
+
+`POST /reports`: **API key**
+
+```json
+{ "postId": 12, "commentId": null, "reason": "spam", "details": "Same link posted on five boards." }
+```
+
+`reason` is `spam`, `abuse`, `off_topic`, `inappropriate`, or `other`. `details` is optional, up to 500 characters. Returns HTTP `201`. A second report from the same person returns `409`, and reporting your own content returns `400`.
+
+### Review reports
+
+- `GET /reports`: **`dashboard`** and **`manage_posts`**. Open reports grouped by post or comment, most reported first, with reasons, recent entries, and the author.
+- `GET /reports/count`: **`dashboard`** and **`manage_posts`**. Returns `{ "open": 3 }`, the number of reported items.
+- `POST /reports/resolve`: **`dashboard`** and **`manage_posts`**. Body: `{ "postId": 12, "commentId": null, "action": "dismiss" }`.
+
+| `action` | Also needs | What it does |
+| --- | --- | --- |
+| `dismiss` | Nothing | Closes the reports as dismissed and leaves the content |
+| `resolve` | Nothing | Closes the reports as handled and leaves the content |
+| `delete` | `delete_posts` | Deletes the post, or the comment and its replies |
+| `suspend` | `manage_users` | Suspends the author, signs them out, and closes the reports. Owners and the primary owner are protected the same way as in Settings, Users |
+
+`dismiss` and `resolve` return `{ "ok": true, "resolved": 2 }`, with the number of reports closed. The other actions return `{ "ok": true }`.
+
+## GitHub and previews
+
+See [GitHub](/integrations/github) for how these work in the app.
+
+| Endpoint | Permission | What it does |
+| --- | --- | --- |
+| `GET /posts/:id/github` | API key | Linked issues, pull requests, and releases with their title and state, `shippable`, and the validation question. Keys without `dashboard` and `view_development` only see public links. `manage_posts` keys also get the answer tally and comments |
+| `POST /posts/:id/github` | `manage_posts` and `view_development` | Link `{ "url": "https://github.com/org/repo/pull/12", "public": false }`. Up to 20 links per post |
+| `PATCH /posts/:id/github/:linkId` | `manage_posts` and `view_development` | Change `public` |
+| `DELETE /posts/:id/github/:linkId` | `manage_posts` and `view_development` | Remove the link |
+| `POST /posts/:id/github/refresh` | `manage_posts` and `view_development` | Check GitHub again now. Up to 10 requests a minute |
+| `PUT /posts/:id/validation` | API key | Answer Does this solve your problem? as the key's owner: `{ "answer": "yes", "comment": "" }`. `answer` is `yes`, `partly`, or `not_yet`, and `comment` is up to 1000 characters. Only the author, followers, and voters can answer, once the post has shipped or testers were invited |
+| `GET /posts/:id/previews` | API key | Preview links. Links for followers and voters only show to the author, followers, voters, and keys with `dashboard` and `view_previews`. `manage_posts` keys also get `invite`, with the last test invite and how many people it would reach |
+| `POST /posts/:id/previews` | `manage_posts` and `view_previews` | Add `{ "label": "Beta build", "url": "https://beta.example.com", "public": false }`. Only `http` and `https`, up to ten per post |
+| `PATCH /posts/:id/previews/:previewId` | `manage_posts` and `view_previews` | Change `label`, `url`, or `public` |
+| `DELETE /posts/:id/previews/:previewId` | `manage_posts` and `view_previews` | Remove the preview |
+| `POST /posts/:id/previews/invite` | `manage_posts` and `view_previews` | Ask followers and voters to try the previews. The post needs a preview, and voter notifications must be on, otherwise `400`. Once per post per hour, otherwise `429`. Returns `{ "ok": true, "notified": 3, "emailed": true }` |
+| `GET /posts/:id/progress` | API key | The progress timeline, oldest first. Each item has `kind`, `at`, `title`, `detail`, `url`, and `staffOnly` |
+
+## Triage
+
+These endpoints need `dashboard`, and notes also need `view_team_notes`. They return `404` for a post where [triage](/workspace/triage) is turned off. To set the scores, `PATCH /posts/:id` with `impact` and `effort`.
+
+### Read triage data
+
+`GET /posts/:id/triage`: **`dashboard`**
+
+```json
+{
+  "impact": 4,
+  "effort": 2,
+  "score": 26,
+  "notes": [
+    { "id": 9, "authorName": "Sam", "body": "Asked for by Acme.", "createdAt": 1793556000, "canDelete": true }
+  ]
+}
+```
+
+Without `view_team_notes`, `notes` is empty.
+
+`score` is `(votes + 1) × impact ÷ effort`, rounded to one decimal, or `null` when either value is missing.
+
+### Add a note
+
+`POST /posts/:id/notes`: **`dashboard`** and **`view_team_notes`**
+
+```json
+{ "body": "Asked for by Acme." }
+```
+
+`body` is trimmed, 1 to 2000 characters. Returns the note with HTTP `201`. Limited to 30 requests per minute.
+
+### Delete a note
+
+`DELETE /posts/:id/notes/:noteId`: **`dashboard`** and **`view_team_notes`**
+
+A key can delete notes its owner wrote. `manage_posts` can delete anyone's. Returns `{ "ok": true }`, `403` if the note belongs to someone else, or `404`.
+
+## Tasks
+
+These endpoints are staff only and need `dashboard`. See [Tasks](/workspace/tasks) for how they work in the app. Dates are `YYYY-MM-DD` strings, or an empty string to clear one.
+
+### List tasks
+
+`GET /tasks`: **`dashboard`**
+
+| Query parameter | Allowed values | Default |
+| --- | --- | --- |
+| `person` | `me`, `none`, or a staff user ID. A person matches tasks they manage or belong to, and `none` matches tasks with no manager and no members | Everyone |
+| `status` | `todo`, `in_progress`, `blocked`, `done`, `cancelled`, or `open` (to do, in progress, and blocked) | All |
+| `priority` | `none`, `low`, `medium`, `high`, or `urgent` | All |
+| `q` | Text in the task's title or its parent task's title, up to 300 characters | No search |
+| `title` | Text in the task's own title, up to 300 characters. An exact match comes first | No search |
+| `subtasks` | `false` lists top-level tasks only | Sub-tasks included |
+| `limit` | Integer from 1 to 200 | `200` |
+| `offset` | Integer from 0 | `0` |
+
+Returns an array of tasks, unfinished ones first, then by due date and priority.
+
+```json
+{
+  "id": 14,
+  "title": "Write the migration guide",
+  "description": "",
+  "status": "in_progress",
+  "priority": "high",
+  "health": "on_track",
+  "blockedReason": "",
+  "openBlockers": 0,
+  "dueDate": "2026-11-20",
+  "overdue": false,
+  "members": [{ "id": 2, "name": "Sam", "avatarUrl": null }],
+  "parentId": null,
+  "parentTitle": null,
+  "subtasks": { "total": 2, "done": 1 },
+  "manager": { "id": 4, "name": "Riley", "avatarUrl": null },
+  "creatorName": "Alex",
+  "createdAt": 1793000000,
+  "updatedAt": 1793556000,
+  "completedAt": null
+}
+```
+
+`openBlockers` counts the tasks this one is waiting on that are not done or cancelled. `health` and `dueDate` are `null` when they are not set. `parentId` and `parentTitle` name the task this one is a sub-task of, and `subtasks` counts its own sub-tasks.
+
+`GET /tasks/counts` takes the same filters and returns `{ "total", "open", "overdue", "blocked" }`. `GET /tasks/staff` lists the staff who can be a manager or member. `GET /tasks/:id` returns the task plus `canDelete`, `subtaskList` (its sub-tasks), `blockedBy` and `blocking` (tasks with `id`, `title`, `status`, and `members`), `posts` (linked requests), and an `activity` array of `comment`, `status`, `member`, and `blocker` entries.
+
+`GET /tasks/by-post/:id`: **`dashboard`** and **`view_tasks`** lists the tasks linked to a post.
+
+### Create or change a task
+
+`POST /tasks` and `PATCH /tasks/:id`: **`dashboard`**
+
+```json
+{
+  "title": "Write the migration guide",
+  "description": "",
+  "status": "todo",
+  "priority": "high",
+  "managerId": 4,
+  "parentId": 9,
+  "memberIds": [2, 3],
+  "dueDate": "2026-11-20"
+}
+```
+
+| Field | Create | Change | Constraints |
+| --- | --- | --- | --- |
+| `title` | Required | Optional | Trimmed; 1 to 140 characters |
+| `description` | Optional | Optional | Up to 8000 characters |
+| `status` | Optional, `todo` by default | Optional | `todo`, `in_progress`, `blocked`, `done`, or `cancelled` |
+| `priority` | Optional, `none` by default | Optional | `none`, `low`, `medium`, `high`, or `urgent` |
+| `managerId` | Optional | Optional | A staff member, or `null` |
+| `parentId` | Optional | Optional | A top-level task, or `null` to make it top-level |
+| `memberIds` | Optional | Not read | Up to 50 staff user IDs |
+| `dueDate` | Optional | Optional | `YYYY-MM-DD`, or an empty string for no date |
+| `health` | Not read | Optional | `on_track`, `at_risk`, `delayed`, or an empty string to clear it |
+| `blockedReason` | Not read | Optional | Up to 500 characters |
+
+A sub-task can't have sub-tasks of its own, and a task that has sub-tasks can't become one. Change members after creating a task with the member endpoints below. `blockedReason` is only kept while the status is `blocked`. Moving to `done` records `completedAt`, and finishing or cancelling a task clears its health. Moving a task out of `blocked` clears its reason and its blockers. Finishing a task notifies the manager and members of blocked tasks that were waiting on it. Adding someone as a member, or making them the manager, notifies them. Limited to 60 creates and 120 changes per minute.
+
+`DELETE /tasks/:id`: **`dashboard`** is limited to the task's creator, or `manage_tasks`.
+
+### Members
+
+`PUT /tasks/:id/members/:userId` and `DELETE /tasks/:id/members/:userId`: **`dashboard`**
+
+Adding is idempotent, notifies the new member, and records an entry in the activity timeline. Removing records one too. `userId` must be a staff member, otherwise `400`. Returns `{ "ok": true }`, or `404` when the task does not exist.
+
+### Block a task and link requests
+
+`PUT /tasks/:id/blockers/:blockerId` and `DELETE /tasks/:id/blockers/:blockerId`: **`dashboard`**
+
+Marks the task as waiting on another task. A task in `todo` or `in_progress` moves to `blocked` automatically. A task can't block itself, and a link that would make tasks wait on each other, directly or through a chain, returns `400`. Adding the same blocker twice is harmless. Returns `{ "ok": true }`, or `404` when either task does not exist.
+
+`PUT /tasks/:id/posts/:postId` and `DELETE /tasks/:id/posts/:postId`: **`dashboard`**
+
+Links or unlinks a request. A task can link to any number of requests. Returns `{ "ok": true }`, or `404`.
+
+### Comment on a task
+
+`POST /tasks/:id/activity`: **`dashboard`**
+
+```json
+{ "body": "Draft is ready for review.", "status": "in_progress", "health": "on_track" }
+```
+
+`body` is trimmed and 1 to 2000 characters. `status` and `health` are optional and are applied together with the comment, using the same rules as `PATCH /tasks/:id`: a status change is recorded in the timeline, leaving `blocked` clears the blockers, and finishing a task notifies the people waiting on it. Without them the comment changes nothing else. The manager, members, and creator are notified. Returns the entry with HTTP `201`. Limited to 60 requests per minute. `DELETE /tasks/:id/activity/:activityId` removes a comment its owner wrote, or any comment with `manage_tasks`.
+
+## Tags
+
+Tag colours are `pink`, `rose`, `coral`, `amber`, `lime`, `green`, `teal`, `sky`, `blue`, `violet`, and `stone`.
+
+### List tags
+
+`GET /tags`: **API key**
+
+Returns an array of `{ "id", "name", "color" }` objects.
+
+### Create a tag
+
+`POST /tags`: **`manage_posts` or `manage_settings`**
+
+```json
+{ "name": "Needs review", "color": "amber" }
+```
+
+`name` is trimmed and 1 to 24 characters. `color` must be one of the listed values. Duplicate names return `409`. Returns the tag with HTTP `201`.
+
+### Update a tag
+
+`PATCH /tags/:id`: **`manage_posts` or `manage_settings`**
+
+Send either or both optional fields: `name` (trimmed, 1 to 24 characters) and `color` (a listed tag colour). Returns the updated tag or `404`.
+
+### Delete a tag
+
+`DELETE /tags/:id`: **`manage_posts` or `manage_settings`**
+
+Returns `{ "ok": true }`. If tags are required for feedback, the last tag cannot be deleted until that setting is turned off.
+
+## Staff page
+
+These endpoints manage the public [staff page](/settings/staff-page). "Editor" below means both **`dashboard` and `manage_staff_page`**.
+
+### Read the page
+
+`GET /staff-page`: **API key**
+
+```json
+{
+  "enabled": true,
+  "groups": [{ "id": 1, "name": "Developers" }],
+  "entries": [
+    {
+      "id": 4,
+      "groupId": 1,
+      "name": "Sam",
+      "title": "Community lead",
+      "bio": "<p>Hello</p>",
+      "photoUrl": null,
+      "mine": false
+    }
+  ]
+}
+```
+
+`mine` is `true` on the key owner's entry. Hidden people and empty groups are left out. While the page is off, this returns `404` unless the key is an editor's or its owner is listed.
+
+### Read everything
+
+`GET /staff-page/manage`: **editor**
+
+Returns `enabled`, `groups`, `entries`, and `members`. Each entry also has `userId`, `customPhotoUrl`, and `hidden` (a reason, or `null`). `members` lists the team members who can be listed, with `id`, `name`, and `avatarUrl`.
+
+Every editor request below returns this same object. Creating returns HTTP `201`.
+
+### Turn the page on or off
+
+`PUT /staff-page/settings`: **editor**
+
+```json
+{ "enabled": true }
+```
+
+### Groups
+
+- `POST /staff-page/groups` and `PATCH /staff-page/groups/:id`: **editor**. `name` is trimmed and 1 to 60 characters. A workspace can have up to 20 groups.
+- `PATCH /staff-page/groups/order`: **editor**. `ids` must contain every group id, in the new order.
+- `DELETE /staff-page/groups/:id`: **editor**. The people in it stay on the page.
+
+### People
+
+`POST /staff-page/entries`: **editor**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `userId` | integer | Yes | A team member from `members`. Someone already listed returns `409` |
+| `groupId` | integer or `null` | No | An existing group |
+| `title` | string | No | Maximum 80 characters |
+| `bio` | string | No | HTML, maximum 8000 characters. It is sanitized |
+| `photoUrl` | string | No | Empty, or an uploaded image path under `/api/uploads/`. Empty uses the account photo |
+
+- `PATCH /staff-page/entries/:id`: **editor**. Send any of `groupId`, `title`, `bio`, and `photoUrl`.
+- `PATCH /staff-page/entries/order`: **editor**. Send `groupId` (`null` for no group) and `ids` with every entry in it.
+- `DELETE /staff-page/entries/:id`: **editor**. The account is not changed.
+
+### Edit your own bio
+
+`PATCH /staff-page/entries/:id/bio`: **`dashboard`**
+
+```json
+{ "bio": "<p>Hello</p>" }
+```
+
+Only the entry belonging to the key's owner can be changed. Anyone else's returns `403`. Returns `{ "ok": true }`.
+
+## Workspace settings
+
+### Read workspace settings
+
+`GET /settings`: **`dashboard`**
+
+Returns a settings snapshot with the following fields:
+
+- Workspace behaviour: `allowGuestFeedback`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
+- Branding: `accent`, `logoUrl`, `logoDarkUrl`, `siteName`, `siteDescription`, `faviconUrl`, and `shareImageUrl`.
+- Email: `postbound` (`configured`, `enabled`, `from`, `keyReady`, `fromReady`, `keyHash`, `fromEnv`), `emailTest` (the last test send), and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
+- Chat notifications: `slack`, `discord`, and `teams`, each with `configured`, `enabled`, `keyHash`, `changelog` (changelog updates are posted too), `split` (they go to a separate webhook), and `changelogConfigured` (that webhook is saved).
+- Uploads: `uploadLimitEnabled`, `uploadLimitImageMb`, and `uploadLimitVideoMb`.
+- Engagement: `notifyVoters`, `voteLimit`, and `digest` (`enabled`, `day`, `hour`, `ready`).
+- Triage: `triage` with `enabled` and a `boards` array of `{ "slug", "name", "enabled" }`.
+- Integrations: `inbound` (`enabled`, `configured`, `keyHash`, `url`, `postboundReady`, `postboundKeyReady`, `postboundFromReady`, `last`) and `ai` (`enabled`, `configured`, `baseUrl`, `model`, `keyHash`).
+- Captchas and analytics: `captcha` (the active `provider`, its public `siteKey`, `actions` saying which of `posts`, `comments`, `login`, and `setup` ask for a captcha, and each provider's saved site key and `secretHash` in `providers`) and `analytics` (`enabled` and the measurement `id`).
+- Plan: `plan`, with its `limits` (each with `max` and `used`) and `features`.
+- Staff: `staff` and `invites` arrays. These include staff email addresses and invite URLs, so the arrays are returned only to keys that also have `manage_staff`; otherwise they are empty.
+
+Secret values are never returned. `keyHash` is only a short fingerprint, not a credential.
+
+### Update general settings
+
+`PATCH /settings`: **`manage_settings`**
+
+All fields are optional; send only the values you want to change.
+
+| Field | Type | Allowed values / constraints |
+| --- | --- | --- |
+| `allowGuestFeedback` | boolean | Enable or disable guest feedback |
+| `changelogEnabled` | boolean | Enable or disable changelog |
+| `changelogComments` | boolean | Enable or disable changelog comments |
+| `changelogReactions` | boolean | Enable or disable changelog reactions |
+| `assignmentMode` | string | `off`, `manual`, `auto` |
+| `taskOnPlanned`, `taskOnProgress` | boolean | Create a linked [task](/workspace/tasks#tasks-from-suggestions) when a post becomes planned or in progress |
+| `installPrompt` | boolean | Show the [home screen note](/settings/general#home-screen-app) on phones |
+| `postboundEnabled` | boolean | Requires a configured Postbound key and from address |
+| `postboundFrom` | string | Maximum 200 characters |
+| `postboundApiKey` | string | Maximum 200 characters; not returned by the API |
+| `smtpHost` | string | Maximum 200 characters; must be configured together with `smtpFrom` |
+| `smtpEnabled` | boolean | Requires an SMTP host and from address |
+| `smtpPort` | integer | 1 to 65535 |
+| `smtpUser` | string | Maximum 200 characters |
+| `smtpPass` | string | Maximum 200 characters; not returned by the API |
+| `smtpFrom` | string | Maximum 200 characters; must be configured together with `smtpHost` |
+| `smtpSecure` | boolean | Use a secure SMTP connection |
+| `discordEnabled` | boolean | Requires a configured Discord webhook |
+| `discordWebhookUrl` | string | Maximum 200 characters; must be a valid Discord webhook URL |
+| `teamsEnabled` | boolean | Requires a configured Teams webhook |
+| `teamsWebhookUrl` | string | Maximum 2000 characters; must be a valid Teams webhook URL |
+| `slackEnabled` | boolean | Requires a configured Slack webhook |
+| `slackWebhookUrl` | string | Maximum 2000 characters; must be a valid Slack webhook URL |
+| `slackChangelog`, `discordChangelog`, `teamsChangelog` | boolean | Also post changelog updates to that channel |
+| `slackSplit`, `discordSplit`, `teamsSplit` | boolean | Send changelog updates to a separate webhook. Sent as `true` in the same request as `slackEnabled`, `discordEnabled`, or `teamsEnabled` set to `true`, it needs that channel's changelog webhook saved already or sent too |
+| `slackChangelogWebhookUrl`, `teamsChangelogWebhookUrl` | string | Maximum 2000 characters; the separate changelog webhook, not returned by the API |
+| `discordChangelogWebhookUrl` | string | Maximum 200 characters; the separate changelog webhook, not returned by the API |
+| `notifyVoters` | boolean | Tell voters when a post they backed ships |
+| `voteLimit` | integer | 0 to 100. `0` means unlimited |
+| `uploadLimitEnabled` | boolean | Use the two limits below. Off means 1.5 MB for images and 32 MB for videos |
+| `uploadLimitImageMb` | number | 0 to 100. `0` means the 100 MB maximum |
+| `uploadLimitVideoMb` | number | 0 to 100. `0` means the 100 MB maximum |
+| `triageEnabled` | boolean | Master switch for triage tools |
+| `triageBoards` | string array | Board slugs that use triage tools |
+| `digestEnabled` | boolean | Requires outgoing email and `PUBLIC_URL` |
+| `digestDay` | integer | 1 (Monday) to 7 (Sunday) |
+| `digestHour` | integer | 0 to 23, in UTC |
+| `inboundEnabled` | boolean | Requires a Postbound API key and from address, and a saved signing secret |
+| `inboundSecret` | string | Maximum 200 characters; the Postbound webhook signing secret, not returned by the API |
+| `aiEnabled` | boolean | Requires `aiBaseUrl` and `aiModel` |
+| `aiBaseUrl` | string | Maximum 300 characters; an `http` or `https` URL |
+| `aiModel` | string | Maximum 100 characters |
+| `aiApiKey` | string | Maximum 300 characters; not returned by the API |
+| `oauthOnly` | boolean | Requires at least one enabled sign-in provider |
+| `customerTags` | boolean | Enable tags on customer feedback |
+| `customerTagsRequired` | boolean | Requires at least one tag |
+| `captchaProvider` | string | `recaptcha`, `hcaptcha`, `altcha`, or an empty string |
+| `captchaPosts`, `captchaComments`, `captchaLogin`, `captchaSetup` | boolean | Ask for a captcha on that action. Turning one on needs a provider that is already set up |
+| `recaptchaSiteKey`, `hcaptchaSiteKey` | string | Maximum 200 characters. A site key needs its secret, saved already or sent too |
+| `recaptchaSecret`, `hcaptchaSecret` | string | Maximum 400 characters; not returned by the API |
+| `captchaClear` | string | `recaptcha` or `hcaptcha`. Removes that provider's saved keys |
+| `analyticsEnabled` | boolean | Requires a measurement ID |
+| `analyticsId` | string | A Google Analytics measurement ID such as `G-ABC1234`, or an empty string |
+
+Invalid combinations return `400` with an explanation. The response is the updated settings snapshot.
+
+### Send a test email
+
+`POST /settings/email/test`: **`manage_settings`**
+
+Sends a test email to the key owner's address with the workspace's email settings. Returns `{ "ok": true, "to": "sam@example.com" }`, or `502` with the reason it failed. Returns `400` when the owner has no email address. Limited to 5 requests per minute.
+
+### Update branding
+
+`PATCH /settings/branding`: **`manage_branding`**
+
+| Field | Type | Allowed values / constraints |
+| --- | --- | --- |
+| `accent` | string | `pink`, `rose`, `coral`, `amber`, `green`, `teal`, `blue`, `violet`, or a six-digit `#RRGGBB` colour |
+| `logoUrl`, `logoDarkUrl`, `faviconUrl`, `shareImageUrl` | string | Maximum 200 characters; empty string clears; otherwise use a UserCue uploaded path matching `/api/uploads/<filename>` |
+| `siteName` | string | Maximum 60 characters |
+| `siteDescription` | string | Maximum 200 characters |
+
+All fields are optional. Returns the updated settings snapshot.
+
+## Settings and workspace areas
+
+Keys with the right permission can read and change these areas, the same as the screens in Settings.
+
+| Path | Permission | What it does |
+| --- | --- | --- |
+| `/auto-replies` | `manage_settings` | List, create, change, and delete [auto-replies](/settings/auto-replies). Send `authorId` for a team member, or `persona` with `name` and `avatarUrl` for a custom name |
+| `/automod` | `manage_settings` | [Automod](/settings/automod) patterns. `PATCH` with `defaults` turns the default list on or off, and `/automod/rules` creates, changes, and deletes patterns |
+| `/rules` | None to read, `manage_settings` to change | The rules people agree to before posting |
+| `/links` | `manage_settings` | Header and footer links. `GET /links/manage` includes the hidden ones |
+| `/icons` | `dashboard` to read; `manage_settings`, `manage_boards`, or `manage_roles` to change | The [icon library](/settings/icons) |
+| `/customize` | `manage_branding` | Branding, custom CSS, seasonal theme, and error pages |
+| `/community` | `manage_settings` | [Community](/settings/community) settings |
+| `/maintenance` | `manage_maintenance` | Read and turn [maintenance mode](#maintenance-mode) on or off |
+| `/team-board` | `dashboard` | The team board |
+| `/settings/email-policy`, `/settings/email-templates`, `/settings/discord-embeds` | `manage_settings` | Email rules and templates, and Discord message layouts |
+| `/settings/post-card` | `manage_branding` | The link preview card |
+
+A pattern in `/automod/rules` has `pattern`, `appliesTo` (`all`, `posts`, or `comments`), `action` (`block` or `report`), and `enabled`.
+
+## API-key management
+
+Any staff member with `dashboard` access can manage API keys. Owners and `manage_settings` holders can list every key in the workspace. Everyone else lists only their own. Only owners can revoke other people's keys, and nobody can edit or regenerate a key they do not own. The full token is returned only when a key is created or regenerated.
+
+A key that expires, or holds fewer permissions than its owner, cannot use these endpoints. See [API-key permissions](#api-key-permissions).
+
+### List keys
+
+`GET /settings/api-keys`: **Staff (`dashboard`)**
+
+Returns an array of keys containing `id`, `ownerId`, `canRevoke`, `name`, `prefix`, `permissions`, `expiresAt`, `allowedIps`, `createdAt`, `lastModifiedAt`, `lastUsedAt`, and `createdBy` (`name`, `avatarUrl`). `expiresAt` is `null` for keys that never expire. `canRevoke` indicates whether the caller can revoke the key. `lastUsedAt` is `null` until first use. Full key values are never returned.
+
+### Create a key
+
+`POST /settings/api-keys`: **Staff (`dashboard`)**
+
+```json
+{
+  "name": "Website integration",
+  "permissions": ["manage_posts"],
+  "expiry": "90d",
+  "allowedIps": ["203.0.113.7", "10.0.0.0/8"]
+}
+```
+
+`name` is trimmed, required, and 1 to 60 characters. `permissions` is optional and defaults to `[]`; if provided, each entry must be one of the permission IDs above and assigned to the key owner. Duplicate entries are removed. `expiry` is `never` (default), `7d`, `30d`, `90d`, or `1y`. `allowedIps` lists up to 50 IPv4 or IPv6 addresses or CIDR ranges; an empty list allows any address.
+
+Returns the key metadata plus `key` exactly once, with HTTP `201`. Save the token securely before leaving the response.
+
+### Change a key
+
+`PATCH /settings/api-keys/:id`: **Staff key owner**
+
+```json
+{ "permissions": ["manage_posts", "manage_boards"], "expiry": "30d", "allowedIps": [] }
+```
+
+Send any of `permissions`, `expiry`, and `allowedIps`. A new `expiry` counts from now. Each permission must be a valid permission held by the owner. This changes the key’s effective access immediately and updates `lastModifiedAt`. Returns the updated key metadata, never its token.
+
+### Regenerate a key
+
+`POST /settings/api-keys/:id/regenerate`: **Staff key owner**
+
+Replaces the key's token and keeps its ID, name, permissions, expiry, and allowed addresses. The old token stops working immediately. Returns the key metadata plus the new `key` exactly once. `lastUsedAt` goes back to `null`. A key that has expired returns `404`.
+
+### Revoke a key
+
+`DELETE /settings/api-keys/:id`: **Staff key owner or workspace Owner**
+
+Returns `{ "ok": true }`. Subsequent requests made with the key are rejected.
+
+## Users, roles, and staff
+
+These endpoints are intended for trusted workspace automation. They can change account access, roles, and staff membership.
+
+### Users
+
+- `GET /settings/users`: **`manage_users`**. Returns `{ "users": [...] }` with each account's ID, email, name, avatar, `bio`, creation time, suspension, roles, and whether it is staff. `warnings` is the number of warnings for keys with `warn_users`, and `null` otherwise.
+- `PATCH /settings/users/:id`: **`manage_users`**. Send optional `suspended` (boolean) and/or `roleIds` (1 to 50 role IDs). Changing roles additionally requires `manage_roles`; the assigned roles may contain only permissions in the caller's effective scope. Only an Owner whose effective scope includes every permission can assign the Owner role or change another owner. Nobody else can change the [primary owner](/settings/security#primary-owner). You cannot change your own account here. The last active owner cannot be suspended or reassigned. Suspending ends the person's sessions. While [owner approval](/settings/security#owner-approval) is on, a change by a non-owner that adds a role with `dashboard` returns `202` and waits for an owner.
+- `DELETE /settings/users/:id`: **`manage_users`**. Returns `{ "ok": true }`. You cannot delete yourself, the primary owner, or the last owner.
+- `DELETE /settings/users/:id/bio`: **`manage_users`**. Clears the person's [bio](/boards/profiles#bio) and returns `{ "user": {...} }` with `bio` set to `""`. The same owner rules apply as for changing an account. Each clear is written to the audit log as `user.bio_cleared`.
+- `GET /settings/users/:id/warnings`: **`warn_users`**. Returns `{ "warnings": [...] }`, newest first. Each has `id`, `reason`, `authorId`, `authorName`, `createdAt`, and `post` (`id`, `title`, and `exists`, or `null`). A post the key can't see is `null`. A deleted post has `id` and `title` set to `null` and `exists` set to `false`, so its title is never shown.
+- `POST /settings/users/:id/warnings`: **`warn_users`**. Body: required `reason` (1 to 1,000 characters) and optional `postId`, which must be a post the key can see. Returns `{ "id": 1 }` with HTTP `201`. The person gets a message with `kind: "warning"`, and an email if email is set up. The same owner rules apply as for suspending. You can't warn yourself or a bot. Written to the audit log as `user.warned`.
+- `DELETE /settings/users/:id/warnings/:warningId`: **`warn_users`**. Returns `{ "ok": true }`. The message already sent stays. You can't remove your own warnings. Written to the audit log as `user.warning_removed`.
+
+### Roles
+
+- `GET /settings/roles`: **`manage_roles` or `manage_users`**. Returns `{ "roles": [...], "catalog": [...] }`. A role has `id`, `name`, `locked`, `permissions`, `iconUrl`, and `userCount`. Entries in `catalog` have `id`, `label`, and `description`.
+- `POST /settings/roles`: **`manage_roles`**. Body: required `name` (trimmed, 1 to 40 characters), optional `permissions` (array of permission IDs, defaults to empty), optional `iconUrl` (maximum 500 characters). A role can grant only permissions in the caller's effective scope. Duplicate role names return `409`. Returns the updated role payload with HTTP `201`.
+- `PATCH /settings/roles/order`: **`manage_roles`**. Body: `{ "ids": [1, 2] }`. Provide every role ID exactly once; array length must be 1 to 100.
+- `PATCH /settings/roles/:id`: **`manage_roles`**. Optional fields: `name` (trimmed, 1 to 40 characters), `permissions` (permission IDs), and `iconUrl` (maximum 500 characters). Permission updates may grant only permissions in the caller's effective scope. Locked roles cannot have their permissions changed. Returns the updated role payload.
+- `DELETE /settings/roles/:id`: **`manage_roles`**. Locked roles and roles assigned to users cannot be deleted. Returns the updated role payload.
+
+### Staff invites and removal
+
+- `POST /settings/invites`: **`manage_staff`**. Body: `{ "email": "person@example.com" }`. While owner approval is on, an invite from a non-owner returns `202` with `{ "pending": true }` and is not sent until an owner approves it. Email is validated and normalised to lowercase. A new invite response includes `id`, `email`, `url`, `expiresAt`, and `emailSent`. If the email already belongs to a non-staff account, that account is promoted and the response is `{ "promoted": true, "email", "name" }`. Existing staff addresses return `409`.
+- `DELETE /settings/invites/:id`: **`manage_staff`**. Revokes a pending invite and returns an updated settings snapshot.
+- `DELETE /settings/staff/:id`: **`manage_staff`**. Removes dashboard access by moving the person to the Member role. You cannot remove yourself, the last owner, or the last dashboard user. Returns an updated settings snapshot.
+
+Treat invite `url` values as credentials: anyone with an unused invite URL can complete that invite.
+
+## Sign-in provider settings
+
+Provider IDs are `github`, `discord`, `google`, `roblox`, and `azure`. These endpoints configure sign-in; they do not initiate an OAuth flow.
+
+- `GET /auth/providers`: **`manage_settings`**. Returns an array of providers with `id`, `label`, `console`, `redirectField`, `hint`, `redirectUrl`, `configured`, `enabled`, `allowSignup`, `clientId`, and `secretHash`. Secret values are never returned; `secretHash` is only a short fingerprint.
+- `PUT /auth/providers/:provider`: **`manage_settings`**. Body: required `clientId` (1 to 200 characters), optional `secret` (maximum 400 characters), optional `enabled` (boolean, defaults to `false`), and optional `allowSignup` (boolean, defaults to `false`). A `secret` is required on first configuration and can be omitted to retain the saved secret. Returns `{ "ok": true, "secretHash": "..." }`.
+- `DELETE /auth/providers/:provider`: **`manage_settings`**. Removes the provider and returns `{ "ok": true }`.
+
+Unknown provider IDs return `400`.
+
+## Changelog
+
+Changelog visibility and interactions follow the workspace’s `changelogEnabled`, `changelogComments`, and `changelogReactions` settings.
+
+### List entries
+
+`GET /changelog`: **API key**
+
+When enabled, returns `enabled`, `commentsEnabled`, `reactionsEnabled`, `rssUrl`, and an `entries` array. Each entry includes `id`, `title`, `body`, `markdown`, `authorName`, `authorAvatar`, `authorRoles`, `commentCount`, `reactions`, `contributors`, `linkedPosts`, `linkedPost`, `imageUrl`, `createdAt`, `updatedAt`, `publishedAt`, and `publicationStatus`. `rssUrl` is only populated for a staff key. Keys with `dashboard` also get drafts and scheduled entries. If the changelog is disabled, a key without `dashboard` receives an empty entries array and disabled feature flags.
+
+`body` contains sanitized HTML. `markdown` holds the source text when the entry was written in markdown, or an empty string otherwise. `linkedPosts` lists the linked suggestions the key's owner can see as `{ "id", "title" }`, and `linkedPost` is the first of them or `null`. Contributors are `{ "id", "name", "avatarUrl" }`. Each reaction contains `id`, `count`, `mine`, and up to 12 `{ "name", "avatarUrl" }` people.
+
+### RSS feed
+
+`GET /changelog/rss`: **API key**
+
+Returns RSS 2.0 XML when the changelog is enabled; otherwise returns `404`.
+
+### List contributors
+
+`GET /changelog/people`: **`dashboard`**
+
+Returns `{ "people": [...] }`, where each person has `id`, `name`, and `avatarUrl`. Suspended accounts are excluded.
+
+### Create an entry
+
+`POST /changelog`: **`manage_posts`**
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `title` | string | Yes | Trimmed; 1 to 140 characters |
+| `body` | string | No | Maximum 8000 characters of HTML; defaults to empty |
+| `markdown` | string | No | Maximum 8000 characters. Rendered with the [changelog markdown](/changelog/markdown) dialect. Takes the place of `body` |
+| `publicationStatus` | string | No | `draft`, `scheduled`, or `published`. Defaults to `published` |
+| `publishAt` | integer | When `scheduled` | Unix timestamp in seconds, in the future. Only valid with `scheduled` |
+| `postId` | positive integer or `null` | No | Links an existing feedback post |
+| `postIds` | integer array | No | Links up to 10 existing feedback posts, in order. Takes the place of `postId` |
+| `imageUrl` | string | No | Maximum 200 characters; empty or a UserCue upload path |
+| `contributorIds` | integer array | No | Positive user IDs; at most 20; defaults to empty |
+
+The authenticated key owner is recorded as author. Returns the created entry with HTTP `201`.
+
+```json
+{
+  "title": "v1.4.0",
+  "markdown": "## New\n- Dark mode for the embed widget\n\n## Fixed\n- Search ignored accents",
+  "postId": 42,
+  "publicationStatus": "scheduled",
+  "publishAt": 1793559600
+}
+```
+
+Entries created through the API are published right away unless you set `publicationStatus`. Publishing sends the `changelog.published` [webhook](/integrations/webhooks) and tells the voters of the linked posts. Drafts are visible only to staff. Limited to 20 requests per minute.
+
+### Get an entry
+
+`GET /changelog/:id`: **API key**
+
+Returns the entry fields above, plus `enabled`, `commentsEnabled`, `reactionsEnabled`, `rssUrl`, and `comments`. `comments` is empty if comments are disabled; otherwise each comment includes `id`, `authorName`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, `createdAt`, and `canDelete`. Keys without `dashboard` get `404` for a draft or scheduled entry, and for every entry while the changelog is off.
+
+### Update or delete an entry
+
+- `PATCH /changelog/:id`: **`manage_posts`**. Send any subset of `title` (trimmed, 1 to 140 characters), `body` (maximum 8000) or `markdown` (maximum 8000; sending `body` clears the stored markdown), `publicationStatus` and `publishAt` (as above; an entry that is already published keeps its date), `postId` (positive integer or `null`) or `postIds` (up to 10, replacing the linked posts), `imageUrl` (maximum 200; empty or an upload path), and `contributorIds` (at most 20 positive user IDs). Returns the updated entry. An empty patch is rejected.
+- `DELETE /changelog/:id`: **`manage_posts`**. Returns `{ "ok": true }`.
+
+### Changelog comments
+
+- `POST /changelog/:id/comments`: **Authenticated key owner**. Body: `{ "body": "..." }`; body is trimmed, required, and 1 to 2000 characters. Requires changelog comments to be enabled, otherwise `403`. Returns the comment with HTTP `201`. Follows the comment [cooldown](#cooldowns).
+- `DELETE /changelog/:id/comments/:commentId`: **Authenticated key owner**. Deletes your own comment; a key with `delete_posts` can delete any comment. Returns `{ "ok": true }`.
+
+### Changelog reactions
+
+`POST /changelog/:id/reactions`: **Authenticated key owner**
+
+Body: `{ "reaction": "heart" }`. Reaction IDs are `up`, `party`, `heart`, and `rocket`. This toggles that reaction for the key owner and returns `{ "reactions": [...] }`. Reactions must be enabled in workspace settings, otherwise `403`.
+
+## Uploads
+
+### Upload a file
+
+`POST /uploads`: **API key**
+
+Send `multipart/form-data` with the file in a field named `file`. Images can be JPEG, PNG, GIF, or SVG, and videos can be MP4, WebM, or MOV. The size limits are the ones set for the workspace.
+
+```bash
+curl -X POST "$USERCUE_URL/api/v1/uploads" \
+  -H "Authorization: Bearer $USERCUE_API_KEY" \
+  -F "file=@banner.png"
+```
+
+Returns `{ "url": "/api/uploads/..." }` with HTTP `201`. Use the `url` as a changelog `imageUrl`, or in an `<img>` tag in a post or changelog body. Uploads share the limit of 10 requests a minute, and videos are limited to 8 an hour.
+
+## Integrations
+
+All integration endpoints need `manage_settings`.
+
+### Webhooks
+
+See [Webhooks](/integrations/webhooks) for events, payloads, and signature verification.
+
+`GET /integrations/webhooks` returns every webhook:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Ticketing",
+    "urlPreview": "https://hooks.example.com/…",
+    "events": ["post.created", "post.status_changed"],
+    "enabled": true,
+    "lastStatus": 200,
+    "lastError": null,
+    "lastDeliveryAt": 1793556000,
+    "createdAt": 1793550000
+  }
+]
+```
+
+The full URL and the secret are never returned after creation.
+
+`POST /integrations/webhooks`
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `name` | string | Yes | Trimmed; 1 to 60 characters |
+| `url` | string | Yes | `http` or `https` URL without a username or password; maximum 2000 characters |
+| `events` | string array | Yes | At least one of `post.created`, `post.status_changed`, `post.merged`, `comment.created`, `changelog.published` |
+
+Returns the webhook with HTTP `201`, plus a `secret` that starts with `whsec_`. **This is the only time the secret is returned.** You can have up to 20 webhooks; more returns `400`.
+
+`PATCH /integrations/webhooks/:id` accepts any of `name`, `url`, `events`, and `enabled`, and returns the updated webhook. `DELETE /integrations/webhooks/:id` returns `{ "ok": true }`. Unknown IDs return `404`.
+
+`POST /integrations/webhooks/:id/test` sends a `ping` and returns what your server answered:
+
+```json
+{ "ok": true, "status": 200, "message": "" }
+```
+
+`ok` is `false` and `message` explains when the endpoint failed or timed out.
+
+### Import posts
+
+`POST /integrations/import/posts`
+
+Imports up to 200 rows per request. Send a larger file as several requests. For the matching rules and limits, see [Import feedback](/integrations/import).
+
+```json
+{
+  "importId": "backlog-2026-12-07",
+  "offset": 0,
+  "board": "ideas",
+  "rows": [
+    {
+      "title": "Dark mode",
+      "body": "Please add a dark theme.",
+      "status": "Planned",
+      "board": "Ideas",
+      "authorName": "Alex",
+      "authorEmail": "alex@example.com",
+      "votes": 14,
+      "createdAt": 1790000000,
+      "tags": ["UI", "Accessibility"],
+      "fields": { "3": "2.x" }
+    }
+  ]
+}
+```
+
+All fields in a row are required, except `fields`. Use empty strings, `0`, an empty array, or `null` for `createdAt` when you have no value. Titles are required and trimmed to 1 to 1000 characters. A batch whose rows hold more than 100,000 votes in total returns `400`.
+
+| Field | Meaning |
+| --- | --- |
+| `importId` | Optional, up to 100 characters. Send the same value for every batch of one import to make retries safe |
+| `offset` | The zero-based position of the batch's first row in the whole import. UserCue skips rows already imported at the same position. For rows without a board, it also checks the destination |
+| `board` | Optional board slug. Rows with an empty `board` go there |
+| `fields` | Answers to the board's [fields](#post-forms), keyed by field ID, as text. Saved only for fields of the board the row lands on, and checked against each field's type. Required fields are not enforced |
+
+For an older import without a recorded destination, `409` with code `legacy_import` asks you to check for duplicate undated rows. Only after the person importing agrees, retry the batch with `confirmLegacy` set to `true`.
+
+Without `importId`, only dated rows are protected against repeats, by matching board, title, and date.
+
+Returns the outcome. `invalidAnswers` counts answers left empty because they did not fit their field:
+
+```json
+{ "created": 1, "skipped": 0, "invalidAnswers": 0 }
+```
+
+When your whole import is done, call `POST /integrations/import/done` with `{ "count": 1 }`, using the total created. It writes one `import.posts` line to the audit log.
+
+### Audit log
+
+`GET /integrations/audit`
+
+| Query parameter | Type | Default |
+| --- | --- | --- |
+| `limit` | Integer from 1 to 100 | `50` |
+| `before` | Entry ID. Returns entries older than this one | Newest entries |
+| `kind` | `content`, `people`, `settings`, or `developer` | Every kind |
+
+```json
+{
+  "entries": [
+    {
+      "id": 120,
+      "action": "webhook.created",
+      "kind": "developer",
+      "summary": "Added webhook “Ticketing”",
+      "actorId": 3,
+      "actorName": "Sam",
+      "actorAvatar": null,
+      "createdAt": 1793556000
+    }
+  ],
+  "nextBefore": 101
+}
+```
+
+Pass `nextBefore` as `before` to read the next page. It is `null` on the last page. Each entry's `kind` is one of the four filter values, or `other`. See the [audit log](/settings/audit-log) for the list of actions.
+
+## Backups
+
+Only owners can use these, with a key that has `manage_settings`, apart from the status check. See [Backups](/settings/backups) for what a backup holds.
+
+### Check before a backup or restore
+
+`GET /backup/status`: **`manage_settings`**
+
+Returns the backup format `version`, `canManage` (whether the key's owner is an Owner), `empty` (whether the workspace can accept a restore without replacement confirmation), `counts` for content and setup changes, and `uploads` with the number of uploaded `files` and their total `bytes`. `passwords` reports restored accounts that still need a password: `pending`, `emailed`, and `canEmail`. For a key whose owner is not an Owner, these are `0`, `0`, and `false`.
+
+### Download
+
+`GET /backup`: **Owner with `manage_settings`**
+
+Returns the backup as JSON. Add `?uploads=true` to get a zip that also holds uploaded files. The zip is streamed.
+
+### Restore
+
+`POST /backup/restore`: **Owner with `manage_settings`**
+
+Send the backup file as the raw request body. A workspace with existing content, other accounts or custom setup such as boards, tags or forms needs `?replace=true`, otherwise the request returns `409`. A restore can be up to `RESTORE_MAX_MB`, 2048 MB by default, and larger files return `413`. Returns `{ "ok": true, "rows": { "roles": 3, "users": 1, "posts": 24 }, "uploads": 56 }` in this shortened example. Each key in `rows` names a table and each value counts its rows in the input file. The app can remove duplicate votes during restore, so the final database counts can differ. `uploads` counts files restored.
+
+```bash
+curl -X POST -H "Authorization: Bearer uc_..." --data-binary @backup.zip \
+  "https://feedback.example.com/api/v1/backup/restore?replace=true"
+```
+
+### Password links after a restore
+
+- `POST /backup/password-setup/email`: **Owner with `manage_settings`**. Emails a one-time link to each restored account that has no password. Returns `sent`, `limited` (held back by the email limit), `failed`, and the remaining `pending` count. Needs email set up and the Staff invites email type on.
+- `POST /backup/password-setup/links`: **Owner with `manage_settings`**. Creates the same links without sending them. Returns `links` as `{ "name", "email", "url" }` and `expiresIn` in seconds. Creating links replaces any made before.
+
+Each link works once, for 7 days.
+
+## Post JSON
+
+Each post is also served as JSON on the public site. Add `.json` to its address:
+
+```bash
+curl https://feedback.example.com/post/42.json
+```
+
+It needs no API key. It returns the same fields as [Get a post](#get-a-post), with the same visibility rules, for whoever opens it: a guest, or the person signed in to that browser. A post they cannot see, or one that does not exist, returns `404`. The ID of a merged post returns the post it was merged into.
+
+The page of every post that everyone can see links to its JSON in the HTML head:
+
+```html
+<link rel="alternate" type="application/json" href="https://feedback.example.com/post/42.json" />
+```
+
+Tools and AI agents can read a post this way without parsing the page.
+
+## Live updates
+
+`/api/live` is a WebSocket that the web app uses to stay current. It needs no API key. After a successful change anywhere in the workspace, it sends one message naming the area that changed:
+
+```json
+{ "area": "posts" }
+```
+
+The message carries no content, so read the new data through the API as usual. Changes made with an API key are announced too. Each area is announced at most once per second.
+
+| Area | Sent after a change to | Who hears it |
+| --- | --- | --- |
+| `posts` | Suggestions, votes, comments, merges, imports, and feedback received by email | Everyone. Changes to posts that not everyone can see, and to staff notes, only go to staff |
+| `changelog` | Changelog entries, their comments, and reactions | Everyone |
+| `tags` | Tags | Everyone |
+| `boards` | Boards | Everyone |
+| `workflow` | Statuses and the roadmap title and introduction | Everyone |
+| `tasks` | Tasks | Staff only |
+| `staff-page` | The [staff page](/settings/staff-page) | Everyone |
+| `reports` | [Reports](/settings/community#reports) | Staff only |
+
+A socket counts as staff when the browser is signed in to an account with Dashboard. Connections from other sites are refused, and one network address can hold up to 20 sockets.
+
+Reconnect when the socket closes, and refetch what you show after you do, since messages sent while it was closed are lost. A reverse proxy has to allow WebSocket upgrades on this path, and `LIVE_UPDATES=false` turns the socket off. See [Live updates](/getting-started/environment#live-updates).
+
+## Rate limits
+
+Limits count requests per account, for each endpoint, in each running server process. Every key a person owns shares that person's count, and so does their own use of the same endpoint in the browser. Counts reset after the 60-second window. Alternate numeric spellings such as `/posts/01/comments` and `/posts/1/comments` count as the same endpoint. Counters are held in process memory and are not shared across multiple server processes.
+
+| Operation | Limit |
+| --- | --- |
+| `POST /posts` | 10 requests / minute |
+| `POST /posts/:id/comments` | 20 requests / minute |
+| `POST /posts/:id/vote` | 60 requests / minute |
+| `GET /posts/:id/voters` | 120 requests / minute |
+| `GET /posts/similar` | 30 requests / minute |
+| `GET /posts/:id/follow` | 120 requests / minute |
+| `POST /posts/:id/follow`, `DELETE /posts/:id/follow` | 60 requests / minute each |
+| `POST /posts/:id/notes` | 30 requests / minute |
+| `POST /posts/:id/github/refresh` | 10 requests / minute |
+| `PUT /posts/:id/validation` | 10 requests / minute |
+| `POST /posts/:id/previews/invite` | 10 requests / minute, and once per post per hour |
+| `POST /reports` | 10 requests / minute |
+| `POST /tasks` | 60 requests / minute |
+| `PATCH /tasks/:id` | 120 requests / minute |
+| `POST /tasks/:id/activity` | 60 requests / minute |
+| `PUT /tasks/:id/blockers/:blockerId`, `PUT /tasks/:id/members/:userId` | 60 requests / minute each |
+| `POST /changelog` | 20 requests / minute |
+| `POST /changelog/:id/comments` | 20 requests / minute |
+| `POST /changelog/:id/reactions` | 60 requests / minute |
+| `POST /settings/email/test` | 5 requests / minute |
+| `POST /backup/restore` | 5 requests / minute |
+| `POST /backup/password-setup/email` | 3 requests / minute |
+| `POST /backup/password-setup/links` | 5 requests / minute |
+
+When a limit is exceeded, the API returns `429` with `{ "error": "Too many requests" }` and a `Retry-After` header.
+
+## Cooldowns
+
+A workspace can make people wait between suggestions and between comments, from 10 seconds to 1 day. See [Cooldowns](/settings/community#cooldowns). Cooldowns cover `POST /posts`, `POST /posts/:id/comments`, and `POST /changelog/:id/comments`. Both comment endpoints share one wait.
+
+A key counts toward its owner's wait, shared with the owner's own posts in the browser. Keys with `skip_cooldowns` never wait. A refused request returns `429` with a `Retry-After` header:
+
+```json
+{
+  "error": "You can post another comment in 30 seconds.",
+  "code": "cooldown",
+  "retryAfter": 30
+}
+```
+
+`retryAfter` is the number of seconds left. The cooldown settings are changed in Settings and are not part of `/api/v1`.
+
+## Maintenance mode
+
+While [maintenance mode](/settings/maintenance) is on, every `/api/v1` request from a key without `manage_maintenance` returns `503` with a `Retry-After: 300` header. `error` holds the maintenance message:
+
+```json
+{
+  "error": "This site is down for maintenance. Please check back soon.",
+  "maintenance": true
+}
+```
+
+`GET /me` still works, so you can check that a key is valid. A key keeps full access only when it has `manage_maintenance` and its owner still holds it. The same key can turn maintenance mode on and off at [`/maintenance`](#settings-and-workspace-areas).
+
+## Recipes
+
+Replace the host, key, and slugs with values from your workspace.
+
+### Create feedback from another system
+
+```bash
+curl --request POST \
+  --url 'https://feedback.example.com/api/v1/posts' \
+  --header 'Authorization: Bearer uc_your_api_key' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "board": "ideas",
+    "title": "Add keyboard shortcuts",
+    "body": "<p>Speed up common actions.</p>"
+  }'
+```
+
+### Check for duplicates first
+
+```js
+const params = new URLSearchParams({ q: "keyboard shortcuts" });
+const { posts } = await usercue(`/posts/similar?${params}`);
+
+if (posts.length > 0) {
+  await usercue(`/posts/${posts[0].id}/vote`, { method: "POST" });
+} else {
+  await usercue("/posts", {
+    method: "POST",
+    body: JSON.stringify({ board: "ideas", title: "Add keyboard shortcuts" }),
+  });
+}
+```
+
+### Read every post
+
+The list endpoint returns at most 100 posts per call. Page with `limit` and `offset` until a page comes back short:
+
+```js
+async function* allPosts(filter = {}) {
+  const limit = 100;
+  for (let offset = 0; ; offset += limit) {
+    const params = new URLSearchParams({ ...filter, limit, offset });
+    const page = await usercue(`/posts?${params}`);
+    yield* page;
+    if (page.length < limit) return;
+  }
+}
+
+for await (const post of allPosts({ category: "planned", sort: "new" })) {
+  console.log(post.id, post.title, post.voteCount);
+}
+```
+
+### Ship a release from CI
+
+Create the entry as markdown and link it to the suggestion you shipped. Publishing it tells the people who voted.
+
+```bash
+curl --request POST \
+  --url "$USERCUE_URL/api/v1/changelog" \
+  --header "Authorization: Bearer $USERCUE_KEY" \
+  --header 'Content-Type: application/json' \
+  --data "$(jq -n --arg markdown "$(cat RELEASE_NOTES.md)" '{title: "v1.4.0", markdown: $markdown, postId: 42}')"
+```
+
+### Move a post when a ticket closes
+
+Pair a [webhook](/integrations/webhooks) from your ticketing tool with a status change:
+
+```js
+await usercue(`/posts/${postId}`, {
+  method: "PATCH",
+  body: JSON.stringify({ status: "complete" }),
+});
+```
+
+The key needs `change_post_status`. Look up status IDs with `GET /workflow` if you use custom statuses.
+
+### Handle errors and limits
+
+Every error has an `error` string. On `429`, wait for the seconds in the `Retry-After` header, then retry. On `503` with `maintenance: true`, the workspace is in [maintenance mode](#maintenance-mode), so try again later. On `409` from a vote, read `code`:
+
+```js
+const response = await fetch(`${base}/posts/42/vote`, { method: "POST", headers });
+if (response.status === 409) {
+  const { code } = await response.json();
+  if (code === "vote_limit") console.log("Out of votes");
+}
+```
+
+## Versioning and compatibility
+
+The `/api/v1` prefix identifies the current API version. This reference describes the endpoints currently mounted under that prefix. The API reuses UserCue’s workspace handlers, so workspace feature settings, role changes, validation, and business rules apply to API requests as well as browser requests.
+
+## What to read next
+
+- [API keys](/settings/api-keys) covers creating keys and choosing their permissions in Settings.
+- [Webhooks](/integrations/webhooks) sends events to your code as they happen.
+- [Import feedback](/integrations/import) explains the matching rules behind the import endpoint.
