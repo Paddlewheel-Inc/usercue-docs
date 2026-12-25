@@ -19,8 +19,7 @@ The app version, PR or code you checked each claim against.
 
 ## Testing
 
-- [ ] `bun run lint` and `bun run build` pass
-- [ ] Read each changed page in `bun dev`: links, tables and steps render, and it shows in the sidebar
-- [ ] Checked the US and Canadian spelling versions
+- [ ] The OtterPad check passes
+- [ ] Read each changed page in the preview: links, tables and steps render, and it shows in the sidebar
 
 Anything you couldn't check, and why:
