@@ -1,5 +1,8 @@
 {
   "$schema": "https://mintlify.com/docs.json",
+  "appearance": {
+    "default": "system"
+  },
   "name": "UserCue",
   "description": "UserCue documentation",
   "theme": "holt",
