@@ -313,7 +313,7 @@ Open cannot be private, because new posts start there, and at least one status m
 { "title": "Roadmap", "intro": "See what the community is stepping towards.", "custom": false }
 ```
 
-Returns the heading and introduction shown at the top of the public roadmap. `custom` is `true` when either has been changed from the default.
+Returns the heading and introduction shown at the top of the public roadmap. `custom` is `true` when either has been changed from the default. While the [roadmap is hidden](/workspace/roadmap#hide-the-roadmap), keys without `dashboard` get `404`.
 
 `PUT /workflow/roadmap`: **`manage_settings`**
 
@@ -329,7 +329,7 @@ Send both fields. `title` is up to 60 characters and `intro` up to 200, both tri
 
 `GET /boards`: **API key**
 
-Returns the boards the key's owner can see, ordered by board ID:
+Returns the boards the key's owner can see, in the order they appear on the site:
 
 ```json
 [
@@ -340,12 +340,23 @@ Returns the boards the key's owner can see, ordered by board ID:
     "icon": "",
     "guidelines": "Search before you post.",
     "visibility": "public",
+    "following": false,
     "roleIds": []
   }
 ]
 ```
 
-`icon` is a built-in icon name, a library icon URL, or an empty string. `guidelines` is Markdown. `visibility` is `public`, `members`, or `roles`. `roleIds` is only filled in for `dashboard` keys.
+`icon` is a built-in icon name, a library icon URL, or an empty string. `guidelines` is Markdown. `visibility` is `public`, `members`, or `roles`. `following` says whether the key's owner [follows the board](#following). `roleIds` is only filled in for `dashboard` keys.
+
+### Reorder boards
+
+`PUT /boards/order`: **`manage_boards`**
+
+```json
+{ "ids": [2, 1, 3] }
+```
+
+Send the ID of every board from `GET /boards` exactly once, otherwise the request fails with `400`. Returns `{ "ok": true }`.
 
 ### Create a board
 
@@ -373,7 +384,7 @@ Returns the new board object with HTTP `201`.
 
 `DELETE /boards/:slug`: **`manage_boards`**
 
-Returns `{ "ok": true }` when deleted, or `404` if the board does not exist. This also deletes every post on the board. In the browser this asks the person to confirm it's them. API keys skip that step.
+Returns `{ "ok": true }` when deleted, or `404` if the board does not exist. This also deletes every post on the board. A board that is the only one a [tag](#tags) is used on returns `400` with the names of those tags. In the browser this asks the person to confirm it's them. API keys skip that step.
 
 ### Board access
 
@@ -518,7 +529,7 @@ Optional query parameter: `board` (board slug). Returns counts keyed by every st
 | `title` | string | Yes, unless the board is a form with a title pattern | Trimmed; up to 140 characters |
 | `body` | string | No | Trimmed; maximum 8000 characters; defaults to empty |
 | `name` | string | No | Trimmed; 1 to 60 characters; ignored when using an API key because the key owner is the author |
-| `tagIds` | integer array | No | Positive tag IDs; maximum 8 distinct tags; tags must exist and customer tags must be enabled |
+| `tagIds` | integer array | No | Positive tag IDs; maximum 8 distinct tags; tags must exist and be used on that board, and customer tags must be enabled |
 | `fields` | object | No | Answers keyed by field ID, such as `{ "3": "1.2", "4": true }`. See [Post forms](#post-forms) |
 | `visibility` | string | No | `public` (default), `staff`, or `roles`. Anything but `public` needs `manage_posts` |
 | `roleIds` | integer array | With `roles` | Role IDs that can see the post, up to 50 |
@@ -532,7 +543,7 @@ Optional query parameter: `board` (board slug). Returns counts keyed by every st
 }
 ```
 
-The server sanitizes HTML in `body`. A newly created post starts with status `open` and receives a vote from the API key, unless the owner is out of votes under a [vote limit](#vote-budget). It returns the post object with HTTP `201`. If customer tags are required, include at least one valid `tagId`. API keys skip required fields, length requirements, and posting rules, but answers still have to match their field type.
+The server sanitizes HTML in `body`. A newly created post starts with status `open` and receives a vote from the API key, unless the owner is out of votes under a [vote limit](#vote-budget). It returns the post object with HTTP `201`. If customer tags are required, include at least one valid `tagId`, unless the board has no tags. API keys skip required fields, length requirements, and posting rules, but answers still have to match their field type.
 
 [Auto-replies](/settings/auto-replies) for the post's tags run as usual.
 
@@ -544,7 +555,7 @@ If the workspace has a suggestion [cooldown](#cooldowns) and the key does not ha
 
 Returns the post object described in **List posts**, with these additional fields:
 
-- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorId`, `authorKind`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, and `createdAt`.
+- `comments`: comment objects with `id`, `parentId`, `authorName`, `authorId`, `authorKind`, `authorAvatar`, `authorRoles`, `body`, `isTeam`, `pinned`, and `createdAt`.
 - `history`: status-change objects with `id`, `status`, `actorName`, `actorAvatar`, and `createdAt`. Changes to private statuses are left out for keys without `dashboard`.
 - `shippedIn`: the most recent published changelog entry that links to the post, as `{ "id", "title", "publishedAt" }`, or `null`. It is always `null` while the changelog is off.
 - `plannedIn`: a linked changelog entry that is still a draft or scheduled, as `{ "id", "title", "scheduledFor" }`, or `null`. `scheduledFor` is the Unix timestamp in seconds it is scheduled for, or `null` for a draft. When several match, the soonest scheduled entry wins, then the oldest draft. It is always `null` while the changelog is off. See [Planned versions](/changelog#planned-versions).
@@ -630,7 +641,7 @@ Send one or more fields. `status`, `privateStatus`, and `assigneeId` need `chang
 | `title` | string | Trimmed; 1 to 140 characters |
 | `body` | string | Trimmed; maximum 8000 characters; sanitized by the server |
 | `assigneeId` | integer or `null` | Positive active staff user ID; `null` clears assignment; assignment must not be Off |
-| `tagIds` | integer array | Positive IDs, at most 8 distinct tags, all must exist |
+| `tagIds` | integer array | Positive IDs, at most 8 distinct tags, all must exist and be used on the post's board. Tags the post already has can stay |
 | `impact` | integer or `null` | 1 to 5, or `null` to clear. Returns `400` when [triage](/workspace/triage) is off for the post's board |
 | `effort` | integer or `null` | 1 to 5, or `null` to clear. Same rule as `impact` |
 
@@ -687,6 +698,8 @@ Returns how many active votes the key's owner has used against the workspace [vo
 ```
 
 Merges the post in the path into `targetId`. Votes, comments, tags, internal notes, followers, linked tasks, and changelog links move to the target, and the merged post is deleted. The target must be seen by the same people or fewer, otherwise the request returns `400`. Requests for the old ID now resolve to the target, so existing links keep working. Returns `{ "targetId": 42 }`.
+
+Add `tagIds`, up to 8, to choose which tags move over. Each must be used on the target's board or already be on the merged post. Leave it out to move them all.
 
 If the posts have conflicting answers or cards, a staff request returns `409` with a `conflicts` list. Each entry has `id`, `label`, `original` and `kept`. Show the differences to the person merging. After they agree to keep the destination active and save both values, send the same request with the approved IDs in an `approved` array. All differences need approval. Review a new list if the values change. The merge has no effect until all differences have approval.
 
@@ -770,12 +783,32 @@ Pinned posts come first when you list a single board. A board holds up to five. 
 
 Archived posts leave board lists and the roadmap, but `GET /posts/:id` still returns them. List them with `archived=include` or `archived=only`. Changing an archived post's status restores it. See [Auto-archive](/settings/community#auto-archive).
 
+`POST /posts/:id/comments/:commentId/pin`: **`manage_posts`**
+
+```json
+{ "pinned": true }
+```
+
+Shows a comment above the others. A post has one pinned comment, so pinning another replaces it. Returns `404` when the comment isn't on that post.
+
+## Lock comments
+
+`POST /posts/:id/lock`: **`manage_posts`**
+
+```json
+{ "locked": true }
+```
+
+While a post is locked, adding a comment returns `403` for keys without `manage_posts`. Posts have `commentLock`: `staff` when someone locked it, `closed` when it is closed and `lockClosedComments` is on in the [community settings](#community-settings), or `null`.
+
 ## Following
 
 - `GET /posts/:id/follow`: **API key**. Returns `{ "following": true, "signedIn": true }` for the key's owner.
 - `POST /posts/:id/follow`: **API key**. Follows the post. `DELETE` unfollows it.
 
 Followers get status changes, team replies, shipped notices, and test invites. Authors, voters, and commenters follow automatically. See [Following](/boards/following).
+
+`PUT /boards/:slug/follow`: **API key**. Body: `{ "following": true }`, or `false` to stop. The key's owner gets a notification in the app for each new post on the board. Returns `{ "following": true }`, or `404` when the key can't see the board.
 
 ## Reports
 
@@ -981,23 +1014,23 @@ Tag colours are `pink`, `rose`, `coral`, `amber`, `lime`, `green`, `teal`, `sky`
 
 `GET /tags`: **API key**
 
-Returns an array of `{ "id", "name", "color" }` objects.
+Returns an array of `{ "id", "name", "color", "boardIds" }` objects. `boardIds` lists the boards the tag can be used on, and is empty when it can be used on every board. Boards the key can't see are left out, and so are tags used only on them.
 
 ### Create a tag
 
 `POST /tags`: **`manage_posts` or `manage_settings`**
 
 ```json
-{ "name": "Needs review", "color": "amber" }
+{ "name": "Needs review", "color": "amber", "boardIds": [2] }
 ```
 
-`name` is trimmed and 1 to 24 characters. `color` must be one of the listed values. Duplicate names return `409`. Returns the tag with HTTP `201`.
+`name` is trimmed and 1 to 24 characters. `color` must be one of the listed values. `boardIds` is optional. Leave it out, or send an empty array, to use the tag on every board. Duplicate names return `409`. Returns the tag with HTTP `201`.
 
 ### Update a tag
 
 `PATCH /tags/:id`: **`manage_posts` or `manage_settings`**
 
-Send either or both optional fields: `name` (trimmed, 1 to 24 characters) and `color` (a listed tag colour). Returns the updated tag or `404`.
+Send any of `name` (trimmed, 1 to 24 characters), `color` (a listed tag colour), and `boardIds`. Posts that already have the tag keep it when its boards change. Returns the updated tag or `404`.
 
 ### Delete a tag
 
@@ -1089,7 +1122,7 @@ Only the entry belonging to the key's owner can be changed. Anyone else's return
 
 Returns a settings snapshot with the following fields:
 
-- Workspace behaviour: `allowGuestFeedback`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
+- Workspace behaviour: `allowGuestFeedback`, `roadmapEnabled`, `changelogEnabled`, `changelogComments`, `changelogReactions`, `changelogRssUrl`, `assignmentMode`, `oauthOnly`, `customerTags`, and `customerTagsRequired`.
 - Branding: `accent`, `logoUrl`, `logoDarkUrl`, `siteName`, `siteDescription`, `faviconUrl`, and `shareImageUrl`.
 - Email: `postbound` (`configured`, `enabled`, `from`, `keyReady`, `fromReady`, `keyHash`, `fromEnv`), `emailTest` (the last test send), and `smtp` (`configured`, `enabled`, `host`, `port`, `user`, `from`, `secure`, `passConfigured`, `fromEnv`).
 - Chat notifications: `slack`, `discord`, and `teams`, each with `configured`, `enabled`, `keyHash`, `changelog` (changelog updates are posted too), `split` (they go to a separate webhook), and `changelogConfigured` (that webhook is saved).
@@ -1112,6 +1145,7 @@ All fields are optional; send only the values you want to change.
 | Field | Type | Allowed values / constraints |
 | --- | --- | --- |
 | `allowGuestFeedback` | boolean | Enable or disable guest feedback |
+| `roadmapEnabled` | boolean | Show or hide the [roadmap](/workspace/roadmap#hide-the-roadmap) |
 | `changelogEnabled` | boolean | Enable or disable changelog |
 | `changelogComments` | boolean | Enable or disable changelog comments |
 | `changelogReactions` | boolean | Enable or disable changelog reactions |
@@ -1316,6 +1350,7 @@ Hiding UserCue branding or saving custom CSS on a plan without it returns `403` 
 | `reportNotify` | boolean | [Notify moderators](/settings/community#notify-moderators) about new reports |
 | `recapEnabled` | boolean | Offer the [yearly recap](/settings/community#yearly-recap) |
 | `visitorGuide` | boolean | Show the [visitor guide](/settings/community#visitor-guide) |
+| `lockClosedComments` | boolean | [Lock comments](/settings/community#closed-suggestions) on closed suggestions |
 | `onlineIndicators` | boolean | Allow [online indicators](/settings/community#online-indicators) |
 | `postCooldownSeconds`, `commentCooldownSeconds` | integer | 0 to 86400. `0` turns that [cooldown](#cooldowns) off |
 
