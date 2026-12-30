@@ -910,6 +910,7 @@ These endpoints are staff only and need `dashboard`. See [Tasks](/workspace/task
 | `priority` | `none`, `low`, `medium`, `high`, or `urgent` | All |
 | `q` | Text in the task's title or its parent task's title, up to 300 characters | No search |
 | `title` | Text in the task's own title, up to 300 characters. An exact match comes first | No search |
+| `tag` | A tag ID | All |
 | `subtasks` | `false` lists top-level tasks only | Sub-tasks included |
 | `limit` | Integer from 1 to 200 | `200` |
 | `offset` | Integer from 0 | `0` |
@@ -929,6 +930,7 @@ Returns an array of tasks, unfinished ones first, then by due date and priority.
   "dueDate": "2026-11-20",
   "overdue": false,
   "members": [{ "id": 2, "name": "Sam", "avatarUrl": null }],
+  "tags": [{ "id": 3, "name": "Docs", "color": "sky" }],
   "parentId": null,
   "parentTitle": null,
   "subtasks": { "total": 2, "done": 1 },
@@ -959,6 +961,7 @@ Returns an array of tasks, unfinished ones first, then by due date and priority.
   "managerId": 4,
   "parentId": 9,
   "memberIds": [2, 3],
+  "tagIds": [3],
   "dueDate": "2026-11-20"
 }
 ```
@@ -966,12 +969,13 @@ Returns an array of tasks, unfinished ones first, then by due date and priority.
 | Field | Create | Change | Constraints |
 | --- | --- | --- | --- |
 | `title` | Required | Optional | Trimmed; 1 to 140 characters |
-| `description` | Optional | Optional | Up to 8000 characters |
+| `description` | Optional | Optional | Markdown, up to 8000 characters |
 | `status` | Optional, `todo` by default | Optional | `todo`, `in_progress`, `blocked`, `done`, or `cancelled` |
 | `priority` | Optional, `none` by default | Optional | `none`, `low`, `medium`, `high`, or `urgent` |
 | `managerId` | Optional | Optional | A staff member, or `null` |
 | `parentId` | Optional | Optional | A top-level task, or `null` to make it top-level |
 | `memberIds` | Optional | Not read | Up to 50 staff user IDs |
+| `tagIds` | Optional | Optional | Up to 8 tag IDs. Replaces the task's tags, and an empty array clears them. An unknown ID returns `400` |
 | `dueDate` | Optional | Optional | `YYYY-MM-DD`, or an empty string for no date |
 | `health` | Not read | Optional | `on_track`, `at_risk`, `delayed`, or an empty string to clear it |
 | `blockedReason` | Not read | Optional | Up to 500 characters |
@@ -1004,7 +1008,7 @@ Links or unlinks a request. A task can link to any number of requests. Returns `
 { "body": "Draft is ready for review.", "status": "in_progress", "health": "on_track" }
 ```
 
-`body` is trimmed and 1 to 2000 characters. `status` and `health` are optional and are applied together with the comment, using the same rules as `PATCH /tasks/:id`: a status change is recorded in the timeline, leaving `blocked` clears the blockers, and finishing a task notifies the people waiting on it. Without them the comment changes nothing else. The manager, members, and creator are notified. Returns the entry with HTTP `201`. Limited to 60 requests per minute. `DELETE /tasks/:id/activity/:activityId` removes a comment its owner wrote, or any comment with `manage_tasks`.
+`body` is Markdown, trimmed, and 1 to 2000 characters. `status` and `health` are optional and are applied together with the comment, using the same rules as `PATCH /tasks/:id`: a status change is recorded in the timeline, leaving `blocked` clears the blockers, and finishing a task notifies the people waiting on it. Without them the comment changes nothing else. The manager, members, and creator are notified. Returns the entry with HTTP `201`. Limited to 60 requests per minute. `DELETE /tasks/:id/activity/:activityId` removes a comment its owner wrote, or any comment with `manage_tasks`.
 
 ## Tags
 
