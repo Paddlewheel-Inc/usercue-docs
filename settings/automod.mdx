@@ -32,7 +32,7 @@ A workspace can have up to 50 patterns. Clear **On** to pause one, or use **Edit
 | `\b(casino\|betting)\b` | Either word |
 | `example\.com` | Any mention of, or link to, that site |
 
-Patterns ignore upper and lower case. `\b` marks the edge of a word, so `\bass\b` doesn't match "class". UserCue refuses a pattern that isn't valid or that matches everything.
+Patterns ignore upper and lower case. `\b` marks the edge of a word, so `\bass\b` doesn't match "class". UserCue refuses a pattern that isn't valid or that matches most ordinary messages, such as `[a-z]+`.
 
 ## What is checked
 
@@ -45,7 +45,7 @@ Patterns ignore upper and lower case. `\b` marks the edge of a word, so `\bass\b
 Roles with the **Skip automod** permission are not checked. Owners always have it, the built-in Staff role has it by default, and roles and API keys that had Dashboard when you updated got it too. See [Roles](/settings/roles). [API keys](/settings/api-keys) need the same permission, and [imports](/integrations/import) are never checked. Messages posted before you added a pattern are not checked again.
 
 <Callout title="Slow patterns are skipped">
-  Each check stops after half a second. If your patterns take longer than that on a long message, the message is posted without being checked. Keep patterns short, and avoid repeats inside repeats such as `(a+)+`.
+  Each check stops after half a second. If your patterns take longer than that on a long message, UserCue tries them one at a time and skips the slow ones. Keep patterns short, and avoid repeats inside repeats such as `(a+)+`.
 </Callout>
 
 Changes to automod are written to the [audit log](/settings/audit-log) and included in [backups](/settings/backups).

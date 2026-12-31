@@ -45,6 +45,23 @@ The selected suggestion opens beside the list. From there you can change status,
 
 Development, Try it, Tasks, and Team notes start collapsed. Select a heading to open it. Each heading shows how many items it holds.
 
+### Change several at once
+
+Select **Select** above the list, tick up to 50 suggestions, and pick what to change. **Select all** ticks the ones already loaded.
+
+| Change | Needs |
+| --- | --- |
+| Status, Assignee | Change post status |
+| Board, Add tag, Remove tag | Edit posts |
+
+UserCue asks first and says how many suggestions will change. Each one is updated as if you had opened it, so followers, chat, and webhooks hear about status changes as usual. Adding or removing a tag leaves the other tags alone. If the board you pick doesn't use one of their [tags](/boards/tags#tags-for-certain-boards), you choose what to do with it once for all of them.
+
+If some can't be updated, they stay selected and the reason is shown next to each title. Changing a filter clears the selection.
+
+### Export to CSV
+
+**Export CSV** above the list downloads every suggestion that matches the current filters, not only the ones on screen. You need Edit posts. The file has the ID, title, description, board, status, tags, author name, votes, comments, assignee, created date, and link. It never has email addresses. You can [import](/integrations/import) it again.
+
 ## Sidebar
 
 - Overview, at the top.
