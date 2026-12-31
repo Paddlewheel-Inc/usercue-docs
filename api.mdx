@@ -1188,23 +1188,207 @@ All fields are optional. Returns the updated settings snapshot.
 
 ## Settings and workspace areas
 
-Keys with the right permission can read and change these areas, the same as the screens in Settings.
+Keys with the right permission can read and change these areas, the same as the screens in Settings. Changes are written to the [audit log](/settings/audit-log), apart from board icons, the order of links, and most team board notes.
 
-| Path | Permission | What it does |
+| Area | Path | Permission |
 | --- | --- | --- |
-| `/auto-replies` | `manage_settings` | List, create, change, and delete [auto-replies](/settings/auto-replies). Send `authorId` for a team member, or `persona` with `name` and `avatarUrl` for a custom name |
-| `/automod` | `manage_settings` | [Automod](/settings/automod) patterns. `PATCH` with `defaults` turns the default list on or off, and `/automod/rules` creates, changes, and deletes patterns |
-| `/rules` | None to read, `manage_settings` to change | The rules people agree to before posting |
-| `/links` | `manage_settings` | Header and footer links. `GET /links/manage` includes the hidden ones |
-| `/icons` | `dashboard` to read; `manage_settings`, `manage_boards`, or `manage_roles` to change | The [icon library](/settings/icons) |
-| `/customize` | `manage_branding` | Branding, custom CSS, seasonal theme, and error pages |
-| `/community` | `manage_settings` | [Community](/settings/community) settings |
-| `/maintenance` | `manage_maintenance` | Read and turn [maintenance mode](#maintenance-mode) on or off |
-| `/team-board` | `dashboard` | The team board |
-| `/settings/email-policy`, `/settings/email-templates`, `/settings/discord-embeds` | `manage_settings` | Email rules and templates, and Discord message layouts |
-| `/settings/post-card` | `manage_branding` | The link preview card |
+| [Auto-replies](#auto-replies) | `/auto-replies` | `manage_settings` |
+| [Automod](#automod) | `/automod` | `manage_settings` |
+| [Suggestion rules](#suggestion-rules) | `/rules` | None to read, `manage_settings` to change |
+| [Links](#links) | `/links` | None to read, `manage_settings` to change |
+| [Icon library](#icon-library) | `/icons` | `dashboard` to read, and `manage_settings`, `manage_boards`, or `manage_roles` to change |
+| [Appearance](#appearance) | `/customize` | `manage_branding` |
+| [Community settings](#community-settings) | `/community/settings` | `manage_settings` |
+| [Maintenance switch](#maintenance-switch) | `/maintenance` | `manage_maintenance` |
+| [Team board](#team-board) | `/team-board` | `dashboard` |
+| [Email types and limits](#email-types-and-limits) | `/settings/email-policy` | `manage_settings` |
+| [Email templates](#email-templates) | `/settings/email-templates` | `manage_settings` |
+| [Discord messages](#discord-messages) | `/settings/discord-embeds` | `manage_settings` |
+| [Link preview card](#link-preview-card) | `/settings/post-card` | `manage_branding` |
 
-A pattern in `/automod/rules` has `pattern`, `appliesTo` (`all`, `posts`, or `comments`), `action` (`block` or `report`), and `enabled`.
+### Auto-replies
+
+[Auto-replies](/settings/auto-replies) post a comment when a suggestion gets a tag.
+
+- `GET /auto-replies`: **`manage_settings`**. Returns `{ "replies": [...], "authors": [...] }`. A reply has `id`, `tag` (`id`, `name`, `color`), `author` (`id`, `name`, `avatarUrl`), `body` (HTML), `enabled`, `includeImported`, `sent` (how many suggestions it has replied to), and `createdAt`. `author.id` is `null` for a custom name. `authors` lists the staff accounts a reply can post as, with `id`, `name`, and `avatarUrl`.
+- `POST /auto-replies`: **`manage_settings`**. Returns the updated payload with HTTP `201`.
+- `PATCH /auto-replies/:id`: **`manage_settings`**. Send any of the fields below. Returns the updated payload, or `404`.
+- `DELETE /auto-replies/:id`: **`manage_settings`**. Returns the updated payload, or `404`.
+
+| Field | Type | Constraints and behaviour |
+| --- | --- | --- |
+| `tagId` | integer | Required to create. An existing tag ID |
+| `body` | string | Required to create. Trimmed; 1 to 2000 characters |
+| `authorId` | integer | The staff account to post as. Required to create, unless you send `persona` |
+| `persona` | object | Posts under a custom name instead. `name` is 1 to 60 characters. `avatarUrl` is optional and must be an uploaded path such as `/api/uploads/abc123.png`. Used instead of `authorId` when both are sent |
+| `enabled` | boolean | Defaults to `true` |
+| `includeImported` | boolean | Also reply to imported suggestions. Defaults to `false` |
+
+```json
+{
+  "tagId": 4,
+  "persona": { "name": "Support" },
+  "body": "Thanks, we're looking into this."
+}
+```
+
+### Automod
+
+[Automod](/settings/automod) blocks or reports messages that match a pattern. Every request returns `{ "defaults": false, "rules": [...] }`. A rule has `id`, `pattern`, `appliesTo`, `action`, and `enabled`.
+
+- `GET /automod`: **`manage_settings`**.
+- `PATCH /automod`: **`manage_settings`**. Body: required `defaults` (boolean), which turns the default list on or off.
+- `POST /automod/rules`: **`manage_settings`**. Body: required `pattern`, optional `appliesTo` and `action`. Returns HTTP `201`. A workspace can have 50 patterns.
+- `PATCH /automod/rules/:id`: **`manage_settings`**. Optional `pattern`, `appliesTo`, `action`, and `enabled` (boolean).
+- `DELETE /automod/rules/:id`: **`manage_settings`**.
+
+`pattern` is a regular expression of 1 to 200 characters. One that isn't valid or is too broad returns `400`. `appliesTo` is `all` (default), `posts`, or `comments`. `action` is `block` (default) or `report`.
+
+```json
+{ "pattern": "\\bcasino\\b", "appliesTo": "comments", "action": "report" }
+```
+
+### Suggestion rules
+
+The rules people agree to before posting. A rule has `id`, `title`, `body`, `tagId`, and `boardId`.
+
+- `GET /rules`: **API key**. Returns an array of rules. Rules for a board the key can't see are left out.
+- `POST /rules`: **`manage_settings`**. Returns the rule with HTTP `201`. A workspace can have 30 rules.
+- `PATCH /rules/:id`: **`manage_settings`**. Send any of the fields below. Returns the updated rule, or `404`.
+- `DELETE /rules/:id`: **`manage_settings`**. Returns `{ "ok": true }`, or `404`.
+
+| Field | Type | Constraints and behaviour |
+| --- | --- | --- |
+| `title` | string | Required to create. Trimmed; 1 to 80 characters |
+| `body` | string | Up to 600 characters |
+| `tagId` | integer or null | Only ask on suggestions with this tag. `null` means any tag |
+| `boardId` | integer or null | Only ask on this board. `null` means every board |
+
+An unknown tag or board returns `404`.
+
+### Links
+
+The [links](/settings/links) in the public navigation and the workspace sidebar. A link has `id`, `label`, `url`, `icon`, and `placement`.
+
+- `GET /links`: **API key**. Returns an array of public links. Keys with `dashboard` also get the staff links.
+- `GET /links/manage`: **`manage_settings`**. Returns every link.
+- `POST /links`: **`manage_settings`**. Body: required `label`, `url`, and `placement`, and optional `icon`. Returns the link with HTTP `201`, or `409` when there are already 20 links.
+- `PUT /links/order`: **`manage_settings`**. Body: `{ "ids": [3, 1, 2] }`. Send every link ID exactly once. Returns every link in the new order.
+- `PATCH /links/:id`: **`manage_settings`**. Send any of the four fields. Returns the updated link, or `404`.
+- `DELETE /links/:id`: **`manage_settings`**. Returns `{ "ok": true }`, or `404`.
+
+`label` is 1 to 40 characters. `url` is up to 500 characters and starts with `http://` or `https://`. `placement` is `public` or `staff`. `icon` is a built-in icon name, a library icon URL, or an empty string.
+
+### Icon library
+
+The [icon library](/settings/icons) holds images for statuses, boards, roles, and links. An icon has `id`, `name`, `url`, and `createdAt`.
+
+- `GET /icons`: **`dashboard`**. Returns an array of icons.
+- `POST /icons`: **`manage_settings`, `manage_boards`, or `manage_roles`**. Body: required `name` (1 to 40 characters) and `url`. [Upload the file](#upload-a-file) first and send the path it returns. It must be a PNG, JPEG, or GIF of up to 256 KB. Returns the icon with HTTP `201`. An icon already in the library, or a library with 100 icons, returns `409`.
+- `DELETE /icons/:id`: **`manage_settings`, `manage_boards`, or `manage_roles`**. Returns `{ "ok": true }`, or `404`. Anything that used the icon goes back to its default.
+- `PUT /icons/boards/:slug`: **`manage_boards`**. Body: `{ "icon": "star" }`, with a built-in icon name, a library icon URL, or an empty string for none. Returns the board, or `404`.
+
+### Appearance
+
+These cover the parts of [Branding](/settings/branding) that aren't in [Update branding](#update-branding).
+
+- `GET /customize/branding`: **`manage_branding`**. Whether UserCue branding is hidden. Returns `allowed` (the plan includes it), `hidden`, `requested`, `planLabel`, and `lockedMessage`.
+- `PATCH /customize/branding`: **`manage_branding`**. Body: `{ "hidden": true }`. Returns the same fields.
+- `GET /customize/css`: **`manage_branding`**. Returns the custom CSS as `css`, with `allowed`, `version`, `planLabel`, and `lockedMessage`.
+- `PUT /customize/css`: **`manage_branding`**. Body: `{ "css": "..." }`, up to 20,000 characters. An empty string removes it. Returns the same fields.
+- `GET /customize/season`: **API key**. Returns the seasonal theme as `theme`, `hats`, and `effects`.
+- `PUT /customize/season`: **`manage_branding`**. Body: required `theme` (`off`, `auto`, `christmas`, `halloween`, or `easter`), `hats` (boolean), and `effects` (boolean). Returns the saved theme.
+- `GET /customize/error-pages`: **API key**. Returns `notFound` (`enabled`, `title`, `message`) and `error` (`title`, `message`).
+- `PUT /customize/error-pages`: **`manage_branding`**. Send both objects with every field. `title` is up to 80 characters and `message` up to 500. Leave one empty to use the default. Returns the saved pages.
+- `GET /customize/app-icon`: **`manage_branding`**. Returns the home screen icon as `{ "url", "version" }`, both `null` for the default.
+- `PUT /customize/app-icon`: **`manage_branding`**. Body: `{ "url": "/api/uploads/abc123.png" }`, a square PNG from 192 to 4096 pixels wide. An empty string goes back to the default.
+
+Hiding UserCue branding or saving custom CSS on a plan without it returns `403` with `code: "plan_feature"`.
+
+### Community settings
+
+- `GET /community/settings`: **`manage_settings`**. Returns the fields below.
+- `PATCH /community/settings`: **`manage_settings`**. Send any of them. Returns every field.
+
+| Field | Type | Allowed values / constraints |
+| --- | --- | --- |
+| `autoArchiveDays` | integer | 0 to 3650. `0` turns [auto-archive](/settings/community#auto-archive) off |
+| `reportNotify` | boolean | [Notify moderators](/settings/community#notify-moderators) about new reports |
+| `recapEnabled` | boolean | Offer the [yearly recap](/settings/community#yearly-recap) |
+| `visitorGuide` | boolean | Show the [visitor guide](/settings/community#visitor-guide) |
+| `onlineIndicators` | boolean | Allow [online indicators](/settings/community#online-indicators) |
+| `postCooldownSeconds`, `commentCooldownSeconds` | integer | 0 to 86400. `0` turns that [cooldown](#cooldowns) off |
+
+### Maintenance switch
+
+- `GET /maintenance`: **`manage_maintenance`**. Returns `enabled`, `reason`, `since` (Unix seconds), and `by` (`id` and `name` of who turned it on). `since` and `by` are `null` while it is off.
+- `PUT /maintenance`: **`manage_maintenance`**. Body: required `enabled` (boolean) and `reason` (up to 500 characters, or an empty string for the default message). Returns the same fields.
+
+See [Maintenance mode](#maintenance-mode) for what other requests get while it is on.
+
+### Team board
+
+The notes on the workspace [Overview](/workspace#team-board). Every request returns `{ "canModerate": true, "notes": [...] }` with the 50 most recent notes, pinned ones first. A note has `id`, `authorName`, `authorAvatar`, `body`, `pinned`, `own` (the key's owner wrote it), `createdAt`, and `editedAt`.
+
+- `GET /team-board`: **`dashboard`**.
+- `POST /team-board`: **`dashboard`**. Body: required `body` (plain text, 1 to 2000 characters). Returns HTTP `201`. Limited to 20 requests per minute.
+- `PATCH /team-board/:id`: **`dashboard`**. Optional `body`, for the key owner's own notes only, and `pinned` (boolean). Up to 5 notes can be pinned.
+- `DELETE /team-board/:id`: **`dashboard`**. Deletes the key owner's own note. Anyone else's also needs `manage_staff` or `manage_settings`, and is written to the audit log.
+
+### Email types and limits
+
+- `GET /settings/email-policy`: **`manage_settings`**. Returns `kinds` (each with `id`, `label`, `description`, and `enabled`), `limits` (`hourly` and `daily`), `usage` (`hour` and `day`), and `held`, the number of emails waiting.
+- `PATCH /settings/email-policy`: **`manage_settings`**. Send `kinds`, `limits`, or both. Returns the same fields.
+
+`kinds` turns [email types](/settings/notifications#email-types) on or off: `status`, `shipped`, `comment`, `mention`, `testing`, `digest`, `invite`, and `approval`. The two limits are integers from 0 to 1,000,000, and `0` means no limit. Anything left out stays as it is.
+
+```json
+{ "kinds": { "digest": false }, "limits": { "hourly": 200 } }
+```
+
+### Email templates
+
+- `GET /settings/email-templates`: **`manage_settings`**. Returns `templates`, keyed by kind, and `watermark`, which is `false` when UserCue branding is hidden. An empty field means the default text is used.
+- `PUT /settings/email-templates/:kind`: **`manage_settings`**. Replaces one template and returns the same fields.
+
+Send all five fields as strings: `sender` (up to 60 characters), `subject` (120), `heading` (120), `message` (600), and `button` (40). Send them all empty to go back to the default. Each kind accepts its own placeholders, and any other returns `400`:
+
+| Kind | Placeholders |
+| --- | --- |
+| `status` | `{site}`, `{post}`, `{status}`, `{actor}` |
+| `comment`, `mention` | `{site}`, `{post}`, `{actor}` |
+| `shipped` | `{site}`, `{post}`, `{status}` |
+| `changelog` | `{site}`, `{title}` |
+| `invite` | `{site}` |
+
+### Discord messages
+
+Every request returns `suggestion` and `changelog`, each with `template` and `custom`, which is `false` while the default is used.
+
+- `GET /settings/discord-embeds`: **`manage_settings`**.
+- `PUT /settings/discord-embeds/:kind`: **`manage_settings`**. `:kind` is `suggestion` or `changelog`. Replaces the layout.
+- `DELETE /settings/discord-embeds/:kind`: **`manage_settings`**. Goes back to the default.
+
+| Field | Type | Constraints and behaviour |
+| --- | --- | --- |
+| `title` | string | Required. 1 to 200 characters |
+| `description` | string | Required. Up to 1000 characters |
+| `author`, `footer` | string | Required. Up to 200 characters |
+| `color` | string | Required. A `#RRGGBB` colour, or an empty string for the default |
+| `fields` | boolean | Required. Show the extra details under the message, or the contributors for `changelog` |
+| `image` | boolean | Show an image. Defaults to `true` |
+
+The text fields accept `{title}`, `{body}`, `{author}`, and `{site}`. `suggestion` also accepts `{board}`, `{status}`, and `{votes}`, and `changelog` accepts `{contributors}`. Any other placeholder returns `400`.
+
+### Link preview card
+
+The SVG behind the preview image of a shared suggestion.
+
+- `GET /settings/post-card`: **`manage_branding`**. Returns `{ "custom": true }` when a template is uploaded.
+- `GET /settings/post-card/template.svg`: **`manage_branding`**. Downloads the current template, or the starter one.
+- `GET /settings/post-card/preview.png`: **`manage_branding`**. Draws the template with sample text.
+- `PUT /settings/post-card`: **`manage_branding`**. Body: `{ "svg": "<svg>...</svg>" }`, up to 2,000,000 characters. Scripts, embedded pages, and linked images are refused with `400`, so embed images in the file. Returns `{ "custom": true }`. Limited to 20 requests per minute.
+- `DELETE /settings/post-card`: **`manage_branding`**. Goes back to the default card and returns `{ "custom": false }`.
 
 ## API-key management
 
